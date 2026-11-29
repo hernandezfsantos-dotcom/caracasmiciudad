@@ -79,3 +79,34 @@
 #planes-reales .free-plan-body,#planes-reales .agenda-body {gap:.35rem;padding:.65rem .75rem}
 #planes-reales .agenda-category {background:#fff6e3;border-radius:1rem}
 #planes-reales .home-card-favorite:hover,.home-header-actions :is(a,button):hover {background:#f6f2eb}
+
+.quick-categories {
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:.45rem .2rem;
+  margin:.75rem 0;
+}
+.quick-categories button {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  gap:.35rem;
+  min-height:54px;
+  padding:.45rem .1rem;
+  border-radius:.65rem;
+  color:#3e3e3e;
+  font-size:.83rem;
+  text-align:center;
+}
+.quick-categories svg {
+  width:1.4rem;
+  height:1.4rem;
+  color:#171717;
+}
+.quick-categories button:hover {background:#faf7ef}
+.quick-categories button[aria-pressed="true"] {background:#fff0c7;color:#171717}
+.quick-categories button:focus-visible {outline:2px solid #8f6200;outline-offset:2px}
+@media(max-width:47.99rem) {
+  .quick-categories {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .quick-categories button {font-size:clamp(.71rem,3.2vw,.85rem)}
+}

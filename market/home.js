@@ -35,6 +35,8 @@ function homeCard(card, id) {
   return card;
 }
 
+const categorySelect = document.getElementById('tipo');
+const categoryShortcuts = document.querySelectorAll('.quick-categories button');
 const freeFilter = document.getElementById('planes-gratis-filtro');
 const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
@@ -58,12 +60,28 @@ function ficha(a,previo){
     card.append(figure,body);return card;
 }
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const categoryGroups = {
+  teatro: ['artes escenicas'],
+  talleres: ['taller'],
+  deporte: ['deportes'],
+  familia: ['familiar', 'infantil'],
+  cultura: ['artes y cultura', 'arte', 'exposicion', 'teatro', 'literatura', 'lectura', 'feria'],
+  'artes y cultura': ['cultura', 'arte', 'exposicion', 'teatro'],
+  lectura: ['literatura'],
+  'aire libre': ['naturaleza', 'senderismo']
+};
+function matchesCategory(selected, activity) {
+  const group = limpio(selected);
+  const category = limpio(activity);
+  return !group || category === group || categoryGroups[group]?.includes(category);
+}
 let zonasActivas=[];
 let consulta=0;
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
   salida.replaceChildren();estado.textContent='Buscando planes…';
-  const zona=limpio(document.getElementById('zona').value),categoria=document.getElementById('tipo').value;
+  const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
+  for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
@@ -85,11 +103,10 @@ async function buscar(desplazar=false){
     ]);
     if(version!==consulta)return;
     const planes=[];
-    const equivalentes={Exposición:'Artes y cultura',Teatro:'Artes y cultura',Literatura:'Lectura'};
     for(const a of value(editoriales)){
       const id = 'editorial:' + (a.id ?? a.imagen);
       if (soloFavoritos && !favoriteIds.has(id)) continue;
-      if(categoria && categoria!==a.categoria && categoria!==equivalentes[a.categoria])continue;
+      if (!matchesCategory(categoria, a.categoria)) continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
@@ -101,7 +118,7 @@ async function buscar(desplazar=false){
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
-      if(categoria && categoria!==a.categoria || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
+      if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
       planes.push({fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
@@ -127,13 +144,24 @@ freeFilter.addEventListener('click', () => {
   freeFilter.setAttribute('aria-pressed', String(freeFilter.getAttribute('aria-pressed') !== 'true'));
   buscar();
 });
-document.getElementById('restablecer-planes').onclick=()=>{
+function resetSearch() {
   document.getElementById('zona').value='';
   document.getElementById('tipo').value='';
   freeFilter.setAttribute('aria-pressed', 'false');
   favoriteToggle.setAttribute('aria-pressed', 'false');
   period.value='';day.value=startDate;day.required=false;
   document.getElementById('dia-label').hidden=true;
+}
+for (const button of categoryShortcuts) {
+  button.addEventListener('click', () => {
+    const category = categorySelect.value === button.dataset.category ? '' : button.dataset.category;
+    resetSearch();
+    categorySelect.value = category;
+    buscar(true);
+  });
+}
+document.getElementById('restablecer-planes').onclick = () => {
+  resetSearch();
   document.getElementById('zona').focus();
   buscar();
 };
@@ -143,7 +171,10 @@ async function show(){
     db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre'),
     db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()).order('fecha_inicio').limit(6)
   ]);
-  document.getElementById('tipo').replaceChildren(new Option('Categorías',''),...value(cats).map(x=>new Option(x.nombre)));
+  const selectedCategory = categorySelect.value;
+  const categories = new Set([...value(cats).map(entry => entry.nombre), ...Array.from(categoryShortcuts, button => button.dataset.category)]);
+  categorySelect.replaceChildren(new Option('Categorías',''), ...[...categories].sort((a,b) => a.localeCompare(b, 'es')).map(name => new Option(name)));
+  categorySelect.value = categories.has(selectedCategory) ? selectedCategory : '';
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
   for(const municipio of [...new Set(zonasActivas.map(z=>z.municipio))]){
