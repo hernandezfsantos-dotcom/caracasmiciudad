@@ -2,6 +2,11 @@ import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
 import {db,value,money,date} from './client.js';
 const form=document.getElementById('buscar-planes'),period=document.getElementById('periodo'),day=document.getElementById('dia');
+const freeFilter = document.getElementById('planes-gratis-filtro');
+const quickPeriods = document.querySelectorAll('[data-period]');
+const updateQuickFilters = () => {
+  for (const button of quickPeriods) button.setAttribute('aria-pressed', String(button.dataset.period === period.value));
+};
 const startDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const shift=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 day.value=day.min=startDate;
@@ -16,7 +21,7 @@ function ficha(a,previo){
     const organizador=previo?.querySelector('.free-plan-links a:nth-child(2)');
     if(organizador)enlaces.append(organizador.cloneNode(true));
     detalle.append(crear('summary','Más información'),crear('p',a.descripcion),enlaces);
-    badge.append(crear('span',a.etiqueta));body.append(badge,crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),crear('h3',a.titulo),detalle);
+    badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
     card.append(figure,body);return card;
 }
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -26,7 +31,9 @@ async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
   salida.replaceChildren();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=document.getElementById('tipo').value;
-  const filtrado=!!(zona||categoria||period.value);
+  updateQuickFilters();
+  const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
+  const filtrado=!!(zona||categoria||period.value||soloGratis);
   document.getElementById('restablecer-planes').hidden=!filtrado;
   for(const id of ['planes-gratis','destacados'])document.getElementById(id).hidden=filtrado;
   const fechas=[];
@@ -54,6 +61,7 @@ async function buscar(desplazar=false){
       planes.push({fecha:dias[0]||a.desde,card:ficha(a)});
     }
     for(const a of value(anuncios)){
+      if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(categoria && categoria!==a.categoria || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
       planes.push({fecha,card:eventCard(a,'market/#actividad/'+a.id)});
@@ -66,9 +74,20 @@ async function buscar(desplazar=false){
 };
 form.onsubmit=e=>{e.preventDefault();buscar(true)};
 form.addEventListener('change',()=>buscar());
+for (const button of quickPeriods) {
+  button.addEventListener('click', () => {
+    period.value = period.value === button.dataset.period ? '' : button.dataset.period;
+    period.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+}
+freeFilter.addEventListener('click', () => {
+  freeFilter.setAttribute('aria-pressed', String(freeFilter.getAttribute('aria-pressed') !== 'true'));
+  buscar();
+});
 document.getElementById('restablecer-planes').onclick=()=>{
   document.getElementById('zona').value='';
   document.getElementById('tipo').value='';
+  freeFilter.setAttribute('aria-pressed', 'false');
   period.value='';day.value=startDate;day.required=false;
   document.getElementById('dia-label').hidden=true;
   document.getElementById('zona').focus();
@@ -80,7 +99,7 @@ async function show(){
     db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre'),
     db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()).order('fecha_inicio').limit(6)
   ]);
-  document.getElementById('tipo').replaceChildren(new Option('Todas',''),...value(cats).map(x=>new Option(x.nombre)));
+  document.getElementById('tipo').replaceChildren(new Option('Categorías',''),...value(cats).map(x=>new Option(x.nombre)));
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
   for(const municipio of [...new Set(zonasActivas.map(z=>z.municipio))]){
