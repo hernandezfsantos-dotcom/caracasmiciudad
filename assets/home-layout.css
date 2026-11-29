@@ -31,3 +31,51 @@
   #week > .free-plan-grid {grid-template-columns:minmax(0,1fr)}
   .quick-filters button {flex:1 1 auto}
 }
+
+.home-header > div {justify-content:space-between;flex-wrap:nowrap;gap:.5rem;padding-block:.2rem}
+.home-logo {font-size:clamp(1.5rem,5.8vw,2.15rem);line-height:1}
+.home-header-actions {display:flex;gap:.25rem}
+.home-header-actions a,.home-header-actions button,.home-card-favorite {display:grid;place-items:center;width:44px;height:44px;color:#171717;border-radius:50%}
+.home-header-actions svg,.home-card-favorite svg {width:24px;height:24px}
+.home-header-actions [aria-pressed="true"] svg,.home-card-favorite[aria-pressed="true"] svg {fill:#d63d2e;color:#d63d2e}
+.hoy-hero .hoy-heading {font-weight:750}
+.hoy-hero #rotating-plan {color:#ffbf15}
+.hoy-hero .hoy-heading > .hoy-brand {font-weight:780}
+#buscar-planes label:has(svg) {position:relative}
+#buscar-planes label svg {position:absolute;left:.65rem;top:50%;translate:0 -50%;width:1.1rem;height:1.1rem;pointer-events:none}
+#buscar-planes label:has(svg) select {padding-inline-start:2.05rem}
+#buscar-planes #zona,#week #buscar-planes button {font-weight:700}
+#planes-reales .free-plan-body,#planes-reales .agenda-body {position:relative}
+#planes-reales h3 {order:-1;padding-inline-end:2.25rem;margin-top:0}
+.home-card-favorite {position:absolute;top:.28rem;right:.32rem}
+#planes-reales .free-plan figure,#planes-reales .agenda-cover {aspect-ratio:4.15}
+#planes-reales .free-plan-body {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#planes-reales .free-plan-body > :is(h3,p) {grid-column:1/-1}
+#planes-reales .free-plan-body details {justify-self:end}
+#planes-reales .free-plan-body details[open] {grid-column:1/-1;justify-self:stretch}
+#planes-reales .free-plan-body summary {text-decoration:underline;text-underline-offset:.16em}
+#planes-reales .free-plan-body small {font-weight:700}
+#planes-gratis[hidden],#destacados[hidden] {display:none}
+@media(max-width:47.99rem){
+  .home-header > div,.hoy-intro,.hoy-main {padding-inline:clamp(.65rem,2.7vw,1.25rem)}
+  .hoy-intro {padding-block:.42rem .65rem}
+  .hoy-hero {min-height:clamp(8.75rem,34vw,16rem);border-radius:.65rem}
+  .hoy-hero .hoy-heading {font-size:clamp(1.9rem,8.7vw,3.9rem);gap:.15rem}
+  .hoy-hero .hoy-heading > .hoy-brand {font-size:clamp(1.75rem,7.5vw,3.5rem)}
+  .hoy-hero .hoy-tagline {font-size:.55em}
+  #week #buscar-planes {padding:.5rem;gap:.45rem;border-radius:.7rem}
+  #buscar-planes select {font-size:clamp(.78rem,3.15vw,1rem);min-height:44px;padding-right:.18rem}
+  #buscar-planes label svg {width:1rem;height:1rem;left:.45rem}
+  #buscar-planes label:has(svg) select {padding-inline-start:1.65rem}
+  .quick-filters {margin:.65rem 0 1rem}
+  .quick-filters button {flex:1 1 0;white-space:nowrap;font-size:.85rem}
+}
+
+#planes-reales :is(.free-plan-when,.free-plan-venue) {order:0}
+#planes-reales .free-plan-body details {width:auto}
+#planes-reales .free-plan-body details[open] {width:100%}
+#planes-reales .free-plan-body summary {padding:.15rem 0}
+#planes-reales .free-plan-body small {margin-top:0}
+#planes-reales .free-plan-body,#planes-reales .agenda-body {gap:.35rem;padding:.65rem .75rem}
+#planes-reales .agenda-category {background:#fff6e3;border-radius:1rem}
+#planes-reales .home-card-favorite:hover,.home-header-actions :is(a,button):hover {background:#f6f2eb}

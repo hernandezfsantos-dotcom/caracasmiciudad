@@ -2,6 +2,39 @@ import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
 import {db,value,money,date} from './client.js';
 const form=document.getElementById('buscar-planes'),period=document.getElementById('periodo'),day=document.getElementById('dia');
+const favoriteToggle = document.getElementById('home-favorites');
+const favoriteStorageKey = 'caracas-hoy-home-favorites';
+let favoriteIds = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(favoriteStorageKey) || '[]');
+  if (Array.isArray(saved)) favoriteIds = new Set(saved);
+} catch {}
+
+function homeCard(card, id) {
+  const title = card.querySelector('h3');
+  const button = document.createElement('button');
+  button.className = 'home-card-favorite';
+  button.type = 'button';
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+  const update = () => {
+    const saved = favoriteIds.has(id);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', (saved ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + title.textContent);
+  };
+  button.addEventListener('click', () => {
+    if (favoriteIds.has(id)) favoriteIds.delete(id);
+    else favoriteIds.add(id);
+    try {
+      localStorage.setItem(favoriteStorageKey, JSON.stringify([...favoriteIds]));
+    } catch {}
+    update();
+    if (favoriteToggle.getAttribute('aria-pressed') === 'true') buscar();
+  });
+  update();
+  title.after(button);
+  return card;
+}
+
 const freeFilter = document.getElementById('planes-gratis-filtro');
 const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
@@ -33,7 +66,8 @@ async function buscar(desplazar=false){
   const zona=limpio(document.getElementById('zona').value),categoria=document.getElementById('tipo').value;
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
-  const filtrado=!!(zona||categoria||period.value||soloGratis);
+  const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
+  const filtrado=!!(zona||categoria||period.value||soloGratis||soloFavoritos);
   document.getElementById('restablecer-planes').hidden=!filtrado;
   for(const id of ['planes-gratis','destacados'])document.getElementById(id).hidden=filtrado;
   const fechas=[];
@@ -53,25 +87,34 @@ async function buscar(desplazar=false){
     const planes=[];
     const equivalentes={Exposición:'Artes y cultura',Teatro:'Artes y cultura',Literatura:'Lectura'};
     for(const a of value(editoriales)){
+      const id = 'editorial:' + (a.id ?? a.imagen);
+      if (soloFavoritos && !favoriteIds.has(id)) continue;
       if(categoria && categoria!==a.categoria && categoria!==equivalentes[a.categoria])continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({fecha:dias[0]||a.desde,card:ficha(a)});
+      planes.push({fecha:dias[0]||a.desde,card:homeCard(ficha(a), id)});
     }
     for(const a of value(anuncios)){
+      const id = 'anuncio:' + a.id;
+      if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(categoria && categoria!==a.categoria || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
-      planes.push({fecha,card:eventCard(a,'market/#actividad/'+a.id)});
+      planes.push({fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
     salida.replaceChildren(...planes.map(plan=>plan.card));
-    estado.textContent=planes.length?'':'No encontramos planes. Prueba con otra zona, fecha o categoría.';
+    estado.textContent = planes.length ? '' : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
+    for (const id of ['planes-gratis','destacados']) document.getElementById(id).hidden = true;
     if(desplazar)(salida.firstElementChild || estado).scrollIntoView({block:'center'});
   }catch{if(version===consulta)estado.textContent='No pudimos cargar los planes. Vuelve a intentarlo.';}
 };
+favoriteToggle.addEventListener('click', () => {
+  favoriteToggle.setAttribute('aria-pressed', String(favoriteToggle.getAttribute('aria-pressed') !== 'true'));
+  buscar(true);
+});
 form.onsubmit=e=>{e.preventDefault();buscar(true)};
 form.addEventListener('change',()=>buscar());
 for (const button of quickPeriods) {
@@ -88,6 +131,7 @@ document.getElementById('restablecer-planes').onclick=()=>{
   document.getElementById('zona').value='';
   document.getElementById('tipo').value='';
   freeFilter.setAttribute('aria-pressed', 'false');
+  favoriteToggle.setAttribute('aria-pressed', 'false');
   period.value='';day.value=startDate;day.required=false;
   document.getElementById('dia-label').hidden=true;
   document.getElementById('zona').focus();

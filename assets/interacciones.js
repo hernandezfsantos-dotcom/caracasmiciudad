@@ -1,6 +1,6 @@
 (() => {
  const words=['Teatro','Música','Gastronomía','Deporte','Taller'];
- const word=document.querySelector('#rotating-plan');let i=0;
+ const word=document.querySelector('#rotating-plan');let i=words.indexOf(word?.textContent);
  if(word&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{
    const next=word.cloneNode(false);i=(i+1)%words.length;next.textContent=words[i];
    document.querySelector('#rotating-plan').replaceWith(next);
