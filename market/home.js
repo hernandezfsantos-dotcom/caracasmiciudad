@@ -86,7 +86,6 @@ async function buscar(desplazar=false){
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
   const filtrado=!!(zona||categoria||period.value||soloGratis||soloFavoritos);
-  document.getElementById('restablecer-planes').hidden=!filtrado;
   for(const id of ['planes-gratis','destacados'])document.getElementById(id).hidden=filtrado;
   const fechas=[];
   if(period.value==='hoy')fechas.push(startDate);
@@ -160,11 +159,6 @@ for (const button of categoryShortcuts) {
     buscar(true);
   });
 }
-document.getElementById('restablecer-planes').onclick = () => {
-  resetSearch();
-  document.getElementById('zona').focus();
-  buscar();
-};
 async function show(){
   const [cats,zones,rows]=await Promise.all([
     db.from('categorias').select('nombre').eq('activa',true).order('nombre'),
