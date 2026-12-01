@@ -96,9 +96,10 @@ async function buscar(desplazar=false){
     for(let i=0;i<=(7-hoy)%7;i++)if([0,5,6].includes((hoy+i)%7))fechas.push(shift(startDate,i));
   }
   try{
-    const [editoriales,anuncios]=await Promise.all([
+    const [editoriales,anuncios,externas]=await Promise.all([
       db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate),
-      db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString())
+      db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()),
+      db.from('actividades_externas').select('id,titulo,descripcion,categoria,lugar,horario,fuente,organizador,imagen,modalidad,etiqueta,desde,hasta').eq('activa',true).gte('hasta',startDate).order('desde')
     ]);
     if(version!==consulta)return;
     const planes=[];
@@ -119,6 +120,25 @@ async function buscar(desplazar=false){
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
       planes.push({fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
+    }
+    for(const a of (externas.error ? [] : externas.data || [])){
+      const id='externa:'+a.id;
+      if(soloFavoritos&&!favoriteIds.has(id))continue;
+      if(soloGratis&&a.modalidad!=='gratis')continue;
+      if(!matchesCategory(categoria,a.categoria))continue;
+      const lugar=ubicacionEditorial(a.lugar,zonasActivas);
+      if(zona&&![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
+      if(fechas.length&&!fechas.some(d=>d>=a.desde&&d<=a.hasta))continue;
+      try{
+        if(new URL(a.fuente).protocol!=='https:'||new URL(a.imagen).protocol!=='https:')continue;
+        const fecha=a.desde===a.hasta?a.desde:a.desde+' – '+a.hasta;
+        const card=ficha({...a,horario:fecha+' · '+a.horario});
+        const link=card.querySelector('.free-plan-links a');
+        if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
+        const caption=card.querySelector('figcaption');if(caption)caption.textContent='Imagen autorizada';
+        const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Caracas.hoy no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
+        planes.push({fecha:a.desde,card:homeCard(card,id)});
+      }catch{}
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
     salida.replaceChildren(...planes.map(plan=>plan.card));
