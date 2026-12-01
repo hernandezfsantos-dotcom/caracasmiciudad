@@ -136,6 +136,11 @@ async function buscar(desplazar=false){
         const link=card.querySelector('.free-plan-links a');
         if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
         const caption=card.querySelector('figcaption');if(caption)caption.textContent='Imagen autorizada';
+        if(caption&&a.descripcion.includes('\n\nIlustración editorial original (no fotografía del evento).')){
+          caption.textContent='Ilustración editorial original · No es una fotografía del evento';
+        }else if(caption&&a.descripcion.includes('\n\nImagen ilustrativa generada con IA (no fotografía del evento).')){
+          caption.textContent='Imagen ilustrativa generada con IA · No es una fotografía del evento';
+        }
         const marker='\n\nFoto ilustrativa del lugar (no del evento): ';
         if(a.descripcion.includes(marker)){
           const [description,credit]=a.descripcion.split(marker,2);
