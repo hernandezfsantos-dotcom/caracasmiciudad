@@ -136,6 +136,20 @@ async function buscar(desplazar=false){
         const link=card.querySelector('.free-plan-links a');
         if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
         const caption=card.querySelector('figcaption');if(caption)caption.textContent='Imagen autorizada';
+        const marker='\n\nFoto ilustrativa del lugar (no del evento): ';
+        if(a.descripcion.includes(marker)){
+          const [description,credit]=a.descripcion.split(marker,2);
+          const parts=credit.split(' · ');
+          const summary=card.querySelector('details p');if(summary)summary.textContent=description;
+          if(caption){
+            caption.textContent='Foto ilustrativa del lugar, no del evento. '+(parts[0]||'')+' · '+(parts[1]||'');
+            for(const [label,raw] of [['Fuente de la imagen',parts[2]],['Licencia',parts[3]?.split('. Imagen mostrada')[0]]]){
+              try{const u=new URL(raw);if(u.protocol!=='https:'||!['commons.wikimedia.org','creativecommons.org'].includes(u.hostname))continue;
+                const anchor=crear('a',label);anchor.href=u.href;anchor.target='_blank';anchor.rel='noopener noreferrer';caption.append(document.createTextNode(' · '),anchor);
+              }catch{}
+            }
+          }
+        }
         const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Caracas.hoy no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
         planes.push({fecha:a.desde,card:homeCard(card,id)});
       }catch{}
