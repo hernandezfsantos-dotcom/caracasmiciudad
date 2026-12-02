@@ -50,13 +50,13 @@ period.onchange=()=>{document.getElementById('dia-label').hidden=period.value!==
 function ficha(a,previo){
     const card=crear('article',null,'free-plan'),figure=crear('figure'),img=crear('img',null,'free-plan-image');
     img.src=a.imagen;img.alt=previo?.querySelector('img')?.alt||'';img.loading='lazy';img.width=432;img.height=288;
-    figure.append(img,crear('figcaption','Imagen ilustrativa'),crear('span',a.categoria,'agenda-category'));
+    figure.append(img,crear('span',a.categoria,'agenda-category'));
     const body=crear('div',null,'free-plan-body'),badge=crear('small'),detalle=crear('details'),enlaces=crear('div',null,'free-plan-links'),fuente=crear('a','Consultar la fuente del evento');
     fuente.href=a.fuente;enlaces.append(fuente);
     const organizador=previo?.querySelector('.free-plan-links a:nth-child(2)');
     if(organizador)enlaces.append(organizador.cloneNode(true));
     detalle.append(crear('summary','Más información'),crear('p',a.descripcion),enlaces);
-    badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
+    detalle.append(crear('p','Imagen de referencia; puede no corresponder al evento.','image-attribution')); badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
     card.append(figure,body);return card;
 }
 function editorialDate(start,end){
@@ -144,7 +144,7 @@ async function buscar(desplazar=false){
         const card=ficha({...a,titulo:cusica?'Cúsica Fest 2026':a.titulo,horario:fecha+(a.horario?' · '+a.horario:''),etiqueta:a.modalidad==='externa'?'De pago':a.etiqueta});
         const link=card.querySelector('.free-plan-links a');
         if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
-        const caption=card.querySelector('figcaption');if(caption)caption.textContent='Imagen autorizada';
+        const caption=card.querySelector('.image-attribution');if(caption)caption.textContent='Imagen autorizada';
         if(caption&&a.descripcion.includes('\n\nIlustración editorial original (no fotografía del evento).')){
           caption.textContent='Ilustración editorial original · No es una fotografía del evento';
         }else if(caption&&a.descripcion.includes('\n\nImagen ilustrativa generada con IA (no fotografía del evento).')){
