@@ -59,6 +59,13 @@ function ficha(a,previo){
     badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
     card.append(figure,body);return card;
 }
+function editorialDate(start,end){
+  const format=(d,month=true)=>new Intl.DateTimeFormat('es-VE',{timeZone:'UTC',weekday:'short',day:'numeric',...(month?{month:'short'}:{})}).format(new Date(d+'T12:00:00Z'));
+  if(!start)return 'Fecha por confirmar';
+  if(!end||start===end)return format(start);
+  return format(start,start.slice(0,7)!==end.slice(0,7))+' al '+format(end);
+}
+const isFitven=a=>/\bfitven\s*2026\b/i.test(a.titulo||'');
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const categoryGroups = {
   teatro: ['artes escenicas'],
@@ -106,12 +113,13 @@ async function buscar(desplazar=false){
     for(const a of value(editoriales)){
       const id = 'editorial:' + (a.id ?? a.imagen);
       if (soloFavoritos && !favoriteIds.has(id)) continue;
+      if (soloGratis && isFitven(a)) continue;
       if (!matchesCategory(categoria, a.categoria)) continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({fecha:dias[0]||a.desde,card:homeCard(ficha(a), id)});
+      planes.push({fecha:dias[0]||a.desde,card:homeCard(ficha(isFitven(a)?{...a,etiqueta:'Entrada por confirmar',fuente:'https://portal.mintur.gob.ve/participa'}:a), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
@@ -131,8 +139,9 @@ async function buscar(desplazar=false){
       if(fechas.length&&!fechas.some(d=>d>=a.desde&&d<=a.hasta))continue;
       try{
         if(new URL(a.fuente).protocol!=='https:'||new URL(a.imagen).protocol!=='https:')continue;
-        const fecha=a.desde===a.hasta?a.desde:a.desde+' – '+a.hasta;
-        const card=ficha({...a,horario:fecha+' · '+a.horario});
+        const fecha=editorialDate(a.desde,a.hasta);
+        const cusica=/c[úu]sica fest/i.test(a.titulo);
+        const card=ficha({...a,titulo:cusica?'Cúsica Fest 2026':a.titulo,horario:fecha+(a.horario?' · '+a.horario:''),etiqueta:a.modalidad==='externa'?'De pago':a.etiqueta});
         const link=card.querySelector('.free-plan-links a');
         if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
         const caption=card.querySelector('figcaption');if(caption)caption.textContent='Imagen autorizada';
@@ -147,10 +156,12 @@ async function buscar(desplazar=false){
           const parts=credit.split(' · ');
           const summary=card.querySelector('details p');if(summary)summary.textContent=description;
           if(caption){
-            caption.textContent='Foto ilustrativa del lugar, no del evento. '+(parts[0]||'')+' · '+(parts[1]||'');
+            caption.textContent='Foto ilustrativa del lugar';
+            const attribution=crear('p','Créditos de la foto (no es del evento): '+(parts[0]||'')+' · '+(parts[1]||''),'image-attribution');
+            card.querySelector('details').append(attribution);
             for(const [label,raw] of [['Fuente de la imagen',parts[2]],['Licencia',parts[3]?.split('. Imagen mostrada')[0]]]){
               try{const u=new URL(raw);if(u.protocol!=='https:'||!['commons.wikimedia.org','creativecommons.org'].includes(u.hostname))continue;
-                const anchor=crear('a',label);anchor.href=u.href;anchor.target='_blank';anchor.rel='noopener noreferrer';caption.append(document.createTextNode(' · '),anchor);
+                const anchor=crear('a',label);anchor.href=u.href;anchor.target='_blank';anchor.rel='noopener noreferrer';attribution.append(document.createTextNode(' · '),anchor);
               }catch{}
             }
           }
