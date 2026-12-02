@@ -91,6 +91,29 @@ let consulta=0;
 const eventTrack=document.getElementById('planes-reales');
 const pageControls=document.getElementById('home-event-pages');
 let visiblePlans=[];
+function simplifyPreview(plan){
+  const card=plan.card;
+  const body=card.querySelector('.free-plan-body,.agenda-body');
+  if(!body)return card;
+  const when=body.querySelector('.free-plan-when,.agenda-date');
+  const venue=body.querySelector('.free-plan-venue,.agenda-place');
+  const details=body.querySelector('details');
+  if(details){
+    const summary=details.querySelector('summary');
+    const info=crear('div',null,'home-full-event-info');
+    const title=body.querySelector('h3')?.textContent;
+    if(title)info.append(crear('p',title,'home-full-event-title'));
+    if(when)info.append(crear('p',when.textContent));
+    if(venue)info.append(crear('p',venue.textContent));
+    if(summary)summary.after(info);
+  }
+  if(venue)venue.hidden=true;
+  if(when&&/^\d{4}-\d{2}-\d{2}$/.test(plan.fecha||'')){
+    const short=editorialDate(plan.fecha,plan.end);
+    when.textContent=short;
+  }
+  return card;
+}
 function renderShelf(title,items){
   if(!items.length)return null;
   const section=crear('section',null,'market-shelf'),head=crear('div',null,'market-shelf-head');
@@ -100,7 +123,7 @@ function renderShelf(title,items){
     const track=crear('div',null,'market-shelf-track');
     track.tabIndex=0;
     track.setAttribute('aria-label',title+' · '+(Math.floor(offset/5)+1));
-    track.append(...items.slice(offset,offset+5).map(p=>p.card));
+    track.append(...items.slice(offset,offset+5).map(simplifyPreview));
     section.append(track);
   }
   return section;
