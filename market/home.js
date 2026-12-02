@@ -84,9 +84,32 @@ function matchesCategory(selected, activity) {
 }
 let zonasActivas=[];
 let consulta=0;
+const mobileEvents=window.matchMedia('(max-width:767px)');
+const eventPageSize=5;
+let eventPage=0;
+const eventTrack=document.getElementById('planes-reales');
+const pageControls=document.getElementById('home-event-pages');
+const previousPage=document.getElementById('home-event-prev');
+const nextPage=document.getElementById('home-event-next');
+const pageStatus=document.getElementById('home-event-page-status');
+function renderEventPage(resetScroll=true){
+  const cards=[...eventTrack.children];
+  const pages=Math.ceil(cards.length/eventPageSize);
+  eventPage=Math.max(0,Math.min(eventPage,pages-1));
+  cards.forEach((card,i)=>{card.hidden=mobileEvents.matches&&(i<eventPage*eventPageSize||i>=(eventPage+1)*eventPageSize)});
+  pageControls.hidden=!mobileEvents.matches||pages<=1;
+  previousPage.disabled=eventPage===0;
+  nextPage.disabled=eventPage>=pages-1;
+  pageStatus.textContent=cards.length?(eventPage*eventPageSize+1)+'–'+Math.min(cards.length,(eventPage+1)*eventPageSize)+' de '+cards.length+' actividades':'';
+  if(resetScroll)eventTrack.scrollLeft=0;
+}
+previousPage.addEventListener('click',()=>{eventPage--;renderEventPage()});
+nextPage.addEventListener('click',()=>{eventPage++;renderEventPage()});
+mobileEvents.addEventListener('change',()=>renderEventPage());
+
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
-  salida.replaceChildren();estado.textContent='Buscando planes…';
+  salida.replaceChildren();eventPage=0;renderEventPage();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
@@ -172,6 +195,7 @@ async function buscar(desplazar=false){
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
     salida.replaceChildren(...planes.map(plan=>plan.card));
+    eventPage=0;renderEventPage();
     estado.textContent = planes.length ? '' : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
     for (const id of ['planes-gratis','destacados']) document.getElementById(id).hidden = true;
     if(desplazar)(salida.firstElementChild || estado).scrollIntoView({block:'center'});
