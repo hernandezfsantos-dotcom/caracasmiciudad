@@ -28,8 +28,10 @@ function homeCard(card, id) {
       localStorage.setItem(favoriteStorageKey, JSON.stringify([...favoriteIds]));
     } catch {}
     update();
+    for(const other of document.querySelectorAll('article[data-plan-id]'))if(other.dataset.planId===id){const btn=other.querySelector('.home-card-favorite');if(btn){btn.setAttribute('aria-pressed',String(favoriteIds.has(id)));btn.setAttribute('aria-label',(favoriteIds.has(id)?'Quitar de favoritos: ':'Guardar en favoritos: ')+title.textContent);}}
     if (favoriteToggle.getAttribute('aria-pressed') === 'true') buscar();
   });
+  card.dataset.planId=id;
   update();
   title.after(button);
   return card;
@@ -84,32 +86,57 @@ function matchesCategory(selected, activity) {
 }
 let zonasActivas=[];
 let consulta=0;
-const mobileEvents=window.matchMedia('(max-width:767px)');
-const eventPageSize=5;
-let eventPage=0;
 const eventTrack=document.getElementById('planes-reales');
 const pageControls=document.getElementById('home-event-pages');
-const previousPage=document.getElementById('home-event-prev');
-const nextPage=document.getElementById('home-event-next');
-const pageStatus=document.getElementById('home-event-page-status');
-function renderEventPage(resetScroll=true){
-  const cards=[...eventTrack.children];
-  const pages=Math.ceil(cards.length/eventPageSize);
-  eventPage=Math.max(0,Math.min(eventPage,pages-1));
-  cards.forEach((card,i)=>{card.hidden=mobileEvents.matches&&(i<eventPage*eventPageSize||i>=(eventPage+1)*eventPageSize)});
-  pageControls.hidden=!mobileEvents.matches||pages<=1;
-  previousPage.disabled=eventPage===0;
-  nextPage.disabled=eventPage>=pages-1;
-  pageStatus.textContent=cards.length?(eventPage*eventPageSize+1)+'–'+Math.min(cards.length,(eventPage+1)*eventPageSize)+' de '+cards.length+' actividades':'';
-  if(resetScroll)eventTrack.scrollLeft=0;
+let visiblePlans=[];
+function renderShelf(title,items){
+  if(!items.length)return null;
+  const section=crear('section',null,'market-shelf'),head=crear('div',null,'market-shelf-head'),track=crear('div',null,'market-shelf-track');
+  head.append(crear('h2',title));
+  const all=crear('button','Ver todos ›','market-shelf-all');all.type='button';
+  let expanded=false;
+  const render=()=>{
+    track.classList.toggle('market-shelf-expanded',expanded);
+    track.replaceChildren(...(expanded?items:items.slice(0,5)).map(p=>p.card));
+    all.textContent=expanded?'Ver menos':'Ver todos ›';
+  };
+  all.addEventListener('click',()=>{expanded=!expanded;render();});
+  if(items.length>5)head.append(all);
+  track.tabIndex=0;track.setAttribute('aria-label',title);
+  section.append(head,track);render();return section;
 }
-previousPage.addEventListener('click',()=>{eventPage--;renderEventPage()});
-nextPage.addEventListener('click',()=>{eventPage++;renderEventPage()});
-mobileEvents.addEventListener('change',()=>renderEventPage());
-
+function duplicatePlan(p){
+  const card=p.card.cloneNode(true);
+  const old=card.querySelector('.home-card-favorite');if(old)old.remove();
+  // Reattach the original favorite behavior using the same stable ID.
+  return {...p,card:homeCard(card,p.id)};
+}
+function renderMarketShelves(plans,filtered){
+  eventTrack.replaceChildren();pageControls.hidden=true;
+  const heading=document.querySelector('.home-discover-heading');if(heading)heading.hidden=true;
+  const weekday=new Date(startDate+'T12:00:00Z').getUTCDay();
+  const weekendStart=weekday===0?startDate:shift(startDate,Math.max(0,5-weekday));
+  const weekendEnd=weekday===0?startDate:shift(startDate,7-weekday);
+  const shelves=filtered?[['Resultados de búsqueda',plans]]:[
+    ['Descubre Caracas',plans],
+    ['Planes gratis',plans.filter(p=>p.free)],
+    ['Este fin de semana',plans.filter(p=>(p.dates?.length?p.dates.some(d=>d>=weekendStart&&d<=weekendEnd):p.fecha<=weekendEnd&&(p.end||p.fecha)>=weekendStart))],
+    ['Planes en familia',plans.filter(p=>matchesCategory('familia',p.category))],
+    ['Próximamente',plans.filter(p=>p.fecha>weekendEnd)]
+  ];
+  for(const [title,items] of shelves){
+    const shelf=renderShelf(title,items.map(duplicatePlan));if(shelf)eventTrack.append(shelf);
+  }
+  // Signed storage images may arrive after cloning; propagate their URL.
+  for(const p of plans){
+    const cover=p.card.querySelector('.agenda-cover');if(!cover)continue;
+    const sync=()=>{const img=cover.querySelector('img');if(!img)return;for(const c of eventTrack.querySelectorAll('article[data-plan-id]'))if(c.dataset.planId===p.id&&!c.querySelector('.agenda-cover img'))c.querySelector('.agenda-cover')?.prepend(img.cloneNode(true));};
+    sync();const observer=new MutationObserver(()=>{sync();observer.disconnect()});if(!cover.querySelector('img')){observer.observe(cover,{childList:true});setTimeout(()=>observer.disconnect(),10000);}
+  }
+}
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
-  salida.replaceChildren();eventPage=0;renderEventPage();estado.textContent='Buscando planes…';
+  salida.replaceChildren();pageControls.hidden=true;estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
@@ -142,7 +169,7 @@ async function buscar(desplazar=false){
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({fecha:dias[0]||a.desde,card:homeCard(ficha(isFitven(a)?{...a,etiqueta:'Entrada por confirmar',fuente:'https://portal.mintur.gob.ve/participa'}:a), id)});
+      planes.push({id,category:a.categoria,free:!isFitven(a)&&/gratis|libre/i.test(a.etiqueta||''),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(isFitven(a)?{...a,etiqueta:'Entrada por confirmar',fuente:'https://portal.mintur.gob.ve/participa'}:a), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
@@ -150,7 +177,7 @@ async function buscar(desplazar=false){
       if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
-      planes.push({fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
+      planes.push({id,category:a.categoria,free:a.precio!=null&&Number(a.precio)===0,fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
     }
     for(const a of (externas.error ? [] : externas.data || [])){
       const id='externa:'+a.id;
@@ -190,12 +217,11 @@ async function buscar(desplazar=false){
           }
         }
         const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Caracas.hoy no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
-        planes.push({fecha:a.desde,card:homeCard(card,id)});
+        planes.push({id,category:a.categoria,free:a.modalidad==='gratis',fecha:a.desde,end:a.hasta,card:homeCard(card,id)});
       }catch{}
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
-    salida.replaceChildren(...planes.map(plan=>plan.card));
-    eventPage=0;renderEventPage();
+    renderMarketShelves(planes,filtrado);
     estado.textContent = planes.length ? '' : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
     for (const id of ['planes-gratis','destacados']) document.getElementById(id).hidden = true;
     if(desplazar)(salida.firstElementChild || estado).scrollIntoView({block:'center'});
