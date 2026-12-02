@@ -91,19 +91,17 @@ const pageControls=document.getElementById('home-event-pages');
 let visiblePlans=[];
 function renderShelf(title,items){
   if(!items.length)return null;
-  const section=crear('section',null,'market-shelf'),head=crear('div',null,'market-shelf-head'),track=crear('div',null,'market-shelf-track');
+  const section=crear('section',null,'market-shelf'),head=crear('div',null,'market-shelf-head');
   head.append(crear('h2',title));
-  const all=crear('button','Ver todos ›','market-shelf-all');all.type='button';
-  let expanded=false;
-  const render=()=>{
-    track.classList.toggle('market-shelf-expanded',expanded);
-    track.replaceChildren(...(expanded?items:items.slice(0,5)).map(p=>p.card));
-    all.textContent=expanded?'Ver menos':'Ver todos ›';
-  };
-  all.addEventListener('click',()=>{expanded=!expanded;render();});
-  if(items.length>5)head.append(all);
-  track.tabIndex=0;track.setAttribute('aria-label',title);
-  section.append(head,track);render();return section;
+  section.append(head);
+  for(let offset=0;offset<items.length;offset+=5){
+    const track=crear('div',null,'market-shelf-track');
+    track.tabIndex=0;
+    track.setAttribute('aria-label',title+' · '+(Math.floor(offset/5)+1));
+    track.append(...items.slice(offset,offset+5).map(p=>p.card));
+    section.append(track);
+  }
+  return section;
 }
 function duplicatePlan(p){
   const card=p.card.cloneNode(true);
@@ -117,16 +115,8 @@ function renderMarketShelves(plans,filtered){
   const weekday=new Date(startDate+'T12:00:00Z').getUTCDay();
   const weekendStart=weekday===0?startDate:shift(startDate,Math.max(0,5-weekday));
   const weekendEnd=weekday===0?startDate:shift(startDate,7-weekday);
-  const shelves=filtered?[['Resultados de búsqueda',plans]]:[
-    ['Descubre Caracas',plans],
-    ['Planes gratis',plans.filter(p=>p.free)],
-    ['Este fin de semana',plans.filter(p=>(p.dates?.length?p.dates.some(d=>d>=weekendStart&&d<=weekendEnd):p.fecha<=weekendEnd&&(p.end||p.fecha)>=weekendStart))],
-    ['Planes en familia',plans.filter(p=>matchesCategory('familia',p.category))],
-    ['Próximamente',plans.filter(p=>p.fecha>weekendEnd)]
-  ];
-  for(const [title,items] of shelves){
-    const shelf=renderShelf(title,items.map(duplicatePlan));if(shelf)eventTrack.append(shelf);
-  }
+  const shelf=renderShelf(filtered?'Resultados de búsqueda':'Descubre Caracas',plans);
+  if(shelf)eventTrack.append(shelf);
   // Signed storage images may arrive after cloning; propagate their URL.
   for(const p of plans){
     const cover=p.card.querySelector('.agenda-cover');if(!cover)continue;
