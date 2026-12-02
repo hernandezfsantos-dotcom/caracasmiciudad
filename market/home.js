@@ -70,12 +70,14 @@ function editorialDate(start,end){
 const isFitven=a=>/\bfitven\s*2026\b/i.test(a.titulo||'');
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const categoryGroups = {
-  teatro: ['artes escenicas'],
-  talleres: ['taller'],
-  deporte: ['deportes'],
-  familia: ['familiar', 'infantil'],
-  cultura: ['artes y cultura', 'arte', 'exposicion', 'teatro', 'literatura', 'lectura', 'feria'],
+  teatro: ['artes escenicas', 'danza', 'musical', 'comedia'],
+  talleres: ['taller', 'cursos', 'formacion', 'tecnologia'],
+  deporte: ['deportes', 'fitness', 'bienestar', 'yoga'],
+  familia: ['familiar', 'infantil', 'juegos'],
+  cultura: ['artes y cultura', 'arte', 'exposicion', 'teatro', 'literatura', 'lectura', 'feria', 'cine', 'museos', 'exposiciones', 'mercados'],
   'artes y cultura': ['cultura', 'arte', 'exposicion', 'teatro'],
+  gastronomia: ['cafe', 'restaurantes', 'comida', 'degustacion'],
+  musica: ['concierto', 'conciertos', 'festival musical'],
   lectura: ['literatura'],
   'aire libre': ['naturaleza', 'senderismo']
 };
@@ -256,9 +258,9 @@ async function show(){
     db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()).order('fecha_inicio').limit(6)
   ]);
   const selectedCategory = categorySelect.value;
-  const categories = new Set([...value(cats).map(entry => entry.nombre), ...Array.from(categoryShortcuts, button => button.dataset.category)]);
-  categorySelect.replaceChildren(new Option('Categorías',''), ...[...categories].sort((a,b) => a.localeCompare(b, 'es')).map(name => new Option(name)));
-  categorySelect.value = categories.has(selectedCategory) ? selectedCategory : '';
+  const categories = Array.from(categoryShortcuts, button => button.dataset.category);
+  categorySelect.replaceChildren(new Option('Categorías',''), ...categories.map(name => new Option(name,name)));
+  categorySelect.value = categories.includes(selectedCategory) ? selectedCategory : '';
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
   for(const municipio of [...new Set(zonasActivas.map(z=>z.municipio))]){
