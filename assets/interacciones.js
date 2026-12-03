@@ -10,7 +10,6 @@
    const label=anchor.textContent.trim();
    if (destinations[label]) anchor.href=destinations[label];
    if(anchor.closest('footer')&&label==='Eventos')anchor.href='#week';
-   if(['Contacto','Privacidad','Términos'].includes(label))anchor.href='web/ayuda.html';
  }
 })();
 

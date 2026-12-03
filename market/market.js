@@ -1,5 +1,6 @@
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
+import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date,localTime} from './client.js';
 
 const signupReturn = new URLSearchParams(location.hash.slice(1)).get('type') === 'signup';
@@ -153,6 +154,7 @@ async function agendaEditorial(f) {
     .gte('hasta',hoy).order('desde').order('titulo'));
   const categorias = {Literatura:'Lectura',Exposición:'Artes y cultura',Teatro:'Artes y cultura'};
   return data.filter(a => {
+    if ((f.precio === 'gratis' || f.max !== '') && !esEntradaLibre(a.etiqueta)) return false;
     if (f.categoria && ![a.categoria,categorias[a.categoria]].includes(f.categoria)) return false;
     const lugar = normalize(a.lugar);
     if ([f.zona,f.municipio].some(z => z && !lugar.includes(normalize(z)))) return false;

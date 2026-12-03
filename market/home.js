@@ -1,5 +1,6 @@
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
+import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date} from './client.js';
 const form=document.getElementById('buscar-planes'),period=document.getElementById('periodo'),day=document.getElementById('dia');
 const favoriteToggle = document.getElementById('home-favorites');
@@ -67,7 +68,6 @@ function editorialDate(start,end){
   if(!end||start===end)return format(start);
   return format(start,start.slice(0,7)!==end.slice(0,7))+' al '+format(end);
 }
-const isFitven=a=>/\bfitven\s*2026\b/i.test(a.titulo||'');
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const categoryGroups = {
   teatro: ['artes escenicas', 'danza', 'musical', 'comedia'],
@@ -178,13 +178,13 @@ async function buscar(desplazar=false){
     for(const a of value(editoriales)){
       const id = 'editorial:' + (a.id ?? a.imagen);
       if (soloFavoritos && !favoriteIds.has(id)) continue;
-      if (soloGratis && isFitven(a)) continue;
+      if (soloGratis && !esEntradaLibre(a.etiqueta)) continue;
       if (!matchesCategory(categoria, a.categoria)) continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({id,category:a.categoria,free:!isFitven(a)&&/gratis|libre/i.test(a.etiqueta||''),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(isFitven(a)?{...a,etiqueta:'Entrada por confirmar',fuente:'https://portal.mintur.gob.ve/participa'}:a), id)});
+      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(a), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
@@ -300,7 +300,7 @@ async function show(){
 show().catch(()=>document.getElementById('featured-track').textContent='No se pudo cargar la agenda. Intenta recargar la página.');
 
 async function cargarAgendaEditorial() {
-  const datos=value(await db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate).order('desde').order('titulo'));
+  const datos=value(await db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate).order('desde').order('titulo')).filter(a => esEntradaLibre(a.etiqueta));
   const seccion=document.getElementById('planes-gratis');
   const anteriores=new Map([...seccion.querySelectorAll('.free-plan')].map(card=>[card.querySelector('img')?.getAttribute('src'),card]));
   const titulo=document.getElementById('planes-gratis-title');
