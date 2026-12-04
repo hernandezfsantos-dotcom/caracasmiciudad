@@ -67,7 +67,7 @@ function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
     : next.startsWith('#publicar') ? 'Entra para publicar tu experiencia'
-    : 'Entra en Caracas.Hoy';
+    : 'Entra en Muévete.caracas';
 }
 function accessStep(step) {
   const start = step === 'start';
@@ -281,7 +281,7 @@ function booking(root,r,host) {
   function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await dashboard(routeVersion)}));}
   if(host&&r.estado==='pendiente'){if(r.total!=null && Number(r.total)===0)change('Confirmar','confirmada');change('Rechazar','rechazada')}
   if(host&&r.estado==='confirmada'&&(r.pagada||(r.total!=null&&Number(r.total)===0)))change('Marcar completada','completada');
-  if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Caracas.Hoy: '+money(Number(r.total)*.15,r.moneda)));
+  if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.caracas: '+money(Number(r.total)*.15,r.moneda)));
   if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
 }
 async function dashboard(version) {
@@ -485,7 +485,7 @@ submit($('register'),async f=>{
     session=data.session;
     await refreshAccount();
     finishAccess(next);
-    notify('¡Bienvenido a Caracas.hoy! Tu cuenta ha sido creada correctamente.');
+    notify('¡Bienvenido a Muévete.caracas! Tu cuenta ha sido creada correctamente.');
     return;
   }
   accessStep('login');
@@ -493,7 +493,7 @@ submit($('register'),async f=>{
   const title = $('access-title');
   title.textContent = 'Revisa tu correo';
   title.tabIndex = -1;
-  $('access-description').textContent = 'Para activar una cuenta nueva, abre el mensaje de Caracas.Hoy o Supabase y confirma tu dirección. Revisa también el correo no deseado.';
+  $('access-description').textContent = 'Para activar una cuenta nueva, abre el mensaje de Muévete.caracas o Supabase y confirma tu dirección. Revisa también el correo no deseado.';
   const notice = $('access-notice');
   notice.replaceChildren(action('Volver a iniciar sesión',()=>accessStep('login')));
   title.focus();
@@ -554,7 +554,7 @@ db.auth.onAuthStateChange((event,current)=>{
   await route();
   const arrival = new URL(location.href);
   if(session?.user?.email_confirmed_at && signupReturn) {
-    notify('¡Bienvenido a Caracas.hoy! Tu cuenta ha sido creada correctamente.');
+    notify('¡Bienvenido a Muévete.caracas! Tu cuenta ha sido creada correctamente.');
     arrival.searchParams.delete('bienvenida');
     history.replaceState(null,'',arrival);
   }

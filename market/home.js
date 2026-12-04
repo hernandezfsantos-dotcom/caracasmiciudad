@@ -231,7 +231,7 @@ async function buscar(desplazar=false){
             }
           }
         }
-        const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Caracas.hoy no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
+        const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Muévete.caracas no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
         planes.push({id,category:a.categoria,free:a.modalidad==='gratis',fecha:a.desde,end:a.hasta,card:homeCard(card,id)});
       }catch{}
     }
