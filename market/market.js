@@ -1,3 +1,4 @@
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
 import {esEntradaLibre} from './entrada.js';
@@ -7,6 +8,7 @@ const signupReturn = new URLSearchParams(location.hash.slice(1)).get('type') ===
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
+const promotionAssistant=attachAssistant(listing);
 const messages = {
   invalid_credentials:'Revisa el correo y la contraseña.',
   email_not_confirmed:'Confirma tu correo antes de entrar.',
@@ -310,8 +312,10 @@ async function dashboard(version) {
     const free=counts.find(x=>x.anuncio===a.id)?.libres;
     const box=row($('listings'),a.titulo,a.estado+' · '+(free??0)+' de '+a.cupos+' cupos libres'+(a.motivo?' · '+a.motivo:''));
     box.append(link('Editar anuncio','#publicar/'+a.id));
+    attachKit(box,a,db);
     if(a.estado==='publicado')box.append(action('Pausar',async()=>{await get(db.from('anuncios').update({estado:'pausado'}).eq('id',a.id));await dashboard(routeVersion)}));
   }
+  renderPerformance($('imp-performance'),listings,bookings,user);
   for(const r of bookings){
     if(r.cliente_id===user){
       const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
@@ -368,7 +372,7 @@ async function publish(id,version) {
     listing.elements.municipio.onchange();listing.elements.zona.value=edit.zona;listing.elements.fecha.value=localTime(edit.fecha_inicio);
     listing.elements.gratis.checked=Number(edit.precio)===0;listing.elements.comision.checked=edit.comision_aceptada;
   }
-  listing.elements.fotos.required=!edit?.imagenes?.length;pricing();
+  listing.elements.fotos.required=!edit?.imagenes?.length;pricing();promotionAssistant.reset(!!edit?.imagenes?.length);
 }
 submit(listing,async f=>{
   const photos=[...listing.elements.fotos.files], uploaded=[];
