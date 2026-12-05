@@ -1,0 +1,77 @@
+
+/* Muévete visual system: approved editorial marketplace redesign. */
+body.muevete-home{background:#faf8f5;color:#24151e;font-family:Geist,Arial,sans-serif}
+.muevete-home .home-header{background:linear-gradient(100deg,#310d24,#4b0d28);color:white;position:relative;z-index:5;border:0}
+.muevete-home .home-header>div{max-width:1600px;margin:auto;padding:.65rem clamp(1rem,3.8vw,4rem);gap:clamp(.65rem,1.3vw,1.5rem);display:flex;align-items:center;justify-content:space-between}
+.muevete-home .home-logo{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1;gap:0;flex:none;text-decoration:none}
+.muevete-home .home-logo .hoy-brand{color:white;font-size:clamp(1.35rem,2.1vw,2.2rem);letter-spacing:-.06em}
+.muevete-home .home-logo .hoy-dot,.muevete-home .home-logo .hoy-red{color:#ff6729}
+.muevete-home .brand-mountain{width:85px;height:15px;margin-left:2.5rem;margin-bottom:-2px;color:white}
+.muevete-home .home-nav{display:flex;align-items:center;justify-content:center;gap:clamp(.5rem,1.2vw,1.35rem);flex:1;min-width:0}
+.muevete-home .home-nav a{color:white;font-size:clamp(.72rem,.85vw,.92rem);font-weight:600;white-space:nowrap;min-height:44px;text-decoration:none;position:relative}
+.muevete-home .home-nav a[aria-current]::after{content:"";position:absolute;bottom:5px;height:3px;background:#ffca19;border-radius:4px;left:0;right:0}
+.muevete-home .home-header-actions{align-items:center;gap:.45rem;flex:none}
+.muevete-home .home-header-actions a,.muevete-home .home-header-actions button{color:white;background:transparent}
+.muevete-home .home-header-actions a.header-publish,.muevete-home .home-header-actions a.header-account{display:inline-flex;gap:.4rem;width:auto;min-height:40px;height:auto;padding:.55rem .85rem;font-size:.86rem;white-space:nowrap;border:1px solid #fff9;border-radius:999px;font-weight:650}
+.muevete-home .home-header-actions a.header-account{background:#e53e20;border-color:#e53e20}
+.muevete-home .home-header-actions a.header-account svg{width:20px;height:20px}
+.muevete-home .home-header-actions :is(a,button):hover{background:#ffffff24}.muevete-home .home-header-actions a.header-account:hover{background:#b92b13}
+.muevete-home .hoy-intro{max-width:none;padding:0;width:100%;margin:0}
+.muevete-home .hoy-intro .hoy-hero{position:relative;isolation:isolate;border-radius:0;min-height:clamp(250px,20vw,365px);padding:clamp(1.6rem,3vw,3.2rem) max(6vw,calc((100vw - 1400px)/2)) 4.1rem;align-items:flex-start;justify-content:center;gap:0;text-align:left;background:#3a0c27}
+.muevete-home .hoy-hero>img.hero-city{z-index:-3;object-position:center 55%;object-fit:cover}
+.muevete-home .hoy-hero>img.hero-culture{z-index:-2;left:auto;right:0;top:0;width:40%;height:100%;object-fit:cover;object-position:center 45%;mask-image:linear-gradient(90deg,transparent 0%,black 37%)}
+.muevete-home .hoy-hero::after{z-index:-1;background:linear-gradient(90deg,#390c28f5 0%,#390c28d9 25%,#390c2844 59%,#390c281a 100%),linear-gradient(0deg,#2c102b80,transparent 55%)}
+.muevete-home .hoy-hero .hoy-heading{display:block;color:white;text-align:left;max-width:760px;margin:0;font-size:clamp(2rem,4vw,4.35rem);letter-spacing:-.055em;font-weight:800;line-height:1.04}
+.muevete-home .hoy-hero .hoy-heading>span{display:block;color:#ffca19}
+.muevete-home .hoy-hero .hero-subtitle{position:relative;z-index:2;margin:.55rem 0 0;color:white;font-size:clamp(.95rem,1.45vw,1.4rem);line-height:1.4;font-weight:500;max-width:52ch}
+.muevete-home .hoy-main{width:100%;max-width:1500px;margin:0 auto;padding:0 clamp(1rem,3vw,3rem) 2rem}
+.muevete-home #week{position:relative;background:transparent;border:0;padding:0}
+.muevete-home #week #buscar-planes{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(110px,.55fr);align-items:center;max-width:1200px;margin:-34px auto 1.15rem;gap:0;padding:5px;background:white;border:1px solid #e8dfd8;border-radius:999px;box-shadow:0 6px 20px #37142426}
+.muevete-home #week #buscar-planes label:not([hidden]){min-width:0;position:relative;margin:0;border-right:1px solid #e7e1dc;padding:0 .25rem}
+.muevete-home #week #buscar-planes label:nth-child(3){border:0}
+.muevete-home #week #buscar-planes select,.muevete-home #week #buscar-planes input{border:0;box-shadow:none;background:white;border-radius:0;min-height:45px;padding-left:2.1rem;font-size:clamp(.83rem,1.1vw,1rem)}
+.muevete-home #week #buscar-planes label svg{left:.8rem;color:#2a1824}
+.muevete-home #week #buscar-planes>button[type=submit]{grid-column:auto;min-height:46px;border-radius:999px;background:#ffca19;color:#251719;font-weight:750;padding:.6rem 1rem;margin:0}
+.muevete-home #week #buscar-planes #dia-label:not([hidden]){grid-column:1/-1;grid-row:2;border:0;padding:.3rem 1rem}
+.muevete-home #week #buscar-planes #dia-label input{border:1px solid #e8dfd8;border-radius:8px;padding:.3rem}
+.muevete-home .category-row{display:flex;align-items:center;gap:1.2rem;padding:.3rem 0 .65rem}
+.muevete-home .quick-categories{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.3rem;margin:0}
+.muevete-home .quick-categories button{color:#261824;font-size:.88rem;font-weight:600;gap:.4rem;min-height:66px;background:transparent}
+.muevete-home .quick-categories button svg{box-sizing:border-box;width:49px;height:49px;padding:12px;border-radius:15px;color:white;background:var(--cat,#8a3fa9);transition:transform .18s ease}
+.muevete-home .quick-categories button:nth-child(1){--cat:#9234ad}.muevete-home .quick-categories button:nth-child(2){--cat:#df4449}.muevete-home .quick-categories button:nth-child(3){--cat:#e47719}.muevete-home .quick-categories button:nth-child(4){--cat:#078f94}.muevete-home .quick-categories button:nth-child(5){--cat:#73830f}.muevete-home .quick-categories button:nth-child(6){--cat:#d91b78}.muevete-home .quick-categories button:nth-child(7){--cat:#8753cf}.muevete-home .quick-categories button:nth-child(8){--cat:#7b861a}
+.muevete-home .quick-categories button:hover svg,.muevete-home .quick-categories button[aria-pressed=true] svg{background:var(--cat);transform:translateY(-3px);outline:2px solid #3c132e;outline-offset:3px}
+.muevete-home .zone-shortcut{flex:none;padding:.55rem .95rem;background:white;border:1px solid #e4dcd7;border-radius:999px;color:#271a24;font-size:.85rem;font-weight:650;text-decoration:none;white-space:nowrap}
+.muevete-home .home-discover-heading{border:0;margin:.7rem 0 1rem;padding:0;gap:.6rem}
+.muevete-home .home-discover-heading h2{font-size:clamp(1.45rem,2.35vw,2.1rem);line-height:1.15;color:#2e1127;font-weight:800;letter-spacing:-.045em;position:relative}
+.muevete-home .home-discover-heading h2::after{content:"";position:absolute;left:0;bottom:-6px;background:#ffca19;width:27px;height:3px;border-radius:3px}
+.muevete-home .discover-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.muevete-home .discover-actions button{min-height:40px;padding:.5rem .85rem;border:1px solid #e0d9d4;border-radius:999px;color:#291724;background:white;font-size:.82rem;font-weight:600;white-space:nowrap}
+.muevete-home #planes-reales .market-shelf-track{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:stretch;overflow:visible;padding:0;margin:0 0 .8rem}
+.muevete-home #planes-reales .market-shelf-track>article{background:white;border:1px solid #e4ddd8;border-radius:14px;align-self:stretch;min-width:0;overflow:hidden;position:relative;transition:box-shadow .16s ease,transform .16s ease}
+.muevete-home #planes-reales .market-shelf-track>article:hover{box-shadow:0 5px 16px #2b14231a;transform:translateY(-2px)}
+.muevete-home #planes-reales .market-shelf-track>article>:is(figure,.agenda-cover){aspect-ratio:2.05;height:auto;position:relative;overflow:hidden;border-radius:0}
+.muevete-home #planes-reales .market-shelf-track :is(.agenda-body,.free-plan-body){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:2.6em 2.6em 2.6em;gap:3px;padding:.65rem .7rem;align-content:start}
+.muevete-home #planes-reales .market-shelf-track h3:has(.activity-toggle){grid-row:1;margin:0;padding:0}
+.muevete-home #planes-reales .market-shelf-track :is(.free-plan-when,.agenda-date){grid-row:2}
+.muevete-home #planes-reales .market-shelf-track :is(.free-plan-venue,.agenda-place){grid-row:3}
+.muevete-home #planes-reales .activity-toggle{font-size:clamp(.83rem,1.04vw,1.05rem);font-weight:750;line-height:1.27}
+.muevete-home #planes-reales .market-shelf-track :is(.free-plan-when,.agenda-date,.free-plan-venue,.agenda-place){font-size:.79rem;line-height:1.35}
+.muevete-home #planes-reales .market-shelf-track .home-card-favorite{position:absolute;bottom:auto;top:8px;right:8px;left:auto;width:36px;height:36px;background:#0005;color:white;box-shadow:none;z-index:3}
+.muevete-home #planes-reales .home-card-favorite svg{width:23px;height:23px}
+.muevete-home #planes-reales .market-shelf-track .home-card-favorite[aria-pressed=true]{background:white;color:#d63d2e}
+.muevete-home .home-price-tag{position:absolute;z-index:2;left:8px;top:8px;display:inline-flex;padding:5px 10px;border-radius:999px;background:#ffca19;color:#251719;font-size:.76rem;font-weight:750;line-height:1.2}
+.muevete-home .home-price-tag[data-kind=pago]{background:#e94323;color:white}.muevete-home .home-price-tag[data-kind=reservar]{background:#833db9;color:white}
+.muevete-home #host{margin:1.5rem 0 0;padding:clamp(1rem,2.5vw,2rem);min-height:135px;display:flex;align-items:center;justify-content:space-between;gap:1.2rem;color:white;position:relative;isolation:isolate;overflow:hidden;background:#510e2c;border-radius:18px;text-align:left}
+.muevete-home #host::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#510e2c 4%,#78183ce8 54%,#78183c38 100%),url('../assets/agenda-2026/gillmanfest.webp') right center/auto 140% no-repeat}
+.muevete-home #host .host-banner-icon{color:#ffca19;width:55px;height:55px;flex:none}
+.muevete-home #host .host-banner-copy{flex:1;min-width:0}
+.muevete-home #host h2{font-size:clamp(1.65rem,2.6vw,2.65rem);color:white;line-height:1.12;letter-spacing:-.04em;margin:0}
+.muevete-home #host h2 span{color:#ffca19}
+.muevete-home #host p{color:white;font-size:clamp(.88rem,1.15vw,1.08rem);margin:.35rem 0 0;max-width:49ch}
+.muevete-home #host .host-action{margin:0;background:#ffca19;color:#251719;font-weight:750;white-space:nowrap;border-radius:999px;min-height:48px;padding:.65rem 1.1rem}
+.muevete-home footer{max-width:1500px;border-color:#e3dad3;color:#4a3742}
+.muevete-home :is(a,button,select):focus-visible{outline:2px solid #c47708;outline-offset:3px}
+@media(max-width:1250px){.muevete-home .home-nav a:nth-child(4),.muevete-home .home-nav a:nth-child(5){display:none}.muevete-home .home-header-actions a.header-publish{font-size:.8rem;padding:.4rem .65rem}}
+@media(max-width:950px){.muevete-home .home-header>div{flex-wrap:wrap;gap:.2rem .75rem}.muevete-home .home-nav{order:3;flex:0 0 100%;justify-content:flex-start;gap:1rem;flex-wrap:wrap}.muevete-home .home-nav a{font-size:.82rem;min-height:34px}.muevete-home .home-nav a:nth-child(4),.muevete-home .home-nav a:nth-child(5){display:inline-flex}.muevete-home #planes-reales .market-shelf-track{grid-template-columns:repeat(3,minmax(0,1fr))}.muevete-home .zone-shortcut{display:none}.muevete-home .quick-categories button svg{width:43px;height:43px;padding:10px}.muevete-home .hoy-intro .hoy-hero{padding-inline:1.5rem}}
+@media(max-width:600px){.muevete-home .home-header>div{padding:.45rem .8rem}.muevete-home .home-logo .hoy-brand{font-size:clamp(1.05rem,4.8vw,1.55rem)}.muevete-home .brand-mountain{width:58px;height:11px;margin-left:1.5rem}.muevete-home .home-header-actions{gap:.15rem}.muevete-home .home-header-actions a.header-publish{padding:.4rem .55rem;font-size:.75rem;min-height:36px}.muevete-home .home-header-actions a.header-account{width:36px;height:36px;min-height:36px;padding:0;justify-content:center}.muevete-home .header-account span{display:none}.muevete-home .home-header-actions button{width:36px;height:36px}.muevete-home .home-nav{gap:.25rem .8rem;justify-content:space-between}.muevete-home .home-nav a{font-size:.75rem;min-height:32px}.muevete-home .home-nav a:nth-child(4),.muevete-home .home-nav a:nth-child(5){display:none}.muevete-home .hoy-intro .hoy-hero{min-height:225px;padding:1.5rem 1rem 2.4rem}.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.8rem,8vw,2.55rem);max-width:17ch}.muevete-home .hoy-hero .hero-subtitle{font-size:.95rem;max-width:32ch}.muevete-home .hoy-hero>img.hero-culture{width:50%;opacity:.65}.muevete-home .hoy-hero::after{background:linear-gradient(90deg,#390c28f0,#390c28a0 60%,#390c2844)}.muevete-home .hoy-main{padding:0 .75rem 1.5rem}.muevete-home #week #buscar-planes{margin:-18px 0 .9rem;border-radius:15px;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:4px}.muevete-home #week #buscar-planes .search-location{grid-column:1/-1;border:0}.muevete-home #week #buscar-planes label:not([hidden]){border:0}.muevete-home #week #buscar-planes select{min-height:42px;border:1px solid #e8dfd8;border-radius:9px;font-size:.82rem}.muevete-home #week #buscar-planes>button[type=submit]{grid-column:1/-1;border-radius:9px;min-height:43px}.muevete-home .quick-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}.muevete-home .quick-categories button{font-size:.75rem;min-height:57px}.muevete-home .quick-categories button svg{width:40px;height:40px;padding:9px;border-radius:12px}.muevete-home .home-discover-heading{flex-wrap:wrap}.muevete-home .discover-actions{gap:.35rem}.muevete-home .discover-actions button{font-size:.75rem;padding:.4rem .6rem}.muevete-home #planes-reales .market-shelf-track{grid-template-columns:minmax(0,1fr);gap:12px}.muevete-home #planes-reales .market-shelf-track>article>:is(figure,.agenda-cover){aspect-ratio:2.1}.muevete-home #planes-reales .activity-toggle{font-size:1rem}.muevete-home #host{flex-wrap:wrap;padding:1.1rem;gap:.7rem}.muevete-home #host .host-banner-icon{width:35px;height:35px}.muevete-home #host .host-action{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.muevete-home *{transition:none!important}}
