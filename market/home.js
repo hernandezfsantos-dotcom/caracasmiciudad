@@ -207,54 +207,16 @@ const referenceCards = new Map(
   [...document.getElementById('agenda-referencias').content.querySelectorAll('.free-plan')]
     .map(card => [card.querySelector('img')?.getAttribute('src'), card])
 );
-let releaseCatalogMedia;
 function renderResults(plans) {
-  releaseCatalogMedia?.();
-  releaseCatalogMedia = undefined;
-  const grid = crear('div', null, 'market-shelf-track');
   if (!plans.length) { eventTrack.replaceChildren(); return; }
+  const grid = crear('div', null, 'market-shelf-track');
   grid.tabIndex = 0;
   grid.setAttribute('role', 'region');
   grid.setAttribute('aria-label', 'Actividades');
-  const narrow = matchMedia('(max-width:600px)');
-  let pageSize = narrow.matches ? 5 : 10;
-  let total = Math.ceil(plans.length / pageSize);
-  let page = 0;
-  const previous = crear('button', 'Anterior');
-  const next = crear('button', 'Siguiente');
-  const status = crear('span');
-  status.setAttribute('aria-live', 'polite');
-  const nav = crear('nav', null, 'catalog-pages');
-  function displayPage() {
-    const items = plans.slice(page * pageSize, (page + 1) * pageSize);
-    grid.style.setProperty('--columns', Math.min(5, items.length));
-    grid.replaceChildren(...items.map(item => item.card));
-    grid.scrollLeft = 0;
-    previous.disabled = page === 0;
-    next.disabled = page + 1 === total;
-    status.textContent = (page + 1) + ' de ' + total;
-    nav.hidden = total <= 1;
-  }
+  grid.style.setProperty('--columns', Math.min(5, plans.length));
+  grid.replaceChildren(...plans.map(item => item.card));
   eventTrack.replaceChildren(grid);
-  {
-    nav.setAttribute('aria-label', 'Páginas de actividades');
-    previous.type = next.type = 'button';
-    previous.onclick = () => { page--; displayPage(); grid.focus(); };
-    next.onclick = () => { page++; displayPage(); grid.focus(); };
-    nav.append(previous, status, next);
-    eventTrack.append(nav);
-  }
-  const adapt = () => {
-    if (!grid.isConnected) return;
-    const first = page * pageSize;
-    pageSize = narrow.matches ? 5 : 10;
-    total = Math.ceil(plans.length / pageSize);
-    page = Math.min(total - 1, Math.floor(first / pageSize));
-    displayPage();
-  };
-  narrow.addEventListener('change', adapt);
-  releaseCatalogMedia = () => narrow.removeEventListener('change', adapt);
-  displayPage();
+  grid.scrollLeft = 0;
 }
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
