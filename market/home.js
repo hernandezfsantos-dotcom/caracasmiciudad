@@ -11,7 +11,7 @@ try {
   if (Array.isArray(saved)) favoriteIds = new Set(saved);
 } catch {}
 
-function homeCard(card, id) {
+function homeCard(card, id, description = '') {
   const title = card.querySelector('h3');
   const button = document.createElement('button');
   button.className = 'home-card-favorite';
@@ -35,6 +35,50 @@ function homeCard(card, id) {
   card.dataset.planId=id;
   update();
   title.after(button);
+  const body = title.parentElement;
+  const when = body.querySelector('.free-plan-when,.agenda-date');
+  const place = body.querySelector('.free-plan-venue,.agenda-place');
+  const toggle = crear('button', title.textContent, 'activity-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'false');
+  const panel = crear('div', null, 'activity-panel');
+  panel.id = 'info-' + id;
+  panel.inert = true;
+  toggle.setAttribute('aria-controls', panel.id);
+  const inner = crear('div', null, 'activity-info');
+  if (description) inner.append(crear('p', description));
+  for (const item of [when, place]) {
+    if (item?.textContent) inner.append(crear('p', item.textContent));
+  }
+  if (place?.textContent) place.textContent = place.textContent.split(/,| · /)[0].trim();
+  if (when?.textContent && when.textContent.length > 32) {
+    const clock = when.textContent.match(/\b\d{1,2}:\d{2}(?:\s*[ap]\.\s*m\.)?/i);
+    if (clock) when.textContent = clock[0];
+  }
+  const badge = card.querySelector('.agenda-category');
+  if (badge) inner.append(badge);
+  for (const item of [...body.children]) {
+    if ([title, button, when, place].includes(item)) continue;
+    if (item.tagName === 'DETAILS') {
+      item.querySelector('summary')?.remove();
+      inner.append(...item.childNodes);
+      item.remove();
+    } else inner.append(item);
+  }
+  panel.append(inner);
+  title.replaceChildren(toggle);
+  body.append(panel);
+  const expand = () => {
+    const open = panel.inert;
+    panel.inert = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    card.classList.toggle('activity-open', open);
+  };
+  toggle.addEventListener('click', expand);
+  card.addEventListener('click', event => {
+    if (event.target.closest('a,button,input,select,textarea') || window.getSelection()?.toString()) return;
+    expand();
+  });
   return card;
 }
 
@@ -148,7 +192,7 @@ async function buscar(desplazar=false){
   try{
     const [editoriales,anuncios,externas]=await Promise.all([
       db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate),
-      db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()),
+      db.from('anuncios').select('id,titulo,descripcion,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()),
       db.from('actividades_externas').select('id,titulo,descripcion,categoria,lugar,horario,fuente,organizador,imagen,modalidad,etiqueta,desde,hasta').eq('activa',true).gte('hasta',startDate).order('desde')
     ]);
     if(version!==consulta)return;
@@ -170,7 +214,7 @@ async function buscar(desplazar=false){
       if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
-      planes.push({id,category:a.categoria,free:a.precio!=null&&Number(a.precio)===0,fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id)});
+      planes.push({id,category:a.categoria,free:a.precio!=null&&Number(a.precio)===0,fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id, a.descripcion)});
     }
     for(const a of (externas.error ? [] : externas.data || [])){
       const id='externa:'+a.id;
