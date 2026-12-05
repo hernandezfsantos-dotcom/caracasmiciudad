@@ -95,8 +95,37 @@ const referenceCards = new Map(
 );
 function renderResults(plans) {
   const grid = crear('div', null, 'market-shelf-track');
-  grid.append(...plans.map(plan => plan.card));
+  if (!plans.length) { eventTrack.replaceChildren(); return; }
+  grid.tabIndex = 0;
+  grid.setAttribute('role', 'region');
+  grid.setAttribute('aria-label', 'Actividades');
+  const pageSize = 10;
+  const total = Math.ceil(plans.length / pageSize);
+  let page = 0;
+  const previous = crear('button', 'Anterior');
+  const next = crear('button', 'Siguiente');
+  const status = crear('span');
+  status.setAttribute('aria-live', 'polite');
+  function displayPage() {
+    const items = plans.slice(page * pageSize, (page + 1) * pageSize);
+    grid.style.setProperty('--columns', Math.min(5, items.length));
+    grid.replaceChildren(...items.map(item => item.card));
+    grid.scrollLeft = 0;
+    previous.disabled = page === 0;
+    next.disabled = page + 1 === total;
+    status.textContent = (page + 1) + ' de ' + total;
+  }
   eventTrack.replaceChildren(grid);
+  if (total > 1) {
+    const nav = crear('nav', null, 'catalog-pages');
+    nav.setAttribute('aria-label', 'Páginas de actividades');
+    previous.type = next.type = 'button';
+    previous.onclick = () => { page--; displayPage(); grid.focus(); };
+    next.onclick = () => { page++; displayPage(); grid.focus(); };
+    nav.append(previous, status, next);
+    eventTrack.append(nav);
+  }
+  displayPage();
 }
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
