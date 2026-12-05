@@ -15,6 +15,7 @@ const viewer = document.getElementById('activity-viewer');
 const viewerContent = viewer.querySelector('.viewer-content');
 let returnFocus;
 let photoObserver;
+let pageObserver;
 viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
 viewer.addEventListener('click', event => {
   if (event.target !== viewer) return;
@@ -23,6 +24,7 @@ viewer.addEventListener('click', event => {
 });
 viewer.addEventListener('close', () => {
   photoObserver?.disconnect();
+  pageObserver?.disconnect();
   viewerContent.replaceChildren();
   document.documentElement.classList.remove('viewing-activity');
   if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
@@ -36,7 +38,43 @@ function openActivity(card, trigger, info) {
   const category = details.querySelector('.agenda-category');
   if (category) content.append(category);
   content.append(heading, details);
-  viewerContent.replaceChildren(content);
+  const frame = crear('div', null, 'sheet-frame');
+  const controls = crear('nav', null, 'sheet-pages');
+  controls.setAttribute('aria-label','Páginas de la ficha');
+  const previous = crear('button','‹');
+  const next = crear('button','›');
+  previous.type = next.type = 'button';
+  previous.setAttribute('aria-label','Página anterior');
+  next.setAttribute('aria-label','Página siguiente');
+  const status = crear('span');
+  status.setAttribute('aria-live','polite');
+  controls.append(previous,status,next);
+  frame.append(content);
+  const footer = crear('div', null, 'sheet-footer');
+  const action = details.querySelector('.agenda-action,.free-plan-links a');
+  if (action) footer.append(action);
+  footer.append(controls);
+  viewerContent.replaceChildren(frame, footer);
+  function syncPages() {
+    if (!content.clientWidth) return;
+    const pages = Math.max(1, Math.round(content.scrollWidth/content.clientWidth));
+    const index = Math.round(content.scrollLeft/content.clientWidth);
+    controls.hidden = pages <= 1;
+    previous.disabled = index === 0;
+    next.disabled = index >= pages - 1;
+    const label = (index + 1) + ' / ' + pages;
+    if (status.textContent !== label) status.textContent = label;
+  }
+  function turn(step) {
+    const index = Math.round(content.scrollLeft/content.clientWidth);
+    content.scrollLeft = (index + step)*content.clientWidth;
+    syncPages();
+  }
+  previous.onclick = () => turn(-1);
+  next.onclick = () => turn(1);
+  content.addEventListener('scroll',syncPages);
+  pageObserver = new ResizeObserver(syncPages);
+  pageObserver.observe(content);
   const cover = card.querySelector('figure,.agenda-cover');
   const showPhoto = () => {
     const photo = cover?.querySelector('img');
@@ -46,7 +84,7 @@ function openActivity(card, trigger, info) {
     large.loading = 'eager';
     large.removeAttribute('width');
     large.removeAttribute('height');
-    viewerContent.prepend(large);
+    frame.prepend(large);
     photoObserver?.disconnect();
   };
   if (cover && !cover.querySelector('img')) {
@@ -56,6 +94,7 @@ function openActivity(card, trigger, info) {
   document.documentElement.classList.add('viewing-activity');
   viewer.showModal();
   viewer.scrollTop = 0;
+  syncPages();
 }
 
 function homeCard(card, id, description = '') {
