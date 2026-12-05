@@ -165,6 +165,16 @@ function homeCard(card, id, description = '') {
     } else inner.append(item);
   }
   title.replaceChildren(toggle);
+  const cover = card.querySelector('figure,.agenda-cover');
+  if (cover) {
+    cover.append(button);
+    if (price?.textContent.trim()) {
+      const label = price.textContent.trim();
+      const tag = crear('span', label, 'home-price-tag');
+      tag.dataset.kind = /gratis|libre|gratuit/i.test(label) ? 'gratis' : /reserva|inscripci/i.test(label) ? 'reservar' : 'pago';
+      cover.append(tag);
+    }
+  }
   for (const line of [when, place]) if (line) body.insertBefore(line, title);
   const expand = () => openActivity(card, toggle, inner);
   toggle.addEventListener('click', expand);
@@ -362,6 +372,10 @@ favoriteToggle.addEventListener('click', () => {
   buscar(true);
 });
 form.onsubmit=e=>{e.preventDefault();buscar(true)};
+document.getElementById('ver-todos-eventos')?.addEventListener('click',()=>{
+  form.reset(); document.getElementById('dia-label').hidden=true; day.required=false; day.value=startDate;
+  favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); buscar(true);
+});
 form.addEventListener('change',()=>buscar());
 for (const button of quickPeriods) {
   button.addEventListener('click', () => {
