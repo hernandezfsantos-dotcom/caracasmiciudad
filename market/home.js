@@ -207,19 +207,24 @@ const referenceCards = new Map(
   [...document.getElementById('agenda-referencias').content.querySelectorAll('.free-plan')]
     .map(card => [card.querySelector('img')?.getAttribute('src'), card])
 );
+let releaseCatalogMedia;
 function renderResults(plans) {
+  releaseCatalogMedia?.();
+  releaseCatalogMedia = undefined;
   const grid = crear('div', null, 'market-shelf-track');
   if (!plans.length) { eventTrack.replaceChildren(); return; }
   grid.tabIndex = 0;
   grid.setAttribute('role', 'region');
   grid.setAttribute('aria-label', 'Actividades');
-  const pageSize = 10;
-  const total = Math.ceil(plans.length / pageSize);
+  const narrow = matchMedia('(max-width:600px)');
+  let pageSize = narrow.matches ? 5 : 10;
+  let total = Math.ceil(plans.length / pageSize);
   let page = 0;
   const previous = crear('button', 'Anterior');
   const next = crear('button', 'Siguiente');
   const status = crear('span');
   status.setAttribute('aria-live', 'polite');
+  const nav = crear('nav', null, 'catalog-pages');
   function displayPage() {
     const items = plans.slice(page * pageSize, (page + 1) * pageSize);
     grid.style.setProperty('--columns', Math.min(5, items.length));
@@ -228,10 +233,10 @@ function renderResults(plans) {
     previous.disabled = page === 0;
     next.disabled = page + 1 === total;
     status.textContent = (page + 1) + ' de ' + total;
+    nav.hidden = total <= 1;
   }
   eventTrack.replaceChildren(grid);
-  if (total > 1) {
-    const nav = crear('nav', null, 'catalog-pages');
+  {
     nav.setAttribute('aria-label', 'Páginas de actividades');
     previous.type = next.type = 'button';
     previous.onclick = () => { page--; displayPage(); grid.focus(); };
@@ -239,6 +244,16 @@ function renderResults(plans) {
     nav.append(previous, status, next);
     eventTrack.append(nav);
   }
+  const adapt = () => {
+    if (!grid.isConnected) return;
+    const first = page * pageSize;
+    pageSize = narrow.matches ? 5 : 10;
+    total = Math.ceil(plans.length / pageSize);
+    page = Math.min(total - 1, Math.floor(first / pageSize));
+    displayPage();
+  };
+  narrow.addEventListener('change', adapt);
+  releaseCatalogMedia = () => narrow.removeEventListener('change', adapt);
   displayPage();
 }
 async function buscar(desplazar=false){
