@@ -82,3 +82,30 @@
 .imp-editorial .imp-grid details>p{overflow-wrap:anywhere}
 @media(max-width:1000px){.imp-editorial .imp-nav nav{flex:1 0 100%;justify-content:flex-start;gap:.25rem .8rem}.imp-editorial .imp-nav nav a{min-height:44px}}
 @media(max-width:600px){.imp-editorial .imp-nav nav a[aria-current]{padding:.45rem .65rem}.imp-editorial .imp-nav nav .imp-nav-publish,.imp-editorial .imp-nav nav .imp-nav-account{padding:.45rem .65rem}.imp-editorial .imp-nav nav{gap:.15rem .5rem}.imp-editorial .imp-hero h1{font-size:clamp(2rem,8vw,2.5rem);overflow-wrap:anywhere}.imp-editorial .imp-assistant-cta{display:block;width:100%;min-height:44px}.imp-editorial .imp-grid summary{gap:.65rem}.imp-editorial .imp-tip-icon{width:44px;height:44px}.imp-editorial .imp-tip-copy strong{font-size:.94rem}.imp-editorial .imp-tip-copy>span{font-size:.8rem}.imp-editorial .imp-footer{gap:1rem}}
+
+/* Same luminous editorial identity as the public home page. */
+.imp-editorial{background:#fff;color:#171717}
+.imp-editorial .imp-nav{background:#fff;color:#171717;border-bottom:1px solid #eee}
+.imp-editorial .imp-brand,.imp-editorial .imp-mountain,.imp-editorial .imp-nav nav a{color:#171717}
+.imp-editorial .imp-brand span,.imp-editorial .imp-brand em{color:#cf9700}
+.imp-editorial .imp-nav nav a[aria-current]{background:#ffca00;color:#171717}
+.imp-editorial .imp-nav nav .imp-nav-publish{color:#171717;background:white;border-color:#171717}
+.imp-editorial .imp-nav nav .imp-nav-account{background:#ffca00;border-color:#ffca00;color:#171717}
+.imp-editorial .imp-hero{background:#171717}
+.imp-editorial .imp-hero-photo img{filter:saturate(1.15) brightness(1.15)}
+.imp-editorial .imp-hero::before{background:linear-gradient(90deg,#171717f2 0%,#171717b5 32%,#17171752 60%,#17171700 100%)}
+.imp-editorial .imp-hero h1,.imp-editorial .imp-lead{text-shadow:0 2px 6px #0009}
+.imp-editorial .imp-hero h1 span{color:#ffca00}
+.imp-editorial .imp-kicker{background:#ffffff24;color:white;border:1px solid #ffffff50}
+.imp-editorial .imp-primary{background:#ffca00;border-color:#ffca00;color:#171717}
+.imp-editorial .imp-primary:hover{background:#ffdb45;color:#171717}
+.imp-editorial .imp-benefits{background:white;color:#171717;border-color:#e8e8e8}
+.imp-editorial .imp-benefits svg{color:#a47700}
+.imp-editorial .imp-guide-head h2{color:#171717}
+.imp-editorial .imp-guide-head h2 span{color:#9e7400}
+.imp-editorial .imp-guide-head .imp-intro{color:#555}
+.imp-editorial .imp-assistant-cta{color:#171717;background:#ffca00;border-color:#ffca00}
+.imp-editorial .imp-grid details{background:white;border-color:#e5e5e5;box-shadow:0 2px 6px #0000000a}
+.imp-editorial .imp-grid details:nth-child(n) .imp-tip-icon{background:#fff4cd;color:#171717}
+.imp-editorial .imp-footer{color:#444;background:white;border-color:#eee}
+@media(max-width:600px){.imp-editorial .imp-hero::before{background:#171717}}
