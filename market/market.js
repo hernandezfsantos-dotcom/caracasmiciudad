@@ -1,4 +1,4 @@
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=responsive-2';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
 import {esEntradaLibre} from './entrada.js';
