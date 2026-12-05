@@ -163,7 +163,11 @@ main.hoy-main #week > #planes-reales.free-plan-grid{display:block!important;widt
 @media(max-width:599px){
 .home-header .home-logo .hoy-brand{font-size:clamp(17px,5vw,23px);white-space:nowrap}
 .home-header .home-header-actions{flex:none;gap:0}.home-header a.header-publish{padding:0 .45rem;font-size:14px}
-#planes-reales .market-shelf-track{grid-template-columns:minmax(0,1fr)}
+#planes-reales .market-shelf-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+#planes-reales .market-shelf-track>article>:is(figure,.agenda-cover){aspect-ratio:4/3;border-radius:12px}
+#planes-reales .market-shelf-track :is(.free-plan-body,.agenda-body)>h3{font-size:15px;line-height:1.3}
+#planes-reales .market-shelf-track :is(.free-plan-venue,.agenda-place,.free-plan-when,.agenda-date){font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+#planes-reales .market-shelf-track details{min-width:0;overflow-wrap:anywhere}
 #planes-reales .market-shelf-track>article{max-width:none}
 #week #buscar-planes{grid-template-columns:repeat(2,minmax(0,1fr))}
 #week #buscar-planes .search-location,#week #buscar-planes>button{grid-column:1/-1}
