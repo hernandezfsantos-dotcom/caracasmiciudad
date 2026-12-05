@@ -50,11 +50,6 @@ function homeCard(card, id, description = '') {
   for (const item of [when, place]) {
     if (item?.textContent) inner.append(crear('p', item.textContent));
   }
-  if (place?.textContent) place.textContent = place.textContent.split(/,| · /)[0].trim();
-  if (when?.textContent && when.textContent.length > 32) {
-    const clock = when.textContent.match(/\b\d{1,2}:\d{2}(?:\s*[ap]\.\s*m\.)?/i);
-    if (clock) when.textContent = clock[0];
-  }
   const badge = card.querySelector('.agenda-category');
   if (badge) inner.append(badge);
   for (const item of [...body.children]) {
@@ -67,6 +62,7 @@ function homeCard(card, id, description = '') {
   }
   panel.append(inner);
   title.replaceChildren(toggle);
+  for (const line of [when, place]) if (line) body.insertBefore(line, title);
   body.append(panel);
   const expand = () => {
     const open = panel.inert;
@@ -206,7 +202,7 @@ async function buscar(desplazar=false){
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(a,referenceCards.get(a.imagen)), id)});
+      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
