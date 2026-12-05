@@ -139,10 +139,6 @@ body.muevete-home{background:#fff;color:#171717}
 .muevete-home .home-discover-heading h2{color:#171717}
 .muevete-home .home-discover-heading h2::after{background:#ffca00}
 .muevete-home .discover-actions button,.muevete-home .zone-shortcut{border-color:#ddd;color:#171717;background:white}
-.muevete-home #planes-reales .market-shelf-track>article{background:white;border-color:#e5e5e5}
-.muevete-home #planes-reales .market-shelf-track .home-card-favorite{background:#0007}
-.muevete-home #planes-reales .market-shelf-track .home-card-favorite[aria-pressed=true]{background:white}
-.muevete-home .home-price-tag{background:#ffca00;color:#171717}
 .muevete-home #host{background:#171717}
 .muevete-home #host::before{background:linear-gradient(90deg,#171717f5 4%,#171717db 48%,#1717171f 100%),url('../assets/agenda-2026/gillmanfest.webp') right center/auto 140% no-repeat}
 .muevete-home #host :is(h2 span,.host-banner-icon){color:#ffca00}
@@ -150,7 +146,6 @@ body.muevete-home{background:#fff;color:#171717}
 .muevete-home footer{color:#545454;border-color:#eee;background:white}
 .muevete-home footer .hoy-brand{color:#171717}
 .muevete-home footer .hoy-dot,.muevete-home footer .hoy-red{color:#cf9700}
-.muevete-home #activity-viewer,.muevete-home #activity-viewer .viewer-content{background:#fff;color:#171717}
 .muevete-home :is(a,button,select):focus-visible{outline-color:#967100}
 @media(max-width:600px){.muevete-home .hoy-hero>img.hero-culture{opacity:1}.muevete-home .hoy-hero::after{background:linear-gradient(90deg,#000b,#0007 58%,#0002)}}
 
