@@ -170,3 +170,5 @@ body.muevete-home{background:#fff;color:#171717}
   .muevete-home #planes-reales .market-shelf-track{display:grid;grid-template-columns:repeat(var(--columns,5),minmax(0,clamp(180px,68vw,265px)));grid-template-rows:auto;gap:12px;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:1px;padding:1px 1px 10px;align-items:stretch}
   .muevete-home #planes-reales .market-shelf-track>article{scroll-snap-align:start}
 }
+
+.muevete-home #planes-reales .catalog-pages[hidden]{display:none}
