@@ -38,3 +38,39 @@
 @media(max-width:850px){.imp-editorial .imp-nav{gap:.75rem}.imp-editorial .imp-nav nav{gap:.8rem}.imp-editorial .imp-hero{min-height:0}.imp-editorial .imp-hero-photo{inset:0 0 0 23%}.imp-editorial .imp-hero::before{background:linear-gradient(90deg,#2b1428 0%,rgba(43,20,40,.92) 30%,rgba(43,20,40,.59) 72%,rgba(43,20,40,.4) 100%),linear-gradient(0deg,#2b1428,transparent 45%)}}
 @media(max-width:560px){.imp-editorial .imp-nav nav{font-size:.82rem;gap:.6rem 1rem}.imp-editorial .imp-nav nav a{font-size:.82rem}.imp-editorial .imp-hero{display:flex;flex-direction:column;padding:1.25rem;gap:1.5rem}.imp-editorial .imp-hero-photo{position:relative;inset:auto;order:1;border-radius:16px;overflow:hidden;z-index:0;height:clamp(180px,55vw,280px)}.imp-editorial .imp-hero-photo img{object-position:center}.imp-editorial .imp-hero::before{display:none}.imp-editorial .imp-hero-inner{order:0}.imp-editorial .imp-hero h1{font-size:clamp(2.2rem,9vw,3rem);max-width:14ch}.imp-editorial .imp-hero-actions{display:grid;grid-template-columns:1fr}.imp-editorial .imp-benefits{order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .75rem;font-size:.85rem}.imp-editorial .imp-benefits svg{width:20px;height:20px}.imp-editorial .imp-crumb{margin-bottom:1rem}.imp-editorial .imp-lead{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.imp-editorial *{transition:none!important;scroll-behavior:auto!important}}
+/* Unified visual system shared with the home page. */
+.imp-editorial{background:#faf8f5}
+.imp-editorial .imp-nav{background:linear-gradient(100deg,#310d24,#4b0d28);padding:.65rem clamp(1rem,3.8vw,4rem);gap:1.2rem}
+.imp-editorial .imp-brand{position:relative;padding-top:10px;font-size:clamp(1.35rem,2.1vw,2.2rem)}
+.imp-editorial .imp-mountain{position:absolute;width:85px;height:15px;top:-2px;left:2.5rem;color:white}
+.imp-editorial .imp-nav nav{gap:clamp(.65rem,1.3vw,1.35rem)}
+.imp-editorial .imp-nav nav a{font-size:.88rem}
+.imp-editorial .imp-nav nav a[aria-current]{background:#ffca19;color:#251719;border-radius:999px;padding:.65rem 1rem}
+.imp-editorial .imp-hero{min-height:clamp(290px,25vw,390px);display:flex;flex-direction:column;justify-content:center;padding:clamp(1.4rem,3.5vw,3rem) clamp(1.4rem,7.5vw,8rem);gap:0;background:#310d24}
+.imp-editorial .imp-hero-photo{inset:0 0 0 40%}
+.imp-editorial .imp-hero::before{background:linear-gradient(90deg,#310d24 0%,#310d24f0 28%,#310d24b0 44%,#310d2420 80%),linear-gradient(0deg,#310d2433,transparent 55%)}
+.imp-editorial .imp-hero h1{max-width:none;font-size:clamp(2.4rem,4.2vw,4.4rem);margin-bottom:.65rem}
+.imp-editorial .imp-kicker{margin-bottom:.65rem;background:#85304f;border:0}
+.imp-editorial .imp-lead{font-size:clamp(1rem,1.4vw,1.25rem);max-width:49ch;margin-bottom:1.2rem}
+.imp-editorial .imp-primary{background:#e53e20;border-color:#e53e20}
+.imp-editorial .imp-hero-actions a{padding:.75rem 1.15rem;min-height:44px}
+.imp-editorial .imp-benefits{background:#fffaf5;color:#2d1726;display:flex;justify-content:space-evenly;max-width:none;margin:0;padding:1rem clamp(1rem,5vw,4rem);gap:.8rem;border-bottom:1px solid #e8dfd8}
+.imp-editorial .imp-benefits svg{color:#d93f21}
+.imp-editorial .imp-content{max-width:1500px;padding:1.5rem clamp(1rem,5vw,4rem) 2.5rem}
+.imp-editorial .imp-guide-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.imp-editorial .imp-guide-head h2{margin:0 0 .45rem;font-size:clamp(1.65rem,2.7vw,2.65rem);color:#310d24}.imp-editorial .imp-guide-head h2 span{color:#d83a20}
+.imp-editorial .imp-guide-head .imp-intro{margin:0;color:#43343e}
+.imp-editorial .imp-assistant-cta{padding:.7rem 1rem;border:1px solid #e53e20;color:#aa2d17;border-radius:999px;text-decoration:none;font-weight:650;font-size:.88rem}
+.imp-editorial .imp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1.2rem 0 2rem;align-items:start}
+.imp-editorial .imp-grid details{padding:.5rem .85rem .5rem .5rem;border-radius:12px;box-shadow:0 2px 6px #310d2410;min-width:0}
+.imp-editorial .imp-grid summary{display:flex;align-items:center;gap:.85rem;list-style:none;min-height:58px}.imp-editorial .imp-grid summary::-webkit-details-marker{display:none}
+.imp-editorial .imp-grid summary::after{content:"";width:9px;height:9px;flex:none;margin-left:auto;border:solid #2c1726;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.imp-editorial .imp-grid details[open] summary::after{transform:rotate(225deg)}
+.imp-editorial .imp-tip-icon{width:70px;height:57px;flex:none;background:#f7e9dc;border-radius:8px;display:grid;place-items:center;color:#a74125}
+.imp-editorial .imp-grid details:nth-child(2n) .imp-tip-icon{background:#e9dfed;color:#713d89}
+.imp-editorial .imp-tip-icon svg{width:30px;height:30px}
+.imp-editorial .imp-tip-copy{display:grid;gap:.2rem;min-width:0}.imp-editorial .imp-tip-copy strong{font-size:1rem;line-height:1.3}.imp-editorial .imp-tip-copy>span{font-size:.82rem;font-weight:400;color:#514950;line-height:1.35}
+.imp-editorial .imp-grid details>p{margin:.75rem .4rem .4rem;line-height:1.6}
+@media(min-width:900px){.imp-editorial .imp-grid{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+@media(max-width:850px){.imp-editorial .imp-nav nav{gap:.7rem}.imp-editorial .imp-nav nav a{font-size:.8rem}.imp-editorial .imp-hero-photo{inset:0 0 0 25%}.imp-editorial .imp-hero::before{background:linear-gradient(90deg,#310d24f5,#310d24d5 40%,#310d2440)}}
+@media(max-width:600px){.imp-editorial .imp-nav{padding:.65rem .85rem}.imp-editorial .imp-nav nav a:nth-child(4),.imp-editorial .imp-nav nav a:nth-child(5){display:none}.imp-editorial .imp-mountain{width:58px;height:11px;left:1.5rem;top:2px}.imp-editorial .imp-hero{padding:1.25rem;display:flex;gap:.9rem}.imp-editorial .imp-hero-photo{height:170px;position:relative;inset:auto;order:1}.imp-editorial .imp-hero h1{font-size:2.5rem}.imp-editorial .imp-hero-inner{order:0}.imp-editorial .imp-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.8rem;padding:1rem}.imp-editorial .imp-grid{grid-template-columns:1fr}.imp-editorial .imp-tip-icon{width:54px;height:54px}.imp-editorial .imp-content{padding:1.25rem .85rem}}
