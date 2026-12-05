@@ -109,3 +109,47 @@ body.muevete-home{background:#faf8f5;color:#24151e;font-family:Geist,Arial,sans-
 @media(min-width:761px) and (max-width:999px){.muevete-home #planes-reales .market-shelf-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.muevete-home .home-header>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.25rem;row-gap:.3rem}.muevete-home .home-logo{min-width:0}.muevete-home .home-logo .hoy-brand{font-size:clamp(.95rem,4.4vw,1.5rem)}.muevete-home .home-nav{grid-column:1/-1;order:3;justify-content:space-between;flex-wrap:wrap;gap:.15rem .65rem}.muevete-home .home-header-actions a.header-publish{font-size:.72rem;max-width:92px;white-space:normal;text-align:center;padding:.3rem .4rem;min-height:44px}.muevete-home .home-header-actions :is(a.header-account,button){min-width:44px;min-height:44px;width:44px;height:44px}.muevete-home .home-nav a{min-height:44px}.muevete-home #week #buscar-planes select{min-height:44px}.muevete-home #planes-reales .market-shelf-track{grid-template-columns:minmax(0,1fr);gap:14px}.muevete-home #planes-reales .market-shelf-track :is(.agenda-body,.free-plan-body){grid-template-rows:2.6em 2.8em 2.8em}.muevete-home #planes-reales .activity-toggle{font-size:1rem}.muevete-home #activity-viewer{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:14px}.muevete-home #activity-viewer .viewer-content,.muevete-home #activity-viewer .viewer-content:has(.viewer-image){padding:54px 15px 18px}.muevete-home #activity-viewer .viewer-image{max-height:32dvh}.muevete-home #activity-viewer .sheet-footer>a{width:100%}.muevete-home #host .host-action{white-space:normal;text-align:center}}
 @media(max-width:350px){.muevete-home .home-header-actions a.header-publish{max-width:68px;font-size:.68rem}.muevete-home .home-header>div{padding-inline:.5rem}.muevete-home .home-logo .hoy-brand{font-size:1rem}.muevete-home .home-nav a{font-size:.68rem}.muevete-home .quick-categories button{font-size:.68rem}}
+
+/* Approved luminous identity: white, ink black and sunflower yellow.
+   All layout, responsive breakpoints and activity interactions remain unchanged. */
+body.muevete-home{background:#fff;color:#171717}
+.muevete-home .home-header{background:#fff;color:#171717;border-bottom:1px solid #eee}
+.muevete-home .home-logo .hoy-brand,.muevete-home .brand-mountain{color:#171717}
+.muevete-home .home-logo .hoy-dot,.muevete-home .home-logo .hoy-red{color:#cf9700}
+.muevete-home .home-nav a,.muevete-home .home-header-actions a,.muevete-home .home-header-actions button{color:#171717}
+.muevete-home .home-nav a[aria-current]::after{background:#ffca00}
+.muevete-home .home-header-actions a.header-publish{background:white;border-color:#171717;color:#171717}
+.muevete-home .home-header-actions a.header-account{background:#ffca00;border-color:#ffca00;color:#171717}
+.muevete-home .home-header-actions a.header-account:hover{background:#ffdb45}
+.muevete-home .home-header-actions :is(a,button):hover{background:#f4f4f4}
+.muevete-home .home-header-actions a.header-account:hover{background:#ffdb45}
+.muevete-home .hoy-intro .hoy-hero{background:#475743}
+.muevete-home .hoy-hero>img.hero-city{filter:saturate(1.13) contrast(1.02)}
+.muevete-home .hoy-hero>img.hero-culture{filter:saturate(1.18) brightness(1.1);mask-image:linear-gradient(90deg,transparent 0%,black 32%)}
+.muevete-home .hoy-hero::after{background:linear-gradient(90deg,#0009 0%,#0007 26%,#0002 57%,transparent 80%),linear-gradient(0deg,#0003,transparent 40%)}
+.muevete-home .hoy-hero .hoy-heading,.muevete-home .hoy-hero .hero-subtitle{text-shadow:0 2px 6px #000b}
+.muevete-home .hoy-hero .hoy-heading>span{color:#ffca00}
+.muevete-home #week #buscar-planes{border-color:#ececec;box-shadow:0 6px 20px #0002}
+.muevete-home #week #buscar-planes label:not([hidden]){border-right-color:#e6e6e6}
+.muevete-home #week #buscar-planes label svg{color:#171717}
+.muevete-home #week #buscar-planes>button[type=submit]{background:#ffca00;color:#171717}
+.muevete-home .quick-categories button{color:#171717}
+.muevete-home .quick-categories button:hover svg,.muevete-home .quick-categories button[aria-pressed=true] svg{outline-color:#171717}
+.muevete-home .quick-categories button:nth-child(1){--cat:#a70fb4}.muevete-home .quick-categories button:nth-child(2){--cat:#ed292f}.muevete-home .quick-categories button:nth-child(3){--cat:#f48a0d}.muevete-home .quick-categories button:nth-child(4){--cat:#009ca7}.muevete-home .quick-categories button:nth-child(5){--cat:#7b9b09}.muevete-home .quick-categories button:nth-child(6){--cat:#e90084}.muevete-home .quick-categories button:nth-child(7){--cat:#a72bd3}.muevete-home .quick-categories button:nth-child(8){--cat:#819b0f}
+.muevete-home .home-discover-heading h2{color:#171717}
+.muevete-home .home-discover-heading h2::after{background:#ffca00}
+.muevete-home .discover-actions button,.muevete-home .zone-shortcut{border-color:#ddd;color:#171717;background:white}
+.muevete-home #planes-reales .market-shelf-track>article{background:white;border-color:#e5e5e5}
+.muevete-home #planes-reales .market-shelf-track .home-card-favorite{background:#0007}
+.muevete-home #planes-reales .market-shelf-track .home-card-favorite[aria-pressed=true]{background:white}
+.muevete-home .home-price-tag{background:#ffca00;color:#171717}
+.muevete-home #host{background:#171717}
+.muevete-home #host::before{background:linear-gradient(90deg,#171717f5 4%,#171717db 48%,#1717171f 100%),url('../assets/agenda-2026/gillmanfest.webp') right center/auto 140% no-repeat}
+.muevete-home #host :is(h2 span,.host-banner-icon){color:#ffca00}
+.muevete-home #host .host-action{background:#ffca00;color:#171717}
+.muevete-home footer{color:#545454;border-color:#eee;background:white}
+.muevete-home footer .hoy-brand{color:#171717}
+.muevete-home footer .hoy-dot,.muevete-home footer .hoy-red{color:#cf9700}
+.muevete-home #activity-viewer,.muevete-home #activity-viewer .viewer-content{background:#fff;color:#171717}
+.muevete-home :is(a,button,select):focus-visible{outline-color:#967100}
+@media(max-width:600px){.muevete-home .hoy-hero>img.hero-culture{opacity:1}.muevete-home .hoy-hero::after{background:linear-gradient(90deg,#000b,#0007 58%,#0002)}}
