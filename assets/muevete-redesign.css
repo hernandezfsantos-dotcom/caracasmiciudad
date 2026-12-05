@@ -167,8 +167,11 @@ body.muevete-home{background:#fff;color:#171717}
 .muevete-home .quick-categories button[aria-pressed=true] svg,.muevete-home .quick-categories button[aria-pressed=true]:hover svg{background:#cf9700;border-color:#cf9700;color:#171717;transform:none;outline:none}
 .muevete-home .quick-categories button:focus-visible{outline:2px solid #967100;outline-offset:3px}
 @media(max-width:600px){
-  .muevete-home #planes-reales .market-shelf-track{display:grid;grid-template-columns:repeat(var(--columns,5),clamp(180px,68vw,265px));grid-template-rows:auto;gap:12px;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:1px;padding:1px 1px 10px;align-items:stretch}
+  .muevete-home #planes-reales .market-shelf-track{display:grid;grid-template-columns:repeat(var(--columns,5),clamp(180px,68vw,265px));grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:1px;padding:1px 1px 10px;align-items:stretch}
   .muevete-home #planes-reales .market-shelf-track>article{scroll-snap-align:start}
 }
 
 .muevete-home #planes-reales .catalog-pages[hidden]{display:none}
+
+/* Allow all event rows, with no pagination or clipping. */
+.muevete-home #planes-reales .market-shelf-track{grid-auto-flow:row;grid-auto-rows:1fr;max-height:none;height:auto}
