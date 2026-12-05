@@ -19,7 +19,7 @@ export function evaluate(d,photo){
  [5,Number.isFinite(date)&&date-Date.now()>=7*86400000,'Publicación con al menos siete días de anticipación']
  ];
 }
-function words(d){return [...new Set([d.categoria,d.zona,d.municipio,'Caracas',d.gratis||Number(d.precio)===0?'Eventos gratuitos':null].filter(Boolean).map(clean))].join(', ')}
+function words(d){return [...new Set([d.categoria,d.zona,d.municipio,'Caracas',d.gratis===true||(d.gratis===undefined&&d.precio!==''&&d.precio!=null&&Number(d.precio)===0)?'Eventos gratuitos':null].filter(Boolean).map(clean))].join(', ')}
 function promotion(d,url=''){let date='';try{date=dateText(d.fecha_inicio||d.fecha&&d.fecha+':00-04:00')}catch{};return [clean(d.titulo),clean(d.descripcion),date&&'Fecha: '+date,[d.direccion,d.zona,d.municipio].filter(Boolean).join(', '),d.gratis||d.precio!==''&&d.precio!=null&&Number(d.precio)===0?'Entrada gratuita':Number(d.precio)>0?'Precio: '+d.precio+' '+d.moneda:'',url&&'Más información: '+url].filter(Boolean).join('\n\n')}
 async function copy(text){if(!navigator.clipboard)throw Error('Selecciona el texto y cópialo manualmente.');await navigator.clipboard.writeText(text)}
 export function attachAssistant(form){
@@ -32,7 +32,7 @@ export function attachAssistant(form){
  function data(){const f=form.elements;return {...Object.fromEntries(new FormData(form)),gratis:f.gratis.checked}}
  function refresh(){const d=data(),rows=evaluate(d,selectedFile?validImage:existing);const n=rows.reduce((s,[w,ok])=>s+(ok?w:0),0);score.textContent='Calidad de tu anuncio: '+n+'/100';bar.value=n;list.replaceChildren(...rows.map(([w,ok,t])=>node('li',(ok?'✓ ':'Por mejorar: ')+t+' ('+w+' puntos)')))}
  function propose(kind){const d=data();field=kind==='titulo'||kind==='descripcion'?kind:null;let s='';if(kind==='titulo'){s=clean(d.titulo);const suffix=[d.zona,d.municipio].filter(Boolean)[0];if(s&&suffix&&!s.toLowerCase().includes(suffix.toLowerCase())&&(s+' · '+suffix).length<=95)s+=' · '+suffix; if(!s)s='';}
- else if(kind==='descripcion'){s=promotion(d).split('\n\n').slice(1).join('\n\n').slice(0,3000)}
+ else if(kind==='descripcion'){s=promotion({...d,titulo:''}).slice(0,3000)}
  else if(kind==='keywords')s=words(d);else s=promotion(d);
  original.textContent=field?'Original: '+clean(d[field]):'Texto generado a partir de tus datos';suggest.value=s;suggest.maxLength=field==='titulo'?95:field==='descripcion'?3000:10000;review.hidden=false;suggest.focus();status.textContent='Revisa el texto antes de usarlo.';apply.hidden=!field;}
  const apply=btn('Aplicar sugerencia',()=>{if(!field)return;form.elements[field].value=suggest.value;review.hidden=true;refresh();status.textContent='Sugerencia aplicada. Revisa antes de enviar.'});choices.append(apply,btn('Copiar texto',async()=>{await copy(suggest.value);status.textContent='Texto copiado.'}),btn('Mantener texto original',()=>{review.hidden=true;status.textContent='No se realizaron cambios.'}));
