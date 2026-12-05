@@ -32,7 +32,10 @@ function openActivity(card, trigger, info) {
   const heading = crear('h2', trigger.textContent);
   heading.id = 'viewer-title';
   const content = crear('div', null, 'viewer-copy');
-  content.append(heading, info.cloneNode(true));
+  const details = info.cloneNode(true);
+  const category = details.querySelector('.agenda-category');
+  if (category) content.append(category);
+  content.append(heading, details);
   viewerContent.replaceChildren(content);
   const cover = card.querySelector('figure,.agenda-cover');
   const showPhoto = () => {
@@ -41,6 +44,8 @@ function openActivity(card, trigger, info) {
     const large = photo.cloneNode(false);
     large.className = 'viewer-image';
     large.loading = 'eager';
+    large.removeAttribute('width');
+    large.removeAttribute('height');
     viewerContent.prepend(large);
     photoObserver?.disconnect();
   };
@@ -86,9 +91,29 @@ function homeCard(card, id, description = '') {
   toggle.setAttribute('aria-controls', 'activity-viewer');
   const inner = crear('div', null, 'activity-info');
 
-  for (const item of [when, place]) {
-    if (item?.textContent) inner.append(crear('p', item.textContent));
+  const facts = crear('div', null, 'viewer-facts');
+  const price = body.querySelector('.agenda-price,small');
+  const icons = {
+    fecha: 'M3 6h18v15H3z M7 3v6m10-6v6M3 11h18',
+    lugar: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    precio: 'M3 4h9l9 9-9 9-9-9V4Z M8 8h.01'
+  };
+  for (const [key,label,item] of [['fecha','Fecha y hora',when],['lugar','Lugar',place],['precio','Entrada',price]]) {
+    if (!item?.textContent.trim()) continue;
+    const row = crear('div', null, 'viewer-fact');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    const path = document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('d',icons[key]);
+    icon.append(path);
+    const value = crear('div');
+    value.append(crear('strong',label),crear('span',item.textContent.trim()));
+    row.append(icon,value);
+    facts.append(row);
   }
+  inner.append(facts);
+  price?.remove();
   if (description) inner.append(crear('p', description));
   const badge = card.querySelector('.agenda-category');
   if (badge) inner.append(badge);
