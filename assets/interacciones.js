@@ -12,9 +12,3 @@
    if(anchor.closest('footer')&&label==='Eventos')anchor.href='#week';
  }
 })();
-
-document.getElementById('copiar-mercado').addEventListener('click',async()=>{
- const url=new URL('market/#buscar', location.href).href,status=document.getElementById('copia-estado');
- try{await navigator.clipboard.writeText(url);status.textContent='Enlace copiado.'}
- catch{status.textContent='Copia este enlace: '+url;status.style.overflowWrap='anywhere'}
-});

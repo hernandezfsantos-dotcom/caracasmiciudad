@@ -89,76 +89,25 @@ function matchesCategory(selected, activity) {
 let zonasActivas=[];
 let consulta=0;
 const eventTrack=document.getElementById('planes-reales');
-const pageControls=document.getElementById('home-event-pages');
-let visiblePlans=[];
-function simplifyPreview(plan){
-  const card=plan.card;
-  const body=card.querySelector('.free-plan-body,.agenda-body');
-  if(!body)return card;
-  const when=body.querySelector('.free-plan-when,.agenda-date');
-  const venue=body.querySelector('.free-plan-venue,.agenda-place');
-  const details=body.querySelector('details');
-  if(details){
-    const summary=details.querySelector('summary');
-    const info=crear('div',null,'home-full-event-info');
-    const title=body.querySelector('h3')?.textContent;
-    if(title)info.append(crear('p',title,'home-full-event-title'));
-    if(when)info.append(crear('p',when.textContent));
-    if(venue)info.append(crear('p',venue.textContent));
-    if(summary)summary.after(info);
-  }
-  if(venue)venue.hidden=true;
-  if(when&&/^\d{4}-\d{2}-\d{2}$/.test(plan.fecha||'')){
-    const short=editorialDate(plan.fecha,plan.end);
-    when.textContent=short;
-  }
-  return card;
-}
-function renderShelf(title,items){
-  if(!items.length)return null;
-  const section=crear('section',null,'market-shelf'),head=crear('div',null,'market-shelf-head');
-  head.append(crear('h2',title));
-  section.append(head);
-  for(let offset=0;offset<items.length;offset+=5){
-    const track=crear('div',null,'market-shelf-track');
-    track.tabIndex=0;
-    track.setAttribute('aria-label',title+' · '+(Math.floor(offset/5)+1));
-    track.append(...items.slice(offset,offset+5).map(simplifyPreview));
-    section.append(track);
-  }
-  return section;
-}
-function duplicatePlan(p){
-  const card=p.card.cloneNode(true);
-  const old=card.querySelector('.home-card-favorite');if(old)old.remove();
-  // Reattach the original favorite behavior using the same stable ID.
-  return {...p,card:homeCard(card,p.id)};
-}
-function renderMarketShelves(plans,filtered){
-  eventTrack.replaceChildren();pageControls.hidden=true;
-  const heading=document.querySelector('.home-discover-heading');if(heading)heading.hidden=true;
-  const weekday=new Date(startDate+'T12:00:00Z').getUTCDay();
-  const weekendStart=weekday===0?startDate:shift(startDate,Math.max(0,5-weekday));
-  const weekendEnd=weekday===0?startDate:shift(startDate,7-weekday);
-  const shelf=renderShelf(filtered?'Resultados de búsqueda':'Descubre Caracas',plans);
-  if(shelf)eventTrack.append(shelf);
-  // Signed storage images may arrive after cloning; propagate their URL.
-  for(const p of plans){
-    const cover=p.card.querySelector('.agenda-cover');if(!cover)continue;
-    const sync=()=>{const img=cover.querySelector('img');if(!img)return;for(const c of eventTrack.querySelectorAll('article[data-plan-id]'))if(c.dataset.planId===p.id&&!c.querySelector('.agenda-cover img'))c.querySelector('.agenda-cover')?.prepend(img.cloneNode(true));};
-    sync();const observer=new MutationObserver(()=>{sync();observer.disconnect()});if(!cover.querySelector('img')){observer.observe(cover,{childList:true});setTimeout(()=>observer.disconnect(),10000);}
-  }
+const referenceCards = new Map(
+  [...document.getElementById('agenda-referencias').content.querySelectorAll('.free-plan')]
+    .map(card => [card.querySelector('img')?.getAttribute('src'), card])
+);
+function renderResults(plans) {
+  const grid = crear('div', null, 'market-shelf-track');
+  grid.append(...plans.map(plan => plan.card));
+  eventTrack.replaceChildren(grid);
 }
 async function buscar(desplazar=false){
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
-  salida.replaceChildren();pageControls.hidden=true;estado.textContent='Buscando planes…';
+  salida.replaceChildren();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
   const filtrado=!!(zona||categoria||period.value||soloGratis||soloFavoritos);
-  for(const id of ['planes-gratis','destacados'])document.getElementById(id).hidden=filtrado;
+
   const fechas=[];
   if(period.value==='hoy')fechas.push(startDate);
   if(period.value==='manana')fechas.push(shift(startDate,1));
@@ -184,7 +133,7 @@ async function buscar(desplazar=false){
       if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if(fechas.length&&!dias.length)continue;
-      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(a), id)});
+      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha(a,referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
@@ -236,10 +185,10 @@ async function buscar(desplazar=false){
       }catch{}
     }
     planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
-    renderMarketShelves(planes,filtrado);
-    estado.textContent = planes.length ? '' : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
-    for (const id of ['planes-gratis','destacados']) document.getElementById(id).hidden = true;
-    if(desplazar)(salida.firstElementChild || estado).scrollIntoView({block:'center'});
+    renderResults(planes);
+    estado.textContent = planes.length ? (filtrado ? planes.length + (planes.length === 1 ? ' plan encontrado.' : ' planes encontrados.') : '') : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
+
+    if(desplazar)(planes.length ? salida : estado).scrollIntoView({block:'start'});
   }catch{if(version===consulta)estado.textContent='No pudimos cargar los planes. Vuelve a intentarlo.';}
 };
 favoriteToggle.addEventListener('click', () => {
@@ -258,32 +207,15 @@ freeFilter.addEventListener('click', () => {
   freeFilter.setAttribute('aria-pressed', String(freeFilter.getAttribute('aria-pressed') !== 'true'));
   buscar();
 });
-function resetSearch() {
-  document.getElementById('zona').value='';
-  document.getElementById('tipo').value='';
-  freeFilter.setAttribute('aria-pressed', 'false');
-  favoriteToggle.setAttribute('aria-pressed', 'false');
-  period.value='';day.value=startDate;day.required=false;
-  document.getElementById('dia-label').hidden=true;
-}
 for (const button of categoryShortcuts) {
   button.addEventListener('click', () => {
     const category = categorySelect.value === button.dataset.category ? '' : button.dataset.category;
-    resetSearch();
     categorySelect.value = category;
     buscar(true);
   });
 }
 async function show(){
-  const [cats,zones,rows]=await Promise.all([
-    db.from('categorias').select('nombre').eq('activa',true).order('nombre'),
-    db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre'),
-    db.from('anuncios').select('id,titulo,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()).order('fecha_inicio').limit(6)
-  ]);
-  const selectedCategory = categorySelect.value;
-  const categories = Array.from(categoryShortcuts, button => button.dataset.category);
-  categorySelect.replaceChildren(new Option('Categorías',''), ...categories.map(name => new Option(name,name)));
-  categorySelect.value = categories.includes(selectedCategory) ? selectedCategory : '';
+  const zones=await db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre');
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
   for(const municipio of [...new Set(zonasActivas.map(z=>z.municipio))]){
@@ -291,32 +223,6 @@ async function show(){
     for(const z of zonasActivas.filter(z=>z.municipio===municipio && z.nombre!==municipio))grupo.append(new Option(z.nombre,z.nombre));
     if(grupo.children.length)selector.append(grupo);
   }
-  cargarAgendaEditorial().catch(()=>{});
-  buscar();
-  const grid=document.getElementById('featured-track'),items=value(rows);
-  if(!items.length){grid.textContent='Las próximas actividades aparecerán aquí cuando el equipo apruebe los anuncios.';return}
-  for (const a of items) grid.append(eventCard(a,'market/#actividad/'+a.id));
+  await buscar();
 }
-show().catch(()=>document.getElementById('featured-track').textContent='No se pudo cargar la agenda. Intenta recargar la página.');
-
-async function cargarAgendaEditorial() {
-  const datos=value(await db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate).order('desde').order('titulo')).filter(a => esEntradaLibre(a.etiqueta));
-  const seccion=document.getElementById('planes-gratis');
-  const anteriores=new Map([...seccion.querySelectorAll('.free-plan')].map(card=>[card.querySelector('img')?.getAttribute('src'),card]));
-  const titulo=document.getElementById('planes-gratis-title');
-  const nav=document.createElement('nav');nav.className='free-plan-months';nav.setAttribute('aria-label','Mes de la agenda');
-  const meses=new Map();
-
-  for(const a of datos){
-    const mes=a.desde.slice(0,7);
-    if(!meses.has(mes)){
-      const grupo=crear('section',null,'free-plan-month'), grid=crear('div',null,'free-plan-grid');
-      const nombre=new Intl.DateTimeFormat('es-VE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(a.desde+'T12:00:00Z'));
-      grupo.id='agenda-'+mes;grupo.append(crear('h3',nombre,'free-plan-month-title'),grid);
-      const salto=crear('a',nombre);salto.href='#'+grupo.id;nav.append(salto);meses.set(mes,{grupo,grid});
-    }
-    meses.get(mes).grid.append(ficha(a,anteriores.get(a.imagen)));
-  }
-  seccion.replaceChildren(titulo,nav,...Array.from(meses.values(),m=>m.grupo));
-  if(!datos.length)seccion.append(crear('p','Pronto publicaremos más planes gratuitos.'));
-}
+show().catch(()=>{document.getElementById('resultado').textContent='No se pudo cargar la agenda. Intenta recargar la página.'});
