@@ -11,6 +11,48 @@ try {
   if (Array.isArray(saved)) favoriteIds = new Set(saved);
 } catch {}
 
+const viewer = document.getElementById('activity-viewer');
+const viewerContent = viewer.querySelector('.viewer-content');
+let returnFocus;
+let photoObserver;
+viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', event => {
+  if (event.target !== viewer) return;
+  const box = viewer.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+});
+viewer.addEventListener('close', () => {
+  photoObserver?.disconnect();
+  viewerContent.replaceChildren();
+  document.documentElement.classList.remove('viewing-activity');
+  if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
+});
+function openActivity(card, trigger, info) {
+  returnFocus = trigger;
+  const heading = crear('h2', trigger.textContent);
+  heading.id = 'viewer-title';
+  const content = crear('div', null, 'viewer-copy');
+  content.append(heading, info.cloneNode(true));
+  viewerContent.replaceChildren(content);
+  const cover = card.querySelector('figure,.agenda-cover');
+  const showPhoto = () => {
+    const photo = cover?.querySelector('img');
+    if (!photo) return;
+    const large = photo.cloneNode(false);
+    large.className = 'viewer-image';
+    large.loading = 'eager';
+    viewerContent.prepend(large);
+    photoObserver?.disconnect();
+  };
+  if (cover && !cover.querySelector('img')) {
+    photoObserver = new MutationObserver(showPhoto);
+    photoObserver.observe(cover, {childList:true});
+  } else showPhoto();
+  document.documentElement.classList.add('viewing-activity');
+  viewer.showModal();
+  viewer.scrollTop = 0;
+}
+
 function homeCard(card, id, description = '') {
   const title = card.querySelector('h3');
   const button = document.createElement('button');
@@ -40,16 +82,14 @@ function homeCard(card, id, description = '') {
   const place = body.querySelector('.free-plan-venue,.agenda-place');
   const toggle = crear('button', title.textContent, 'activity-toggle');
   toggle.type = 'button';
-  toggle.setAttribute('aria-expanded', 'false');
-  const panel = crear('div', null, 'activity-panel');
-  panel.id = 'info-' + id;
-  panel.inert = true;
-  toggle.setAttribute('aria-controls', panel.id);
+  toggle.setAttribute('aria-haspopup', 'dialog');
+  toggle.setAttribute('aria-controls', 'activity-viewer');
   const inner = crear('div', null, 'activity-info');
-  if (description) inner.append(crear('p', description));
+
   for (const item of [when, place]) {
     if (item?.textContent) inner.append(crear('p', item.textContent));
   }
+  if (description) inner.append(crear('p', description));
   const badge = card.querySelector('.agenda-category');
   if (badge) inner.append(badge);
   for (const item of [...body.children]) {
@@ -60,16 +100,9 @@ function homeCard(card, id, description = '') {
       item.remove();
     } else inner.append(item);
   }
-  panel.append(inner);
   title.replaceChildren(toggle);
   for (const line of [when, place]) if (line) body.insertBefore(line, title);
-  body.append(panel);
-  const expand = () => {
-    const open = panel.inert;
-    panel.inert = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    card.classList.toggle('activity-open', open);
-  };
+  const expand = () => openActivity(card, toggle, inner);
   toggle.addEventListener('click', expand);
   card.addEventListener('click', event => {
     if (event.target.closest('a,button,input,select,textarea') || window.getSelection()?.toString()) return;
