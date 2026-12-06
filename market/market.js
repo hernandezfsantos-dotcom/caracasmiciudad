@@ -11,8 +11,10 @@ const filters = $('filters'), listing = $('listing'), profile = $('profile');
 const promotionAssistant=attachAssistant(listing);
 const messages = {
   invalid_credentials:'Revisa el correo y la contraseña.',
-  email_not_confirmed:'Confirma tu correo antes de entrar.',
-  user_already_exists:'Ya hay una cuenta para este correo. Prueba iniciar sesión.',
+  user_already_exists:'Si ya tienes una cuenta, inicia sesión o recupera tu contraseña.',
+  email_exists:'Si ya tienes una cuenta, inicia sesión o recupera tu contraseña.',
+  over_request_rate_limit:'Espera unos minutos antes de volver a intentarlo.',
+  email_not_confirmed:'Confirma tu correo antes de entrar o solicita un nuevo enlace.',
   over_email_send_rate_limit:'Espera unos minutos antes de pedir otro correo.',
   email_address_not_authorized:'El envío de correos a esta dirección aún no está habilitado.',
   weak_password:'Elige una contraseña más segura.',
@@ -99,6 +101,7 @@ function accessStep(step) {
   const start = step === 'start', choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
+  $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-email-summary').hidden = start || choose;
   $('access-email-value').textContent = accessEmail.value.trim();
@@ -107,12 +110,14 @@ function accessStep(step) {
     role:'¡Bienvenido!',
     login:'Inicia sesión',
     register:'Crea tu cuenta gratis',
+    confirm:'Revisa tu correo',
     recover:'Recupera tu contraseña'
   })[step] || accessTitle();
   $('access-description').textContent = ({
     role:'¿Qué te gustaría hacer en Muévete.caracas?',
     login:'Ingresa tu contraseña para continuar.',
     register:accessMode === 'organizador' ? 'Crea tu cuenta gratis. Después completa tu perfil de organizador para publicar.' : 'Crea tu cuenta gratis para guardar tus planes y reservar actividades.',
+    confirm:'Si necesitas activar tu cuenta, recibirás un enlace de confirmación. Revisa también el correo no deseado. Si ya confirmaste tu cuenta, inicia sesión o recupera tu contraseña.',
     recover:'Te enviaremos un enlace para elegir una nueva contraseña.'
   })[step] || 'Inicia sesión o crea una cuenta gratis para continuar.';
   $('access-notice').textContent = '';
@@ -122,7 +127,8 @@ function accessStep(step) {
     start:accessEmail,
     login:$('login').elements.password,
     register:$('register').elements.nombre,
-    recover:$('recover').querySelector('button')
+    recover:$('recover').querySelector('button'),
+    confirm:$('confirm-login')
   };
   focus[step]?.focus();
 }
@@ -155,6 +161,28 @@ $('change-email').onclick = () => {
 };
 $('show-register').onclick = () => accessStep('register');
 $('show-recover').onclick = () => accessStep('recover');
+$('confirm-login').onclick = () => accessStep('login');
+$('confirm-recover').onclick = () => accessStep('recover');
+let lastConfirmationRequest = 0;
+async function resendConfirmation(event) {
+  const button = event.currentTarget;
+  const email = accessEmail.value.trim();
+  if (!email || !accessEmail.checkValidity()) { accessStep('start'); return; }
+  if (Date.now() - lastConfirmationRequest < 60000) { notify('Espera al menos un minuto antes de solicitar otro correo.'); return; }
+  button.disabled = true;
+  lastConfirmationRequest = Date.now();
+  try {
+    rememberReturn();
+    await get(db.auth.resend({type:'signup',email,options:{emailRedirectTo:callback()}}));
+    notify('Si tu cuenta aún necesita confirmación, recibirás un nuevo enlace. Revisa el correo no deseado. Si ya está activa, inicia sesión o recupera tu contraseña.');
+  } catch(error) {
+    if (['user_not_found','user_already_exists','email_exists','email_already_confirmed'].includes(error?.code)) {
+      notify('Si tu cuenta aún necesita confirmación, recibirás un nuevo enlace. Si ya está activa, inicia sesión o recupera tu contraseña.');
+    } else feedback(error);
+  } finally { button.disabled = false; }
+}
+$('login-resend').onclick = resendConfirmation;
+$('confirm-resend').onclick = resendConfirmation;
 $('register-back').onclick = $('recover-back').onclick = () => accessStep('login');
 function populate(form, all) {
   const f = form.elements;
@@ -537,15 +565,8 @@ submit($('register'),async f=>{
     notify('¡Bienvenido a Muévete.caracas! Tu cuenta ha sido creada correctamente.');
     return;
   }
-  accessStep('login');
-  $('login').hidden = true;
-  const title = $('access-title');
-  title.textContent = 'Revisa tu correo';
-  title.tabIndex = -1;
-  $('access-description').textContent = 'Para activar una cuenta nueva, abre el mensaje de Muévete.caracas o Supabase y confirma tu dirección. Revisa también el correo no deseado.';
-  const notice = $('access-notice');
-  notice.replaceChildren(action('Volver a iniciar sesión',()=>accessStep('login')));
-  title.focus();
+  lastConfirmationRequest = Date.now();
+  accessStep('confirm');
   access.scrollTop = 0;
 });
 submit($('recover'),async()=>{await get(db.auth.resetPasswordForEmail(accessEmail.value.trim(),{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});

@@ -67,6 +67,7 @@
 <div class="access-links">
 <button type="button" id="show-register" class="access-link">Crear cuenta</button>
 <button type="button" id="show-recover" class="access-link">Olvidé mi contraseña</button>
+<button type="button" id="login-resend" class="access-link">Reenviar correo de confirmación</button>
 </div>
 </form>
 <form id="register" class="access-form" hidden>
@@ -81,6 +82,9 @@
 <button class="access-primary">Enviar enlace de recuperación</button>
 <button type="button" id="recover-back" class="access-link">Volver a iniciar sesión</button>
 </form>
+<div id="access-confirm" class="access-form" hidden>
+<div class="access-methods"><button type="button" id="confirm-resend" class="secondary">Reenviar correo de confirmación</button><button type="button" id="confirm-login" class="access-primary">Iniciar sesión</button><button type="button" id="confirm-recover" class="secondary">Recuperar mi contraseña</button></div>
+</div>
 <p id="access-notice" role="status" aria-live="polite"></p>
 </dialog>
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><button>Guardar contraseña</button></form></section>
@@ -137,6 +141,6 @@
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.caracas</a></footer>
-<script type="module" src="market.js?v=20261206-access-choice-1"></script>
+<script type="module" src="market.js?v=20261206-auth-email-2"></script>
 </body>
 </html>
