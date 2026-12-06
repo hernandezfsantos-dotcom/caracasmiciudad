@@ -20,6 +20,8 @@ const messages = {
 };
 let session, person, admin, categories = [], zones = [], edit, offset = 0, searchVersion = 0, routeVersion = 0;
 let next = '#cuenta', publicView = '#buscar', accessIntent = '';
+let accessMode = 'cliente', accessChoiceAllowed = true;
+let profileTarget = '';
 const access = $('acceso');
 const accessEmail = $('access-email').elements.email;
 const accessForms = ['login', 'register', 'recover'];
@@ -63,8 +65,30 @@ const activity = id => '#actividad/'+id;
 function sign(view,intent='') {
   next = view;
   accessIntent = intent;
+  accessChoiceAllowed = view === '#cuenta' && !intent;
+  accessMode = view.startsWith('#publicar') ? 'organizador' : 'cliente';
   location.hash = '#acceso';
 }
+const accessRoleButtons = [...document.querySelectorAll('#access-role [data-access-mode]')];
+function renderAccessMode() {
+  for (const button of accessRoleButtons) button.setAttribute('aria-pressed', String(button.dataset.accessMode === accessMode));
+  $('access-role-continue').textContent = 'Continuar como ' + accessMode;
+  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Modo organizador' : 'Modo cliente';
+  $('access-change-mode').hidden = !accessChoiceAllowed;
+}
+for (const button of accessRoleButtons) button.onclick = () => {
+  if (!accessChoiceAllowed) return;
+  accessMode = button.dataset.accessMode === 'organizador' ? 'organizador' : 'cliente';
+  renderAccessMode();
+};
+$('access-role-continue').onclick = () => {
+  if (!accessChoiceAllowed) return;
+  next = accessMode === 'organizador' ? '#publicar' : '#cuenta';
+  accessStep('start');
+};
+$('access-change-mode').onclick = () => {
+  if (accessChoiceAllowed) accessStep('role');
+};
 function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
@@ -72,46 +96,58 @@ function accessTitle() {
     : 'Entra en Muévete.caracas';
 }
 function accessStep(step) {
-  const start = step === 'start';
+  const start = step === 'start', choose = step === 'role';
+  renderAccessMode();
+  $('access-role').hidden = !choose;
   $('access-start').hidden = !start;
-  $('access-email-summary').hidden = start;
+  $('access-email-summary').hidden = start || choose;
   $('access-email-value').textContent = accessEmail.value.trim();
   for (const id of accessForms) $(id).hidden = id !== step;
   $('access-title').textContent = ({
-    register:'Crea tu cuenta',
+    role:'¡Bienvenido!',
+    login:'Inicia sesión',
+    register:'Crea tu cuenta gratis',
     recover:'Recupera tu contraseña'
   })[step] || accessTitle();
   $('access-description').textContent = ({
-    login:'Ingresa tu contraseña o crea una cuenta gratis.',
-    register:'Regístrate gratis con tu correo electrónico.',
+    role:'¿Qué te gustaría hacer en Muévete.caracas?',
+    login:'Ingresa tu contraseña para continuar.',
+    register:accessMode === 'organizador' ? 'Crea tu cuenta gratis. Después completa tu perfil de organizador para publicar.' : 'Crea tu cuenta gratis para guardar tus planes y reservar actividades.',
     recover:'Te enviaremos un enlace para elegir una nueva contraseña.'
   })[step] || 'Inicia sesión o crea una cuenta gratis para continuar.';
   $('access-notice').textContent = '';
   if (!access.open) return;
   const focus = {
+    role:accessRoleButtons.find(button => button.dataset.accessMode === accessMode),
     start:accessEmail,
     login:$('login').elements.password,
     register:$('register').elements.nombre,
     recover:$('recover').querySelector('button')
   };
-  focus[step].focus();
+  focus[step]?.focus();
 }
 function showAccess() {
   if (!access.open) {
     for (const id of accessForms) $(id).reset();
-    accessStep('start');
+    const step = accessChoiceAllowed ? 'role' : 'start';
+    accessStep(step);
     access.showModal();
-    accessEmail.focus();
+    if (step === 'role') accessRoleButtons.find(button => button.dataset.accessMode === accessMode)?.focus();
+    else accessEmail.focus();
   }
 }
 function dismissAccess() { location.hash = publicView; }
 $('close-access').onclick = dismissAccess;
 access.oncancel = event => { event.preventDefault(); dismissAccess(); };
-submit($('access-email'), ({email}) => {
+function continueWithEmail(step,email=accessEmail.value) {
   $('login').elements.email.value = email.trim();
   $('register').elements.email.value = email.trim();
-  accessStep('login');
-});
+  accessStep(step);
+}
+submit($('access-email'), ({email}) => continueWithEmail('login',email));
+$('access-create').onclick = () => {
+  if (accessEmail.reportValidity()) continueWithEmail('register');
+};
 $('change-email').onclick = () => {
   $('login').elements.password.value = '';
   $('register').elements.password.value = '';
@@ -266,8 +302,8 @@ async function detail(id,version) {
   });
 }
 function editProfileFor(target) {
-  next=target;location.hash='#cuenta';$('profile-details').open=true;
-  notify(target.startsWith('#publicar') ? 'Elige Anunciante particular o Anunciante empresa en Mi perfil para publicar.' : 'Completa tu perfil para continuar.');
+  profileTarget=target;next=target;location.hash='#cuenta';$('profile-details').open=true;
+  notify(target.startsWith('#publicar') ? 'Completa tu perfil de organizador. Elige particular o empresa y guarda el perfil para continuar.' : 'Completa tu perfil para continuar.');
 }
 function row(root,title,description) {
   const box=el('article',null,'row');
@@ -290,7 +326,15 @@ async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
   if(person){for(const key of ['nombre','tipo','empresa','telefono','zona'])profile.elements[key].value=person[key]||'';}
-  else $('profile-details').open=true;
+  else {
+    $('profile-details').open=true;
+    profile.elements.nombre.value=session.user.user_metadata?.nombre || session.user.user_metadata?.full_name || '';
+    profile.elements.tipo.value='cliente';
+  }
+  if(profileTarget.startsWith('#publicar') && (!person || person.tipo==='cliente')){
+    profile.elements.tipo.value='particular';
+    $('profile-details').open=true;
+  }
   profile.elements.tipo.onchange();
   const [fav,listings,bookings]=await Promise.all([
     get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').order('creado',{ascending:false})),
@@ -347,9 +391,10 @@ profile.elements.tipo.onchange=()=>{
   $('company').hidden=!company;profile.elements.empresa.required=company;
 };
 submit(profile,async f=>{
+  if(profileTarget.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
   await get(db.from('perfiles').upsert({id:session.user.id,nombre:f.nombre.trim(),tipo:f.tipo,empresa:f.tipo==='empresa'?f.empresa.trim():null,telefono:f.telefono.trim(),zona:f.zona.trim()}));
   await refreshAccount();
-  const target=next;next='#cuenta';notify('Perfil actualizado.');
+  const target=profileTarget || '#cuenta';profileTarget='';next='#cuenta';notify('Perfil actualizado.');
   if(target!=='#cuenta')location.hash=target;else await dashboard(routeVersion);
 });
 function pricing() {
@@ -505,7 +550,7 @@ submit($('register'),async f=>{
 });
 submit($('recover'),async()=>{await get(db.auth.resetPasswordForEmail(accessEmail.value.trim(),{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});
 submit($('password'),async f=>{await get(db.auth.updateUser(f));$('password').reset();location.hash='#cuenta';notify('Contraseña actualizada.');});
-$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;sessionStorage.removeItem(returnKey);await refreshAccount();next='#cuenta';location.hash='#acceso';notify('Sesión cerrada.')}catch(e){feedback(e)}};
+$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';sessionStorage.removeItem(returnKey);await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
 function defaults() {
   const search=new URLSearchParams(location.search), f=filters.elements;
   for(const k of ['q','categoria','municipio','dia'])if(search.has(k))f[k].value=search.get(k);
@@ -527,6 +572,7 @@ async function route() {
   }
   if (access.open) access.close();
   const view=ui.includes(name)?name:'buscar';
+  if(view!=='cuenta' && view!=='publicar') profileTarget='';
   if (view==='buscar'||view==='actividad') publicView=location.hash||'#buscar';
   if(!session&&['cuenta','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
