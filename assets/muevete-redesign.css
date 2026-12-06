@@ -202,3 +202,18 @@ html[data-city-pending=true] .muevete-home .home-logo .hoy-brand{font-size:clamp
 .muevete-home .city-coming-actions a{background:#ffca00;color:#171717;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;font-weight:600;border:1px solid #ffca00}
 .muevete-home .city-coming-actions a+ a{background:#fff;border-color:#171717}
 @media(max-width:600px){.muevete-home .city-switcher-inner{justify-content:space-between;padding:.35rem .75rem;gap:.5rem}.muevete-home .city-switcher label{font-size:.77rem;white-space:normal}.muevete-home .city-switcher select{width:min(52%,190px);font-size:.85rem}}
+
+/* Approved city-specific hero treatments; original event cards remain untouched. */
+.muevete-home .hoy-intro .hoy-hero{min-height:clamp(300px,27vw,420px);padding-bottom:4.7rem;overflow:hidden}
+.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.9rem,4vw,4.2rem);max-width:100%;overflow-wrap:normal;word-break:normal;line-height:1.12}
+.muevete-home .hoy-hero .hoy-heading>.hero-city-name{display:inline;color:#ffca00}
+.muevete-home .hoy-hero .hero-subtitle{max-width:46ch;margin-top:.7rem}
+.muevete-home .hoy-hero .city-hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;position:relative;z-index:2;margin-top:1.15rem;min-height:46px;padding:.65rem 1.25rem;border-radius:999px;background:#ffca00;color:#171717;font-size:clamp(.85rem,1.3vw,1.05rem);font-weight:750;text-decoration:none;box-shadow:0 2px 8px #0002}
+.muevete-home .hoy-hero .city-hero-cta:hover{background:#ffda3a}
+.muevete-home .hoy-hero .city-hero-cta:focus-visible{outline:2px solid white;outline-offset:3px}
+.muevete-home .hoy-hero .city-image-credit{position:absolute;bottom:.6rem;right:.7rem;z-index:2;color:#fff;background:#0009;font-size:.68rem;padding:.2rem .45rem;border-radius:5px}
+.muevete-home .hoy-hero .city-image-credit[hidden]{display:none}
+html[data-city-pending=true] .muevete-home .hoy-hero>img.hero-city{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 55%;filter:none}
+html[data-city-pending=true] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.36) 53%,rgba(0,0,0,.04) 100%),linear-gradient(0deg,#0004,transparent 55%)}
+@media(max-width:600px){.muevete-home .hoy-intro .hoy-hero{min-height:290px;padding:1.5rem 1rem 2.8rem}.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.55rem,6.6vw,2.4rem);max-width:100%}.muevete-home .hoy-hero .hero-subtitle{max-width:35ch;font-size:.95rem}.muevete-home .hoy-hero .city-hero-cta{min-height:44px;margin-top:.9rem}.muevete-home .hoy-hero .city-image-credit{bottom:.35rem}html[data-city-pending=true] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,#000b,#0006 70%,#0003)}}
+@media(max-width:350px){.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.3rem,6vw,1.65rem)}}
