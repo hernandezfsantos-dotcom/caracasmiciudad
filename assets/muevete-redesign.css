@@ -175,3 +175,10 @@ body.muevete-home{background:#fff;color:#171717}
 
 /* Allow all event rows, with no pagination or clipping. */
 .muevete-home #planes-reales .market-shelf-track{grid-auto-flow:row;grid-auto-rows:1fr;max-height:none;height:auto}
+
+/* Discovery shortcuts only; preserve existing card and page layouts. */
+.muevete-home .home-discover-heading .discover-actions{flex:1 0 100%;gap:8px;margin-top:8px;min-width:0}
+.muevete-home .home-discover-heading .discover-actions button{min-height:44px;background:#fff;color:#171717;border:1px solid #ddd;border-radius:999px;padding:.5rem .85rem;font-weight:600;white-space:nowrap;transition:background .15s ease,border-color .15s ease}
+.muevete-home .home-discover-heading .discover-actions button[aria-pressed=true]{background:#ffca00;border-color:#ffca00;color:#171717}
+.muevete-home .home-discover-heading .discover-actions button:focus-visible{outline:2px solid #967100;outline-offset:2px}
+@media(max-width:600px){.muevete-home .home-discover-heading .discover-actions{gap:6px;flex-wrap:wrap}.muevete-home .home-discover-heading .discover-actions button{font-size:.8rem;padding:.45rem .7rem}}
