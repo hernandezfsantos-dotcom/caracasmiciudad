@@ -182,3 +182,23 @@ body.muevete-home{background:#fff;color:#171717}
 .muevete-home .home-discover-heading .discover-actions button[aria-pressed=true]{background:#ffca00;border-color:#ffca00;color:#171717}
 .muevete-home .home-discover-heading .discover-actions button:focus-visible{outline:2px solid #967100;outline-offset:2px}
 @media(max-width:600px){.muevete-home .home-discover-heading .discover-actions{gap:6px;flex-wrap:wrap}.muevete-home .home-discover-heading .discover-actions button{font-size:.8rem;padding:.45rem .7rem}}
+
+/* City switcher: scoped addition, no changes to activity cards. */
+.muevete-home .city-switcher{background:#fff;border-bottom:1px solid #eee}
+.muevete-home .city-switcher-inner{max-width:1600px;margin:auto;padding:.45rem clamp(1rem,3.8vw,4rem);display:flex;align-items:center;justify-content:flex-end;gap:.65rem;min-width:0}
+.muevete-home .city-switcher label{display:flex;align-items:center;gap:.35rem;color:#171717;font-size:.84rem;font-weight:600;white-space:nowrap}
+.muevete-home .city-switcher svg{width:18px;height:18px;flex:none;color:#cf9700}
+.muevete-home .city-switcher select{background:#fff;color:#171717;border:1px solid #cf9700;border-radius:999px;min-height:44px;padding:.4rem 1.8rem .4rem .8rem;font:inherit;font-weight:600;min-width:0;width:min(100%,190px)}
+html[data-city-pending=true] .muevete-home [hidden]{display:none!important}
+html[data-city-pending=true] .muevete-home .hoy-intro .hoy-hero{background:#171717}
+html[data-city-pending=true] .muevete-home .hoy-hero::after{background:none}
+html[data-city-pending=true] .muevete-home #week{padding-top:1.5rem}
+html[data-city-pending=true] .muevete-home .home-logo .hoy-brand{font-size:clamp(.9rem,3.8vw,1.65rem)}
+.muevete-home #city-coming-soon{border:1px solid #eee;border-radius:16px;background:#fff;padding:clamp(1.25rem,4vw,2.5rem);margin:1rem 0 2rem;text-align:center;color:#171717}
+.muevete-home #city-coming-soon[hidden]{display:none!important}
+.muevete-home #city-coming-soon h3{font-size:clamp(1.2rem,4vw,1.8rem);font-weight:750;margin:0 0 .6rem}
+.muevete-home #city-coming-soon p{color:#555;max-width:48ch;margin:.5rem auto 1.2rem}
+.muevete-home .city-coming-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem}
+.muevete-home .city-coming-actions a{background:#ffca00;color:#171717;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;font-weight:600;border:1px solid #ffca00}
+.muevete-home .city-coming-actions a+ a{background:#fff;border-color:#171717}
+@media(max-width:600px){.muevete-home .city-switcher-inner{justify-content:space-between;padding:.35rem .75rem;gap:.5rem}.muevete-home .city-switcher label{font-size:.77rem;white-space:normal}.muevete-home .city-switcher select{width:min(52%,190px);font-size:.85rem}}

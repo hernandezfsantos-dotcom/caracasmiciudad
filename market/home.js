@@ -222,6 +222,7 @@ function renderResults(plans) {
   grid.scrollLeft = 0;
 }
 async function buscar(desplazar=false){
+  if(document.documentElement.dataset.cityPending==='true')return;
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
   salida.replaceChildren();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
@@ -342,6 +343,7 @@ for (const button of categoryShortcuts) {
   });
 }
 async function show(){
+  if(document.documentElement.dataset.cityPending==='true')return;
   const zones=await db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre');
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
