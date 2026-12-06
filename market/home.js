@@ -158,6 +158,9 @@ const freeFilter = document.getElementById('planes-gratis-filtro');
 const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
   for (const button of quickPeriods) button.setAttribute('aria-pressed', String(button.dataset.period === period.value));
+  const all = document.getElementById('ver-todos-eventos');
+  const hasFilters = Boolean(document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
+  all?.setAttribute('aria-pressed', String(!hasFilters));
 };
 const startDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const shift=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
