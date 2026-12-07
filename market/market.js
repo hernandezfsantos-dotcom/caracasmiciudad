@@ -4,7 +4,14 @@ import {eventCard} from './event-card.js';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date,localTime} from './client.js';
 
-const signupReturn = new URLSearchParams(location.hash.slice(1)).get('type') === 'signup';
+const initialAuthHash = new URLSearchParams(location.hash.slice(1));
+const initialAuthQuery = new URLSearchParams(location.search);
+const signupReturn = initialAuthHash.get('type') === 'signup';
+const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.get('error_code') || initialAuthHash.get('error') || initialAuthQuery.get('error');
+const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
+  ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
+  : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
+const validReturn = value => typeof value === 'string' && /^#(?:cuenta|publicar(?:\/[a-f0-9-]{36})?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -18,7 +25,13 @@ const messages = {
   over_email_send_rate_limit:'Espera unos minutos antes de pedir otro correo.',
   email_address_not_authorized:'El envío de correos a esta dirección aún no está habilitado.',
   weak_password:'Elige una contraseña más segura.',
-  signup_disabled:'El registro está temporalmente cerrado.'
+  signup_disabled:'El registro está temporalmente cerrado.',
+  refresh_token_not_found:'Tu sesión ha caducado. Inicia sesión de nuevo.',
+  refresh_token_already_used:'Tu sesión ha caducado. Inicia sesión de nuevo.',
+  session_not_found:'Tu sesión ha caducado. Inicia sesión de nuevo.',
+  otp_expired:'Este enlace ha caducado. Solicita uno nuevo.',
+  same_password:'Elige una contraseña distinta de la anterior.',
+  reauthentication_needed:'Por seguridad, vuelve a iniciar sesión antes de cambiar tu contraseña.'
 };
 let session, person, admin, categories = [], zones = [], edit, offset = 0, searchVersion = 0, routeVersion = 0;
 let next = '#cuenta', publicView = '#buscar', accessIntent = '';
@@ -527,11 +540,13 @@ async function administration(version) {
 submit($('taxonomy'),async f=>{await get(db.rpc('gestionar_catalogo',{...f,habilitada:!!f.habilitada}));await metadata();await administration(routeVersion);notify('Catálogo actualizado.');});
 const callback = () => new URL('./',location.href).href;
 const returnKey = 'caracas-market-return';
-function rememberReturn() { sessionStorage.setItem(returnKey,next); }
+function readReturn() { try { return sessionStorage.getItem(returnKey); } catch { return null; } }
+function clearReturn() { try { sessionStorage.removeItem(returnKey); } catch {} }
+function rememberReturn() { try { if(validReturn(next))sessionStorage.setItem(returnKey,next); } catch {} }
 function finishAccess(target) {
-  sessionStorage.removeItem(returnKey);
+  clearReturn();
   if (access.open) access.close();
-  location.hash = target;
+  location.hash = validReturn(target) ? target : '#cuenta';
 }
 async function enableGoogle() {
   const settings = await fetch(db.supabaseUrl+'/auth/v1/settings',{headers:{apikey:db.supabaseKey}});
@@ -541,7 +556,7 @@ async function enableGoogle() {
   $('google-status').hidden = !!external?.google;
   $('google-status').textContent = 'El acceso con Google estará disponible próximamente.';
 }
-enableGoogle().catch(()=>{$('google-status').textContent = 'Google no está disponible por el momento.';});
+enableGoogle().catch(()=>{$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
 $('google-login').onclick = async () => {
   const button = $('google-login');
   button.disabled = true;
@@ -570,8 +585,13 @@ submit($('register'),async f=>{
   access.scrollTop = 0;
 });
 submit($('recover'),async()=>{await get(db.auth.resetPasswordForEmail(accessEmail.value.trim(),{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});
-submit($('password'),async f=>{await get(db.auth.updateUser(f));$('password').reset();location.hash='#cuenta';notify('Contraseña actualizada.');});
-$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';sessionStorage.removeItem(returnKey);await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
+submit($('password'),async f=>{
+  if(f.password!==f.confirmation)throw Error('Las contraseñas no coinciden.');
+  await get(db.auth.updateUser({password:f.password}));
+  $('password').reset();recovering=false;clearReturn();
+  location.hash='#cuenta';notify('Contraseña actualizada.');
+});
+$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';clearReturn();await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
 function defaults() {
   const search=new URLSearchParams(location.search), f=filters.elements;
   for(const k of ['q','categoria','municipio','dia'])if(search.has(k))f[k].value=search.get(k);
@@ -605,28 +625,38 @@ async function route() {
   else if(view==='admin')await administration(version);
 }
 let recovering=false;
+let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
-  if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;location.hash='#clave';}
-  if(event==='SIGNED_OUT'&&session){session=null;person=null;admin=false;$('admin-link').hidden=true;route().catch(feedback)}
+  if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
+  if(event==='TOKEN_REFRESHED' && current)session=current;
+  if(event==='SIGNED_OUT'&&session){session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
 });
 (async()=>{
-  session=(await get(db.auth.getSession())).session;
-  await refreshAccount();
-  await metadata();
-  defaults();
-  if(recovering) {
-    sessionStorage.removeItem(returnKey);
-    location.hash='#clave';
-  } else if(session) {
-    const pending=sessionStorage.getItem(returnKey);
-    if(pending && /^#(?:cuenta|publicar(?:\/[a-f0-9-]{36})?|actividad\/[a-f0-9-]{36})$/i.test(pending)) finishAccess(pending);
+  let sessionError='';
+  const result=await db.auth.getSession();
+  if(result.error){
+    if(!['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired'].includes(result.error.code)&&result.error.name!=='AuthSessionMissingError')throw result.error;
+    session=null;clearReturn();sessionError='Tu sesión ha caducado. Inicia sesión de nuevo.';
+  }else session=result.data.session;
+  if(authArrivalError){
+    clearReturn();recovering=false;
+    const clean=new URL(location.href);
+    for(const key of ['error','error_code','error_description'])clean.searchParams.delete(key);
+    clean.hash=session?'#cuenta':'#acceso';
+    history.replaceState(null,'',clean);
+  }else if(recovering&&session){
+    clearReturn();location.hash='#clave';
+  }else if(session){
+    const pending=readReturn();
+    if(validReturn(pending))finishAccess(pending);
+    else if(signupReturn)finishAccess('#cuenta');
   }
+  await refreshAccount();
+  try{await metadata();defaults();}catch(e){feedback(e);}
+  initialized=true;
   window.addEventListener('hashchange',()=>route().catch(feedback));
   await route();
-  const arrival = new URL(location.href);
-  if(session?.user?.email_confirmed_at && signupReturn) {
-    notify('¡Bienvenido a Muévete.caracas! Tu cuenta ha sido creada correctamente.');
-    arrival.searchParams.delete('bienvenida');
-    history.replaceState(null,'',arrival);
-  }
+  if(authArrivalError)notify(authErrorMessage(authArrivalError));
+  else if(sessionError)notify(sessionError);
+  else if(session?.user?.email_confirmed_at && signupReturn)notify('¡Bienvenido a Muévete! Tu correo está confirmado.');
 })().catch(feedback);
