@@ -546,7 +546,7 @@ function rememberReturn() { try { if(validReturn(next))sessionStorage.setItem(re
 function finishAccess(target) {
   clearReturn();
   if (access.open) access.close();
-  location.hash = validReturn(target) ? target : '#cuenta';
+  location.hash = validReturn(target) || ['#clave','#admin'].includes(target) ? target : '#cuenta';
 }
 async function enableGoogle() {
   const settings = await fetch(db.supabaseUrl+'/auth/v1/settings',{headers:{apikey:db.supabaseKey}});
