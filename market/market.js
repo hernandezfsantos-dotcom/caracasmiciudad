@@ -10,7 +10,11 @@ const embeddedAccess = window.parent!==window && initialAuthQuery.get('embed')==
 function homeAuthMessage(type,payload={}) {
   if(embeddedAccess)window.parent.postMessage({channel:'muevete-home-auth',type,...payload},location.origin);
 }
-const signupReturn = initialAuthHash.get('type') === 'signup';
+const authReturnType = initialAuthHash.get('type');
+const signupReturn = authReturnType === 'signup';
+const inviteReturn = authReturnType === 'invite';
+const emailChangeReturn = authReturnType === 'email_change';
+const magicReturn = authReturnType === 'magiclink' || authReturnType === 'magic_link';
 const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.get('error_code') || initialAuthHash.get('error') || initialAuthQuery.get('error');
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
@@ -35,7 +39,9 @@ const messages = {
   session_not_found:'Tu sesión ha caducado. Inicia sesión de nuevo.',
   otp_expired:'Este enlace ha caducado. Solicita uno nuevo.',
   same_password:'Elige una contraseña distinta de la anterior.',
-  reauthentication_needed:'Por seguridad, vuelve a iniciar sesión antes de cambiar tu contraseña.'
+  reauthentication_needed:'Por seguridad, solicita un código de verificación antes de cambiar tu contraseña.',
+  reauthentication_not_valid:'El código de seguridad no es válido o ha caducado. Solicita uno nuevo.',
+  email_change_not_confirmed:'Confirma el cambio de correo desde los mensajes recibidos.'
 };
 let session, person, admin, categories = [], zones = [], edit, offset = 0, searchVersion = 0, routeVersion = 0;
 let next = '#cuenta', publicView = '#buscar', accessIntent = '';
@@ -373,6 +379,7 @@ function booking(root,r,host) {
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
+  $('account-email').textContent=session.user.email||'No disponible';
   if(person){for(const key of ['nombre','tipo','empresa','telefono','zona'])profile.elements[key].value=person[key]||'';}
   else {
     $('profile-details').open=true;
@@ -579,6 +586,43 @@ $('google-login').onclick = async () => {
     if(embeddedAccess&&data?.url)homeAuthMessage('oauth',{url:data.url});
   } catch(error) { feedback(error);button.disabled = false; }
 };
+let lastMagicRequest=0;
+$('magic-login').onclick=async()=>{
+  const button=$('magic-login'), email=accessEmail.value.trim();
+  if(!email||!accessEmail.checkValidity()){accessStep('start');return;}
+  if(Date.now()-lastMagicRequest<60000){notify('Espera al menos un minuto antes de solicitar otro enlace.');return;}
+  button.disabled=true;lastMagicRequest=Date.now();
+  const generic='Si existe una cuenta con ese correo, recibirás un enlace para iniciar sesión. Revisa también el correo no deseado.';
+  try {
+    rememberReturn();
+    await get(db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:callback()}}));
+    notify(generic);
+  } catch(e) {
+    if(['user_not_found','signup_disabled','email_not_confirmed','otp_disabled'].includes(e?.code))notify(generic);else feedback(e);
+  } finally {button.disabled=false;}
+};
+submit($('account-email-change'),async f=>{
+  if(!session)throw Error('Inicia sesión para cambiar tu correo.');
+  const email=f.email.trim();
+  if(email.toLowerCase()===session.user.email?.toLowerCase())throw Error('Ingresa un correo diferente al actual.');
+  await get(db.auth.updateUser({email},{emailRedirectTo:callback()}));
+  $('account-email-change').reset();
+  notify('Solicitud enviada. Revisa los correos de confirmación, incluido el correo no deseado. El cambio solo se aplica cuando se completa la verificación.');
+});
+let lastSecurityRequest=0;
+$('request-security-code').onclick=async()=>{
+  const button=$('request-security-code');
+  if(!session){notify('Inicia sesión para continuar.');return;}
+  if(Date.now()-lastSecurityRequest<60000){notify('Espera al menos un minuto antes de solicitar otro código.');return;}
+  button.disabled=true;lastSecurityRequest=Date.now();
+  try{
+    await get(db.auth.reauthenticate());
+    $('security-code').hidden=false;
+    $('password').elements.nonce.required=true;
+    $('password').elements.nonce.focus();
+    notify('Revisa tu correo para obtener el código de seguridad.');
+  }catch(e){feedback(e);}finally{button.disabled=false;}
+};
 submit($('login'),async f=>{
   const data=await get(db.auth.signInWithPassword(f));session=data.session;await refreshAccount();
   $('login').reset();finishAccess(next);notify('Sesión iniciada.');
@@ -601,8 +645,17 @@ submit($('register'),async f=>{
 submit($('recover'),async()=>{await get(db.auth.resetPasswordForEmail(accessEmail.value.trim(),{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});
 submit($('password'),async f=>{
   if(f.password!==f.confirmation)throw Error('Las contraseñas no coinciden.');
-  await get(db.auth.updateUser({password:f.password}));
-  $('password').reset();recovering=false;clearReturn();
+  if(!session)throw Error('Inicia sesión para continuar.');
+  try {
+    await get(db.auth.updateUser({password:f.password,...(f.nonce?.trim()?{nonce:f.nonce.trim()}:{})}));
+  } catch(e) {
+    if(e?.code==='reauthentication_needed'){
+      $('security-code').hidden=false;
+      $('password').elements.nonce.required=true;
+    }
+    throw e;
+  }
+  $('password').reset();$('security-code').hidden=true;$('password').elements.nonce.required=false;recovering=false;clearReturn();
   location.hash='#cuenta';notify('Contraseña actualizada.');
 });
 $('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';clearReturn();await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
@@ -628,6 +681,7 @@ async function route() {
   if (access.open) access.close();
   const view=ui.includes(name)?name:'buscar';
   if(view!=='cuenta' && view!=='publicar') profileTarget='';
+  if(view!=='clave'){$('password').reset();$('security-code').hidden=true;$('password').elements.nonce.required=false;}
   if (view==='buscar'||view==='actividad') publicView=location.hash||'#buscar';
   if(!session&&['cuenta','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
@@ -658,12 +712,12 @@ db.auth.onAuthStateChange((event,current)=>{
     for(const key of ['error','error_code','error_description'])clean.searchParams.delete(key);
     clean.hash=session?'#cuenta':'#acceso';
     history.replaceState(null,'',clean);
-  }else if(recovering&&session){
+  }else if((recovering||inviteReturn)&&session){
     clearReturn();location.hash='#clave';
   }else if(session){
     const pending=readReturn();
     if(validReturn(pending))finishAccess(pending);
-    else if(signupReturn)finishAccess('#cuenta');
+    else if(signupReturn||magicReturn||emailChangeReturn||authReturnType==='invite')finishAccess('#cuenta');
   }
   if(embeddedAccess){
     next=initialAuthQuery.get('intent')==='publicar'?'#publicar':'#cuenta';
@@ -687,5 +741,8 @@ db.auth.onAuthStateChange((event,current)=>{
   await route();
   if(authArrivalError)notify(authErrorMessage(authArrivalError));
   else if(sessionError)notify(sessionError);
-  else if(session?.user?.email_confirmed_at && signupReturn)notify('¡Bienvenido a Muévete! Tu correo está confirmado.');
+  else if(session?.user?.email_confirmed_at && signupReturn)notify('¡Bienvenido a Muévete.hoy! Tu correo está confirmado.');
+  else if(session&&inviteReturn)notify('¡Bienvenido a Muévete.hoy! Elige tu contraseña para completar el acceso.');
+  else if(session&&emailChangeReturn)notify('Revisa tu correo actual en Mi cuenta. Si falta una confirmación, completa el enlace restante.');
+  else if(session&&magicReturn)notify('Sesión iniciada correctamente.');
 })().catch(feedback);

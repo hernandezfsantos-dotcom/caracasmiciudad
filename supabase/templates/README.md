@@ -1,6 +1,6 @@
 # Correos de autenticación · Muévete.hoy
 
-Plantillas HTML en español (Venezuela), con la marca en negro, punto amarillo y caracas coral. Las plantillas son archivos fuente; GitHub Pages no las activa en Supabase Auth.
+Plantillas HTML en español (Venezuela), con la marca en negro, punto amarillo y hoy coral. Las plantillas son archivos fuente; GitHub Pages no las activa en Supabase Auth.
 
 ## Diseño y remitente
 
@@ -24,3 +24,10 @@ En la configuración SMTP existente, cambiar únicamente Sender name a Muévete.
 Pruebas: solicitar recuperación y confirmación con cuentas autorizadas, comprobar asunto, remitente, HTML y destino del enlace. Si el proveedor de correo consume el enlace al escanearlo, revisar la documentación de Supabase sobre email prefetching antes de cambiar el flujo de autenticación.
 
 Documentación: https://supabase.com/docs/guides/auth/auth-email-templates
+
+## Integración en el sitio
+- Acceso sin contraseña: el usuario existente solicita un enlace desde el formulario de inicio de sesión; `shouldCreateUser:false` evita altas automáticas.
+- Cambio de correo: desde Mi cuenta > Correo electrónico y seguridad; las confirmaciones dependen de la configuración segura de Supabase.
+- Reautenticación: código solicitado desde Cambiar contraseña; el servidor valida el nonce si corresponde.
+- Invitaciones: enviar exclusivamente desde el panel administrativo de Supabase (Authentication > Users); el enlace de invitación debe redirigir a `https://hernandezfsantos-dotcom.github.io/caracasmiciudad/market/`. No publicar claves de administración en el navegador.
+- El envío, la recepción y el remitente real requieren verificación en el proyecto activo; estos archivos no sustituyen la configuración de Auth.

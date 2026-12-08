@@ -137,3 +137,6 @@ textarea{resize:vertical}
 #acceso #access-create{min-height:48px;width:100%}
 #acceso .access-context .access-link{min-height:44px}
 @media(max-width:360px){#acceso .access-role-option{grid-template-columns:20px minmax(0,1fr) 16px;gap:.45rem;padding:.65rem}#acceso .access-role-option[aria-pressed="true"]{padding:calc(.65rem - 1px)}#acceso .access-role-option svg{width:20px;height:20px}#acceso .access-role-indicator{width:16px;height:16px}}
+
+/* Account security controls: preserve existing visual language. */
+#email-details,#security-code{min-width:0;overflow-wrap:anywhere}#account-email-change{max-width:640px;margin-top:.75rem}#account-email-change small,#security-code small{color:var(--muted);line-height:1.5}#security-code{grid-column:1/-1;background:#fff9e6;border:1px solid #e9b330;border-radius:10px;padding:.85rem}#security-code[hidden]{display:none!important}#account-email-change button,#request-security-code{min-height:44px;white-space:normal}#account-email{overflow-wrap:anywhere}

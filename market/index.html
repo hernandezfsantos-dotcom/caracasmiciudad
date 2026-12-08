@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261206-access-choice-1">
+<link rel="stylesheet" href="market.css?v=20261208-auth-complete">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -74,6 +74,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <div class="access-links">
 <button type="button" id="show-register" class="access-link">Crear cuenta</button>
 <button type="button" id="show-recover" class="access-link">Olvidé mi contraseña</button>
+<button type="button" id="magic-login" class="access-link">Entrar con un enlace por correo</button>
 <button type="button" id="login-resend" class="access-link">Reenviar correo de confirmación</button>
 </div>
 </form>
@@ -94,9 +95,10 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </div>
 <p id="access-notice" role="status" aria-live="polite"></p>
 </dialog>
-<section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><button>Guardar contraseña</button></form></section>
+<section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
 <h1>Mi cuenta</h1><div class="buttons"><a class="button" href="#publicar">Publicar una experiencia</a><a class="button secondary" href="#clave">Cambiar contraseña</a><button id="logout" class="secondary">Cerrar sesión</button></div>
+<details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
 <details id="profile-details"><summary>Mi perfil</summary><form id="profile">
 <label>Nombre<input name="nombre" maxlength="80" required autocomplete="name"></label>
 <label>Tipo de perfil<select name="tipo"><option value="cliente">Cliente</option><option value="particular">Organizador particular</option><option value="empresa">Organizador empresa</option></select><small>Con la misma cuenta puedes reservar actividades y, si eres organizador, también publicarlas.</small></label>
@@ -148,6 +150,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261208-brand-audit"></script>
+<script type="module" src="market.js?v=20261208-auth-complete"></script>
 </body>
 </html>
