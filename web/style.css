@@ -4,3 +4,6 @@
 
 /* Official Muévete.hoy wordmark */
 .logo{color:#171717}.logo span{color:#e9b330}.logo em{color:#d63d2e;font-style:normal}
+
+/* Shared narrow-layout safeguards for older information pages. */
+@media(max-width:600px){header{flex-wrap:wrap;gap:8px}header nav{width:100%;gap:4px 12px}header nav a{min-height:44px;white-space:normal}main,main>*{min-width:0;max-width:100%}main img{max-width:100%}main form,main fieldset,main .tiles,main .cover,main .hero{grid-template-columns:minmax(0,1fr)}main :is(input,select,textarea){font-size:16px;max-width:100%}main :is(button,.purchase,.btn){max-width:100%;white-space:normal;min-height:44px}footer{overflow-wrap:anywhere}}
