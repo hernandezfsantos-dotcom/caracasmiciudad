@@ -2,5 +2,5 @@
 
 :root{--ink:#171717;--paper:#fff;--accent:#f3f3f3;--berry:#383838;--line:#e6e6e6}body{font-family:Inter,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}.logo span{color:#e9b330}.copy em,em{font:inherit;color:inherit}header nav a{display:inline-flex;align-items:center;min-height:44px}.tile,.row,form label{min-width:0;overflow-wrap:anywhere}@media(min-width:600px) and (max-width:999px){main .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1000px){main .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:599px){main .tiles{grid-template-columns:1fr}main .purchase{min-height:44px}}
 
-/* Official Muévete.caracas wordmark */
+/* Official Muévete.hoy wordmark */
 .logo{color:#171717}.logo span{color:#e9b330}.logo em{color:#d63d2e;font-style:normal}

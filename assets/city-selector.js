@@ -38,7 +38,7 @@
   for (const link of document.querySelectorAll('.home-logo,.home-nav a[aria-current="page"]')) link.href=cityHome;
   if (city === 'caracas') return;
   document.documentElement.dataset.cityPending = 'true';
-  document.title = 'Qué hacer en ' + name + ' | Muévete.' + name.toLowerCase();
+  document.title = 'Qué hacer en ' + name + ' | Muévete.hoy';
   document.querySelector('meta[name="description"]')?.setAttribute('content','Agenda de actividades y experiencias en ' + name + '. Próximamente en Muévete.');
   document.querySelector('#eventos h2').textContent='Qué hacer en '+name;
   document.getElementById('city-coming-title').textContent='Muy pronto en '+name;

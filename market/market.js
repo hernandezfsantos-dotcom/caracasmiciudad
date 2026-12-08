@@ -112,7 +112,7 @@ function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
     : next.startsWith('#publicar') ? 'Entra para publicar tu experiencia'
-    : 'Entra en Muévete.caracas';
+    : 'Entra en Muévete.hoy';
 }
 function accessStep(step) {
   const start = step === 'start', choose = step === 'role';
@@ -131,7 +131,7 @@ function accessStep(step) {
     recover:'Recupera tu contraseña'
   })[step] || accessTitle();
   $('access-description').textContent = ({
-    role:'¿Qué te gustaría hacer en Muévete.caracas?',
+    role:'¿Qué te gustaría hacer en Muévete.hoy?',
     login:'Ingresa tu contraseña para continuar.',
     register:accessMode === 'organizador' ? 'Crea tu cuenta gratis. Después completa tu perfil de organizador para publicar.' : 'Crea tu cuenta gratis para guardar tus planes y reservar actividades.',
     confirm:'Si necesitas activar tu cuenta, recibirás un enlace de confirmación. Revisa también el correo no deseado. Si ya confirmaste tu cuenta, inicia sesión o recupera tu contraseña.',
@@ -367,7 +367,7 @@ function booking(root,r,host) {
   function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await dashboard(routeVersion)}));}
   if(host&&r.estado==='pendiente'){if(r.total!=null && Number(r.total)===0)change('Confirmar','confirmada');change('Rechazar','rechazada')}
   if(host&&r.estado==='confirmada'&&(r.pagada||(r.total!=null&&Number(r.total)===0)))change('Marcar completada','completada');
-  if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.caracas: '+money(Number(r.total)*.15,r.moneda)));
+  if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.hoy: '+money(Number(r.total)*.15,r.moneda)));
   if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
 }
 async function dashboard(version) {
@@ -591,7 +591,7 @@ submit($('register'),async f=>{
     session=data.session;
     await refreshAccount();
     finishAccess(next);
-    notify('¡Bienvenido a Muévete.caracas! Tu cuenta ha sido creada correctamente.');
+    notify('¡Bienvenido a Muévete.hoy! Tu cuenta ha sido creada correctamente.');
     return;
   }
   lastConfirmationRequest = Date.now();

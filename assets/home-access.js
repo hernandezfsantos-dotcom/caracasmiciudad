@@ -22,7 +22,7 @@
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
-    src.searchParams.set('v','20261208-home-auth-1');
+    src.searchParams.set('v','20261208-brand-audit');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
