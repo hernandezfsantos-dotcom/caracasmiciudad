@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=customer-tabs-1">
+<link rel="stylesheet" href="market.css?v=account-demo-1">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -106,10 +106,41 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
   <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Perfil y seguridad</button>
 </div>
 <section class="account-panel" id="account-panel-reservas" role="tabpanel" aria-labelledby="account-tab-reservas" tabindex="0">
-<h2>Próximas</h2><div id="upcoming"></div>
+<h2>Próximas reservas</h2>
+<div id="upcoming"></div>
+<button type="button" class="secondary" id="demo-start" aria-expanded="false" aria-controls="demo-booking">Probar una reserva de ejemplo</button>
+<article class="demo-booking" id="demo-booking" hidden>
+  <div class="demo-label"><strong>Demostración</strong><small>Sin cargos. Entrada de ejemplo.</small><button type="button" class="secondary" id="demo-exit">Salir de la demo</button></div>
+  <div class="demo-event">
+    <img src="../assets/impulsa-concierto.webp" alt="" width="940" height="365" loading="lazy">
+    <div><h3>Concierto al aire libre</h3><p>Sáb. 19 dic. · 7:00 p. m.</p><p>Caracas · 1 entrada</p></div>
+    <div class="demo-event-actions"><span class="demo-paid">Pago confirmado</span><button type="button" class="demo-primary" id="demo-ticket-toggle" aria-expanded="true" aria-controls="demo-ticket">Ver entrada QR</button></div>
+  </div>
+  <div class="demo-ticket" id="demo-ticket">
+    <div class="demo-code">
+      <h3>Entrada digital</h3>
+      <svg viewBox="0 0 29 29" role="img" aria-label="Código QR de demostración" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z" fill="#171717"/></svg>
+      <small>QR de ejemplo</small>
+    </div>
+    <div>
+      <h3>Resumen del pago</h3>
+      <div id="demo-breakdown"></div>
+      <div class="buttons"><button type="button" class="secondary" data-demo-receipt>Descargar comprobante</button><button type="button" class="secondary" id="demo-open-payments">Ver pago</button></div>
+    </div>
+  </div>
+</article>
 <h2>Historial</h2><div id="history"></div>
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
+  <div id="demo-payments" class="demo-booking" hidden>
+    <h2>Pago de demostración</h2>
+    <p>Concierto al aire libre · 1 entrada · Pago confirmado</p>
+    <div class="buttons">
+      <button type="button" class="secondary" id="demo-methods">Métodos de pago</button>
+      <button type="button" class="demo-primary" id="demo-pay">Simular otra compra</button>
+      <button type="button" class="secondary" data-demo-receipt>Descargar comprobante</button>
+    </div>
+  </div>
   <div id="account-payments"></div>
   <div class="buttons" role="group" aria-label="Acciones de pago" aria-describedby="account-payment-status">
     <button class="secondary" type="button" disabled>Métodos de pago</button>
@@ -142,6 +173,15 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details>
 
 </section>
+<dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title">
+  <h2 id="demo-payment-title">Simular pago</h2>
+  <p>Concierto al aire libre · 1 entrada · 20,00 USD</p>
+  <form method="dialog" class="compact">
+    <label>Método de pago<select><option>Pago Móvil (simulación)</option></select></label>
+    <small>Esta operación es ficticia y no hace ningún cargo.</small>
+    <div class="buttons"><button class="secondary" value="cancel">Volver</button><button class="demo-primary" id="demo-confirm" value="paid">Confirmar pago de prueba</button></div>
+  </form>
+</dialog>
 </section>
 <section id="publicar" hidden>
 <h1 id="listing-title">Publica tu experiencia</h1>
@@ -180,6 +220,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=customer-payments-1"></script>
+<script type="module" src="market.js?v=account-demo-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

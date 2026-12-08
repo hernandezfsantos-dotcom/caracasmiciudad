@@ -425,6 +425,58 @@ function paymentBreakdown(total, currency) {
   );
   return breakdown;
 }
+const demo = $('demo-booking');
+const demoTicket = $('demo-ticket');
+const demoToggle = $('demo-ticket-toggle');
+const demoDialog = $('demo-payment-dialog');
+const demoStart = $('demo-start');
+function toggleDemoTicket(show) {
+  demoTicket.hidden = !show;
+  demoToggle.setAttribute('aria-expanded', String(show));
+  demoToggle.textContent = show ? 'Ocultar entrada QR' : 'Ver entrada QR';
+}
+function setDemo(active) {
+  demo.hidden = !active;
+  $('demo-payments').hidden = !active;
+  demoStart.hidden = active;
+  demoStart.setAttribute('aria-expanded', String(active));
+  if (active) toggleDemoTicket(true);
+}
+const demoBreakdown = paymentBreakdown(20,'USD');
+demoBreakdown.querySelector('dt:last-of-type').textContent = 'Total pagado';
+$('demo-breakdown').append(demoBreakdown);
+demoStart.onclick = () => { setDemo(true); demoToggle.focus(); };
+$('demo-exit').onclick = () => { setDemo(false); demoStart.focus(); };
+demoToggle.onclick = () => toggleDemoTicket(demoTicket.hidden);
+$('demo-open-payments').onclick = () => {
+  selectAccountTab($('account-tab-pagos'));
+  $('demo-pay').focus();
+};
+$('demo-methods').onclick = $('demo-pay').onclick = () => {
+  demoDialog.returnValue = '';
+  demoDialog.showModal();
+};
+demoDialog.addEventListener('close', () => {
+  if (demoDialog.returnValue !== 'paid') return;
+  setDemo(true);
+  selectAccountTab($('account-tab-reservas'));
+  demoToggle.focus();
+  notify('Pago de prueba confirmado.');
+});
+for (const button of document.querySelectorAll('[data-demo-receipt]')) {
+  button.onclick = () => {
+    const receipt = new Blob([
+      'Muévete.hoy — DEMOSTRACIÓN\nConcierto al aire libre · 1 entrada\nReferencia: DEMO-001\nMétodo simulado: Pago Móvil\nOrganizador: 17,00 USD\nComisión Muévete.hoy (15 % incluida): 3,00 USD\nTotal simulado: 20,00 USD\nSin valor fiscal. No acredita un pago real.'
+    ], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(receipt);
+    const download = link('Comprobante de prueba',url);
+    download.download = 'muevete-comprobante-demo.txt';
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  };
+}
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -756,7 +808,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
