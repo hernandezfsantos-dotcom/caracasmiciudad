@@ -192,8 +192,8 @@ body.muevete-home{background:#fff;color:#171717}
 html[data-city-pending=true] .muevete-home [hidden]{display:none!important}
 html[data-city-pending=true] .muevete-home .hoy-intro .hoy-hero{background:#171717}
 html[data-city-pending=true] .muevete-home .hoy-hero::after{background:none}
-html[data-city-pending=true] .muevete-home #week{padding-top:1.5rem}
-html[data-city-pending=true] .muevete-home .home-logo .hoy-brand{font-size:clamp(.9rem,3.8vw,1.65rem)}
+
+
 .muevete-home #city-coming-soon{border:1px solid #eee;border-radius:16px;background:#fff;padding:clamp(1.25rem,4vw,2.5rem);margin:1rem 0 2rem;text-align:center;color:#171717}
 .muevete-home #city-coming-soon[hidden]{display:none!important}
 .muevete-home #city-coming-soon h3{font-size:clamp(1.2rem,4vw,1.8rem);font-weight:750;margin:0 0 .6rem}

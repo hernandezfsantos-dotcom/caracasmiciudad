@@ -222,7 +222,17 @@ function renderResults(plans) {
   grid.scrollLeft = 0;
 }
 async function buscar(desplazar=false){
-  if(document.documentElement.dataset.cityPending==='true')return;
+  if(document.documentElement.dataset.cityPending==='true'){
+    const category=categorySelect.value;
+    for(const button of categoryShortcuts)button.setAttribute('aria-pressed',String(button.dataset.category===category));
+    updateQuickFilters();
+    const name=document.querySelector('.hero-city-name').textContent;
+    const favoriteOnly=favoriteToggle.getAttribute('aria-pressed')==='true';
+    document.getElementById('planes-reales').replaceChildren();
+    document.getElementById('resultado').textContent=favoriteOnly?'Todavía no tienes actividades favoritas en '+name+'.':category?'Todavía no hay actividades de '+category+' publicadas en '+name+'.':'Todavía no hay actividades publicadas en '+name+' para esta selección.';
+    if(desplazar)document.getElementById('eventos').scrollIntoView({block:'start',behavior:'smooth'});
+    return;
+  }
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
   salida.replaceChildren();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;

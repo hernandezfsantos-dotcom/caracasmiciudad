@@ -54,8 +54,10 @@
   document.querySelector('#eventos h2').textContent='Qué hacer en '+name;
   document.getElementById('city-coming-title').textContent='Muy pronto en '+name;
   document.getElementById('city-coming-soon').hidden=false;
-  document.getElementById('closing-title').textContent='¿Qué te provoca hacer en '+name+'?';
-  for(const node of document.querySelectorAll('#buscar-planes,.category-row,.discover-actions,#planes-reales,#home-favorites,#host,.header-publish,.closing-publish,.home-nav a[href="#categorias"],.home-nav a[href="#buscar-planes"],.home-nav a[href="#host"]'))node.hidden=true;
-  const explore=document.querySelector('.closing-explore');
-  if(explore){explore.href='./?ciudad=caracas';explore.textContent='Explorar Caracas';}
+  document.getElementById('closing-title').textContent='¿Qué te provoca hacer hoy en '+name+'?';
+  // Keep the full Caracas navigation and filters visible for every city.
+  // Never query or display Caracas events under another city's name.
+  const zone = document.getElementById('zona');
+  zone.replaceChildren(new Option('Todas las zonas de '+name,''));
+  zone.setAttribute('aria-label','Zonas de '+name);
 })();
