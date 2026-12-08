@@ -721,7 +721,7 @@ html.viewing-activity{overflow:hidden}
   }
   if (city !== 'caracas') {
     const photo = document.querySelector('.hoy-hero img.hero-city');
-    photo.src = 'assets/cities/' + city + '.webp';
+    photo.src = 'assets/cities/' + city + '.webp' + (city === 'margarita' ? '?v=20261208-hd' : '');
     photo.alt = '';
     document.querySelector('.hoy-hero img.hero-culture').hidden = true;
     document.querySelector('.city-image-credit').hidden = false;
