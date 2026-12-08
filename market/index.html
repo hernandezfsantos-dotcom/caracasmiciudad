@@ -111,7 +111,12 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
   <div id="account-payments"></div>
-  <p><small>El pago en línea y los comprobantes digitales todavía no están disponibles.</small></p>
+  <div class="buttons" role="group" aria-label="Acciones de pago" aria-describedby="account-payment-status">
+    <button class="secondary" type="button" disabled>Métodos de pago</button>
+    <button type="button" disabled>Pagar reserva</button>
+    <button class="secondary" type="button" disabled>Descargar comprobante</button>
+  </div>
+  <p id="account-payment-status"><small>Estas opciones se habilitarán cuando se active el pago en línea.</small></p>
 </section>
 <section class="account-panel" id="account-panel-favoritos" role="tabpanel" aria-labelledby="account-tab-favoritos" tabindex="0" hidden>
 <div id="favorites" class="cards"></div>
