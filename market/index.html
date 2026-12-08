@@ -97,7 +97,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </dialog>
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
-<div class="customer-heading"><h1>Mi cuenta</h1><a class="button customer-discover" href="#buscar">Descubrir actividades</a></div>
+<div class="customer-heading"><h1>Mi cuenta</h1><div class="buttons"><a class="button customer-discover" href="#buscar">Descubrir actividades</a><button id="logout" class="secondary" type="button">Cerrar sesión</button></div></div>
 <div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
   <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Pagos</button>
@@ -156,7 +156,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <div id="notificaciones"></div>
 </section>
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
-<div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a><button id="logout" class="secondary">Cerrar sesión</button></div>
+<div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
 <details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
 <details id="profile-details"><summary>Mi perfil</summary><form id="profile">
 <label>Nombre<input name="nombre" maxlength="80" required autocomplete="name"></label>
