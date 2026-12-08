@@ -100,6 +100,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <div class="customer-heading"><h1>Mi cuenta</h1><a class="button customer-discover" href="#buscar">Descubrir actividades</a></div>
 <div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
+  <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Pagos</button>
   <button type="button" role="tab" id="account-tab-favoritos" aria-controls="account-panel-favoritos" aria-selected="false" tabindex="-1">Favoritos</button>
   <button type="button" role="tab" id="account-tab-avisos" aria-controls="account-panel-avisos" aria-selected="false" tabindex="-1">Notificaciones</button>
   <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Perfil y seguridad</button>
@@ -107,6 +108,10 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <section class="account-panel" id="account-panel-reservas" role="tabpanel" aria-labelledby="account-tab-reservas" tabindex="0">
 <h2>Próximas</h2><div id="upcoming"></div>
 <h2>Historial</h2><div id="history"></div>
+</section>
+<section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
+  <div id="account-payments"></div>
+  <p><small>El pago en línea y los comprobantes digitales todavía no están disponibles.</small></p>
 </section>
 <section class="account-panel" id="account-panel-favoritos" role="tabpanel" aria-labelledby="account-tab-favoritos" tabindex="0" hidden>
 <div id="favorites" class="cards"></div>
@@ -170,6 +175,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=customer-tabs-1"></script>
+<script type="module" src="market.js?v=customer-payments-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
