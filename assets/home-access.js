@@ -1,0 +1,66 @@
+/* Reuse the marketplace authentication UI on top of the original home page. */
+(() => {
+  const overlay=document.getElementById('home-auth-overlay');
+  const frame=document.getElementById('home-auth-frame');
+  const loading=document.getElementById('home-auth-loading');
+  const fallback=document.getElementById('home-auth-fallback');
+  if(!overlay||!frame||!loading||!fallback||typeof overlay.showModal!=='function')return;
+  const market=new URL('market/',location.href);
+  let trigger=null,priorOverflow='',lastHeight=0;
+  function fit(){
+    if(!overlay.open||!lastHeight)return;
+    const max=Math.max(100,window.innerHeight-(window.innerWidth<=600?16:24));
+    frame.style.height=Math.min(lastHeight,max)+'px';
+  }
+  function close(){if(overlay.open)overlay.close();}
+  function open(target,link){
+    if(overlay.open)return;
+    trigger=link;priorOverflow=document.documentElement.style.overflow;
+    lastHeight=0;loading.hidden=false;frame.hidden=true;
+    frame.style.height='';
+    fallback.href=new URL(target,market).href;
+    const src=new URL(market);
+    src.searchParams.set('embed','1');
+    src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
+    src.searchParams.set('v','20261208-home-auth-1');
+    src.hash='#acceso';
+    overlay.showModal();
+    document.documentElement.style.overflow='hidden';
+    frame.src=src.href;
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const anchor=event.target.closest?.('a[href]');
+    if(!anchor||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
+    const url=new URL(anchor.href,location.href);
+    if(url.origin!==market.origin||url.pathname!==market.pathname||!['#cuenta','#publicar'].includes(url.hash))return;
+    event.preventDefault();open(url.hash,anchor);
+  });
+  document.getElementById('home-auth-close').onclick=close;
+  overlay.addEventListener('cancel',event=>{event.preventDefault();close();});
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  overlay.addEventListener('close',()=>{
+    frame.removeAttribute('src');frame.hidden=true;loading.hidden=false;lastHeight=0;
+    document.documentElement.style.overflow=priorOverflow;
+    trigger?.focus({preventScroll:true});trigger=null;
+  });
+  window.addEventListener('resize',fit);
+  window.addEventListener('message',event=>{
+    if(!overlay.open||event.origin!==location.origin||event.source!==frame.contentWindow)return;
+    const data=event.data;
+    if(!data||data.channel!=='muevete-home-auth')return;
+    if(data.type==='ready'||data.type==='resize'){
+      if(!Number.isFinite(data.height)||data.height<100||data.height>10000)return;
+      lastHeight=data.height;loading.hidden=true;frame.hidden=false;fit();
+      if(data.type==='ready')frame.focus({preventScroll:true});
+    }else if(data.type==='close')close();
+    else if(data.type==='done'&&['#cuenta','#publicar'].includes(data.target)){
+      location.assign(new URL(data.target,market).href);
+    }else if(data.type==='oauth'&&typeof data.url==='string'){
+      try{
+        const url=new URL(data.url);
+        if(url.origin==='https://mgnxulbyeicgcivnsksx.supabase.co'&&url.pathname==='/auth/v1/authorize'&&url.searchParams.get('provider')==='google')location.assign(url.href);
+      }catch{}
+    }
+  });
+})();

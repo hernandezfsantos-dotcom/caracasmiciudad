@@ -6,6 +6,10 @@ import {db,value,money,date,localTime} from './client.js';
 
 const initialAuthHash = new URLSearchParams(location.hash.slice(1));
 const initialAuthQuery = new URLSearchParams(location.search);
+const embeddedAccess = window.parent!==window && initialAuthQuery.get('embed')==='1';
+function homeAuthMessage(type,payload={}) {
+  if(embeddedAccess)window.parent.postMessage({channel:'muevete-home-auth',type,...payload},location.origin);
+}
 const signupReturn = initialAuthHash.get('type') === 'signup';
 const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.get('error_code') || initialAuthHash.get('error') || initialAuthQuery.get('error');
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
@@ -150,12 +154,15 @@ function showAccess() {
     for (const id of accessForms) $(id).reset();
     const step = accessChoiceAllowed ? 'role' : 'start';
     accessStep(step);
-    access.showModal();
+    if(embeddedAccess)access.show();else access.showModal();
     if (step === 'role') accessRoleButtons.find(button => button.dataset.accessMode === accessMode)?.focus();
     else accessEmail.focus();
   }
 }
-function dismissAccess() { location.hash = publicView; }
+function dismissAccess() {
+  if(embeddedAccess){homeAuthMessage('close');return;}
+  location.hash = publicView;
+}
 $('close-access').onclick = dismissAccess;
 access.oncancel = event => { event.preventDefault(); dismissAccess(); };
 function continueWithEmail(step,email=accessEmail.value) {
@@ -544,6 +551,11 @@ function readReturn() { try { return sessionStorage.getItem(returnKey); } catch 
 function clearReturn() { try { sessionStorage.removeItem(returnKey); } catch {} }
 function rememberReturn() { try { if(validReturn(next))sessionStorage.setItem(returnKey,next); } catch {} }
 function finishAccess(target) {
+  if(embeddedAccess){
+    // Leave the return marker for the full marketplace, especially after OAuth.
+    homeAuthMessage('done',{target:target==='#publicar'?'#publicar':'#cuenta'});
+    return;
+  }
   clearReturn();
   if (access.open) access.close();
   location.hash = validReturn(target) || ['#clave','#admin'].includes(target) ? target : '#cuenta';
@@ -562,7 +574,8 @@ $('google-login').onclick = async () => {
   button.disabled = true;
   try {
     rememberReturn();
-    await get(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:callback()}}));
+    const data=await get(db.auth.signInWithOAuth({provider:'google',options:{redirectTo:callback(),...(embeddedAccess?{skipBrowserRedirect:true}:{})}}));
+    if(embeddedAccess&&data?.url)homeAuthMessage('oauth',{url:data.url});
   } catch(error) { feedback(error);button.disabled = false; }
 };
 submit($('login'),async f=>{
@@ -650,6 +663,21 @@ db.auth.onAuthStateChange((event,current)=>{
     const pending=readReturn();
     if(validReturn(pending))finishAccess(pending);
     else if(signupReturn)finishAccess('#cuenta');
+  }
+  if(embeddedAccess){
+    next=initialAuthQuery.get('intent')==='publicar'?'#publicar':'#cuenta';
+    accessChoiceAllowed=next==='#cuenta';
+    accessMode=accessChoiceAllowed?'cliente':'organizador';
+    if(session){finishAccess(next);return;}
+    showAccess();
+    const measure=()=>Math.ceil(access.getBoundingClientRect().height);
+    const report=()=>homeAuthMessage('resize',{height:measure()});
+    homeAuthMessage('ready',{height:Math.max(100,measure())});
+    if(typeof ResizeObserver==='function')new ResizeObserver(report).observe(access);
+    window.addEventListener('resize',report);
+    window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismissAccess();}});
+    if(sessionError)notify(sessionError);
+    return;
   }
   await refreshAccount();
   try{await metadata();defaults();}catch(e){feedback(e);}
