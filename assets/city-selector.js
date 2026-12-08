@@ -40,8 +40,6 @@
   document.documentElement.dataset.cityPending = 'true';
   document.title = 'Qué hacer en ' + name + ' | Muévete.' + name.toLowerCase();
   document.querySelector('meta[name="description"]')?.setAttribute('content','Agenda de actividades y experiencias en ' + name + '. Próximamente en Muévete.');
-  document.querySelectorAll('.home-logo .hoy-red,footer .hoy-red').forEach(node => {node.textContent=name.toLowerCase();});
-  document.querySelector('.home-logo')?.setAttribute('aria-label','Muévete.'+name.toLowerCase()+' · Inicio');
   document.querySelector('#eventos h2').textContent='Qué hacer en '+name;
   document.getElementById('city-coming-title').textContent='Muy pronto en '+name;
   document.getElementById('city-coming-soon').hidden=false;
