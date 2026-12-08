@@ -217,3 +217,9 @@ html[data-city-pending=true] .muevete-home .hoy-hero>img.hero-city{display:block
 html[data-city-pending=true] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.36) 53%,rgba(0,0,0,.04) 100%),linear-gradient(0deg,#0004,transparent 55%)}
 @media(max-width:600px){.muevete-home .hoy-intro .hoy-hero{min-height:290px;padding:1.5rem 1rem 2.8rem}.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.55rem,6.6vw,2.4rem);max-width:100%}.muevete-home .hoy-hero .hero-subtitle{max-width:35ch;font-size:.95rem}.muevete-home .hoy-hero .city-hero-cta{min-height:44px;margin-top:.9rem}.muevete-home .hoy-hero .city-image-credit{bottom:.35rem}html[data-city-pending=true] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,#000b,#0006 70%,#0003)}}
 @media(max-width:350px){.muevete-home .hoy-hero .hoy-heading{font-size:clamp(1.3rem,6vw,1.65rem)}}
+
+/* Margarita only: coastal teal, natural sea colours and readable white/yellow type. */
+html[data-muevete-city="margarita"] .muevete-home .hoy-intro .hoy-hero{background:#07484f}
+html[data-muevete-city="margarita"] .muevete-home .hoy-hero>img.hero-city{filter:saturate(1.09) contrast(1.04);object-position:center 55%}
+html[data-muevete-city="margarita"] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,rgba(4,44,52,.90) 0%,rgba(4,44,52,.68) 27%,rgba(4,44,52,.20) 59%,rgba(4,44,52,0) 88%),linear-gradient(0deg,rgba(4,44,52,.16),transparent 42%)}
+@media(max-width:700px){html[data-muevete-city="margarita"] .muevete-home .hoy-hero::after{background:linear-gradient(90deg,rgba(4,44,52,.88),rgba(4,44,52,.48) 70%,rgba(4,44,52,.15))}}
