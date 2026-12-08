@@ -8,17 +8,12 @@
   const city = Object.hasOwn(cities, requested) ? requested : 'caracas';
   const name = cities[city];
   document.querySelector('.hero-city-name').textContent = name;
-  // Reuse the same eight real category shortcuts in every city.
+  // Automatically rotate the category names without any interactive controls.
   const categoryWord = document.getElementById('hero-category-word');
-  const categoryToggle = document.getElementById('hero-category-toggle');
   const categories = [...new Set([...document.querySelectorAll('.quick-categories [data-category]')].map(button=>button.dataset.category).filter(Boolean))];
-  if (categoryWord && categoryToggle && categories.length > 1) {
+  if (categoryWord && categories.length > 1) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, timer = null, paused = reducedMotion.matches;
-    const icons = {
-      pause:'<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5h3v14H8zm5 0h3v14h-3z"/></svg>',
-      play:'<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>'
-    };
+    let index = 0, timer = null;
     categoryWord.textContent = categories[index];
     function nextCategory(){
       index = (index + 1) % categories.length;
@@ -28,15 +23,10 @@
     }
     function sync(){
       if(timer !== null){clearInterval(timer);timer=null;}
-      categoryToggle.setAttribute('aria-label', paused?'Reanudar la rotación de categorías':'Pausar la rotación de categorías');
-      categoryToggle.title = paused?'Reanudar la rotación':'Pausar la rotación';
-      categoryToggle.innerHTML = paused?icons.play:icons.pause;
-      if(!paused && !document.hidden)timer=setInterval(nextCategory,2300);
+      if(!document.hidden && !reducedMotion.matches)timer=setInterval(nextCategory,2300);
     }
-    categoryToggle.hidden = false;
-    categoryToggle.addEventListener('click',()=>{paused=!paused;sync();});
     document.addEventListener('visibilitychange',sync);
-    reducedMotion.addEventListener?.('change',event=>{paused=event.matches;sync();});
+    reducedMotion.addEventListener?.('change',sync);
     sync();
   }
   if (city !== 'caracas') {
