@@ -392,14 +392,14 @@ async function dashboard(version) {
   }
   profile.elements.tipo.onchange();
   const [fav,listings,bookings]=await Promise.all([
-    get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').order('creado',{ascending:false})),
+    get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false})),
     get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
     get(db.rpc('minhas_reservas'))
   ]);
   if(version!==routeVersion)return;
   const counts=listings.length?await get(db.rpc('cupos_disponibles',{ids:listings.map(x=>x.id)})):[];
   if(version!==routeVersion)return;
-  for(const key of ['favorites','listings','upcoming','history','incoming'])$(key).replaceChildren();
+  for(const key of ['favorites','listings','upcoming','history','incoming','paid-bookings'])$(key).replaceChildren();
   for(const f of fav){
     const a=f.anuncio;
     const box=a?.estado==='publicado'?card(a):el('article','Actividad fuera del catálogo','card');
@@ -419,15 +419,18 @@ async function dashboard(version) {
     if(r.cliente_id===user){
       const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
       booking($(current?'upcoming':'history'),r,false);
+      if(Number(r.total)>0){
+        const payment = r.pagada ? 'Pago registrado' :
+          ['cancelada','rechazada'].includes(r.estado) ? 'Sin pago registrado' : 'Pendiente de pago';
+        row($('paid-bookings'),r.anuncio?.titulo||'Actividad',
+          [date(r.anuncio?.fecha_inicio),money(r.total,r.moneda),payment].join(' · '));
+      }
     }else booking($('incoming'),r,true);
   }
   for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['listings','Todavía no tienes anuncios.'],['incoming','Todavía no recibiste reservas.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
-  let avisos=$('notificaciones');
-  if(!avisos){
-    const panel=el('details');panel.append(el('summary','Mis notificaciones'));
-    avisos=el('div');avisos.id='notificaciones';panel.append(avisos);
-    $('history').closest('details').after(panel);
-  }
+  empty($('paid-bookings'),'Todavía no tienes reservas de pago.');
+
+  const avisos=$('notificaciones');
   const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));
   if(version!==routeVersion||session?.user.id!==user)return;
   avisos.replaceChildren();
