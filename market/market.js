@@ -369,6 +369,21 @@ function booking(root,r,host) {
   if(r.total!==null)box.append(el('p',(Number(r.total)===0?'Gratis':money(r.total,r.moneda))+' · '+(r.pagada?'Pago recibido':Number(r.total)===0?'Sin cobro':'Pago por coordinar')));
   if(host && r.contacto) box.append(el('p','Correo del cliente: '+r.contacto));
   if(!host&&a?.whatsapp&&r.estado==='confirmada')box.append(el('p',a.instrucciones),link('Contactar por WhatsApp','https://wa.me/'+a.whatsapp.replace('+','')));
+  if (!host) {
+    const paidReservation = Number(r.total) > 0;
+    const canShowTicket = r.estado === 'confirmada' && (!a?.fecha_inicio || Date.parse(a.fecha_inicio) > Date.now());
+    if (paidReservation || canShowTicket) {
+      const details = el('details',null,'booking-details');
+      details.append(el('summary',paidReservation ? 'Pago y entrada' : 'Entrada'));
+      if (r.id) details.append(el('small','Referencia de reserva: '+r.id));
+      if (paidReservation) {
+        details.append(paymentBreakdown(r.total,r.moneda));
+        details.append(el('p',r.pagada ? 'Comprobante digital no disponible.' : 'El pago en línea todavía no está disponible.'));
+      }
+      if (canShowTicket) details.append(el('p','El código QR todavía no está disponible para esta reserva.'));
+      box.append(details);
+    }
+  }
   const actions=el('div',null,'buttons');box.append(actions);
   function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await dashboard(routeVersion)}));}
   if(host&&r.estado==='pendiente'){if(r.total!=null && Number(r.total)===0)change('Confirmar','confirmada');change('Rechazar','rechazada')}
@@ -376,12 +391,29 @@ function booking(root,r,host) {
   if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.hoy: '+money(Number(r.total)*.15,r.moneda)));
   if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
 }
-for (const shortcut of document.querySelectorAll('[data-account-panel]')) {
-  shortcut.addEventListener('click', () => {
-    const panel = $(shortcut.dataset.accountPanel);
-    panel.open = true;
-    panel.querySelector('summary').focus();
-    panel.scrollIntoView({block:'nearest'});
+const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
+function selectAccountTab(selected) {
+  for (const tab of accountTabs) {
+    const active = tab === selected;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+for (const [index, tab] of accountTabs.entries()) {
+  tab.addEventListener('click', () => selectAccountTab(tab));
+  tab.addEventListener('keydown', event => {
+    const last = accountTabs.length - 1;
+    const target = {
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    selectAccountTab(accountTabs[target]);
+    accountTabs[target].focus();
   });
 }
 function paymentBreakdown(total, currency) {
@@ -409,6 +441,7 @@ async function dashboard(version) {
     profile.elements.tipo.value='particular';
     $('profile-details').open=true;
   }
+  if (profileTarget) selectAccountTab($('account-tab-perfil'));
   profile.elements.tipo.onchange();
   const [fav,listings,bookings]=await Promise.all([
     get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false})),
@@ -418,7 +451,7 @@ async function dashboard(version) {
   if(version!==routeVersion)return;
   const counts=listings.length?await get(db.rpc('cupos_disponibles',{ids:listings.map(x=>x.id)})):[];
   if(version!==routeVersion||session?.user.id!==user)return;
-  for(const key of ['favorites','listings','upcoming','history','incoming','paid-bookings'])$(key).replaceChildren();
+  for(const key of ['favorites','listings','upcoming','history','incoming'])$(key).replaceChildren();
   for(const f of fav){
     const a=f.anuncio;
     const box=a?.estado==='publicado'?card(a):el('article','Actividad fuera del catálogo','card');
@@ -438,18 +471,9 @@ async function dashboard(version) {
     if(r.cliente_id===user){
       const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
       booking($(current?'upcoming':'history'),r,false);
-      if(Number(r.total)>0){
-        const payment = r.pagada ? 'Pago registrado' :
-          ['cancelada','rechazada'].includes(r.estado) ? 'Sin pago registrado' : 'Pendiente de pago';
-        const paymentCard = row($('paid-bookings'),r.anuncio?.titulo||'Actividad',
-          [date(r.anuncio?.fecha_inicio),payment].join(' · '));
-        paymentCard.append(paymentBreakdown(r.total,r.moneda));
-        if (r.id) paymentCard.append(el('small','Referencia de reserva: '+r.id));
-      }
     }else booking($('incoming'),r,true);
   }
   for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['listings','Todavía no tienes anuncios.'],['incoming','Todavía no recibiste reservas.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
-  empty($('paid-bookings'),'Todavía no tienes reservas de pago.');
 
   const avisos=$('notificaciones');
   const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));

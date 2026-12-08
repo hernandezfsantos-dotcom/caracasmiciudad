@@ -155,23 +155,31 @@ textarea{resize:vertical}
   border-color:#ffca00;
   color:#171717;
 }
-#cuenta .customer-shortcuts { gap:.45rem; margin-bottom:1rem; }
-#cuenta .customer-shortcuts button {
-  background:#fff;
-  border-color:var(--line);
-  color:#171717;
-  font-size:.9rem;
+#cuenta .account-tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.25rem .75rem;
+  border-bottom:1px solid var(--line);
+  margin-bottom:1.25rem;
 }
-#cuenta .customer-shortcuts button:hover { background:#fff9df; border-color:#dbab00; }
-#cuenta .customer-panels > details {
-  margin:.6rem 0;
-  padding:0 clamp(.85rem, 3vw, 1.3rem);
-  border:1px solid var(--line);
-  border-radius:.85rem;
+#cuenta .account-tabs button {
+  background:white;
+  color:var(--muted);
+  border:0;
+  border-bottom:3px solid transparent;
+  border-radius:0;
+  padding:.55rem .65rem;
+  font-size:.95rem;
 }
-#cuenta .customer-panels > details[open] { padding-bottom:.75rem; }
-#cuenta .customer-panels summary { min-height:44px; padding:.75rem 0; }
-#cuenta .customer-panels summary:focus-visible { outline:2px solid #947100; outline-offset:3px; }
+#cuenta .account-tabs button[aria-selected="true"] { border-color:#ffca00; color:#171717; }
+#cuenta .account-panel { min-width:0; }
+#cuenta .account-panel h2 { font-size:1.15rem; margin:.9rem 0 .4rem; }
+#cuenta .account-panel .booking-details { padding-bottom:.4rem; }
+#cuenta .account-panel .booking-details summary { min-height:44px; }
+@media (max-width: 520px) {
+  #cuenta .account-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; }
+  #cuenta .account-tabs button { text-align:center; }
+}
 #cuenta .customer-breakdown {
   display:grid;
   grid-template-columns:minmax(0, 1fr) auto;
