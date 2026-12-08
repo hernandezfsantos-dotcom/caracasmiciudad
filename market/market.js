@@ -77,7 +77,7 @@ function submit(form,fn) {
     event.preventDefault();
     const b = event.submitter;
     if (b) b.disabled = true;
-    try { await fn(selected(form)); } catch(e) { feedback(e); } finally { if(b) b.disabled = false; }
+    try { await fn(selected(form), b); } catch(e) { feedback(e); } finally { if(b) b.disabled = false; }
   };
 }
 function setOptions(select, choices, empty) {
@@ -553,14 +553,27 @@ async function dashboard(version) {
 
 }
 profile.elements.tipo.onchange=()=>{
-  const company=profile.elements.tipo.value==='empresa';
-  $('company').hidden=!company;profile.elements.empresa.required=company;
+  const type=profile.elements.tipo.value;
+  const company=type==='empresa';
+  const publishing=profileTarget.startsWith('#publicar');
+  const organizer=type==='particular' || company;
+  const organizationContext=organizer || publishing;
+  $('company').hidden=!company;
+  profile.elements.empresa.required=company;
+  $('profile-summary').textContent=organizationContext?'Perfil de organizador':'Mi perfil';
+  $('profile-name-label').textContent=company?'Nombre de la persona responsable':organizationContext?'Nombre del organizador':'Nombre';
+  $('profile-phone-label').textContent=organizationContext?'Teléfono de contacto (opcional)':'Teléfono';
+  $('profile-zone-label').textContent=organizationContext?'Ciudad o zona de actividad (opcional)':'Zona habitual';
+  $('profile-publish-guide').hidden=!organizationContext;
+  $('profile-save').textContent=publishing?'Guardar y continuar al anuncio':'Guardar perfil';
+  $('profile-publish').hidden=publishing || !organizer;
 };
-submit(profile,async f=>{
-  if(profileTarget.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
+submit(profile,async (f,button)=>{
+  const target=profileTarget || (button?.id==='profile-publish'?'#publicar':'#cuenta');
+  if(target.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
   await get(db.from('perfiles').upsert({id:session.user.id,nombre:f.nombre.trim(),tipo:f.tipo,empresa:f.tipo==='empresa'?f.empresa.trim():null,telefono:f.telefono.trim(),zona:f.zona.trim()}));
   await refreshAccount();
-  const target=profileTarget || '#cuenta';profileTarget='';next='#cuenta';notify('Perfil actualizado.');
+  profileTarget='';next='#cuenta';notify('Perfil actualizado.');
   if(target!=='#cuenta')location.hash=target;else await dashboard(routeVersion);
 });
 function pricing() {

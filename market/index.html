@@ -158,13 +158,14 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
 <details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
-<details id="profile-details"><summary>Mi perfil</summary><form id="profile">
-<label>Nombre<input name="nombre" maxlength="80" required autocomplete="name"></label>
-<label>Tipo de perfil<select name="tipo"><option value="cliente">Cliente</option><option value="particular">Organizador particular</option><option value="empresa">Organizador empresa</option></select><small>Con la misma cuenta puedes reservar actividades y, si eres organizador, también publicarlas.</small></label>
-<label id="company" hidden>Nombre de la empresa<input name="empresa" maxlength="80" autocomplete="organization"></label>
-<label>Teléfono<input name="telefono" type="tel" maxlength="24" autocomplete="tel"></label>
-<label>Zona habitual<input name="zona" maxlength="80"></label>
-<button>Guardar perfil</button>
+<details id="profile-details"><summary id="profile-summary">Mi perfil</summary><form id="profile">
+<p class="full" id="profile-publish-guide" hidden>Completa estos datos para identificar quién publica el evento. Al continuar podrás añadir el título, la fecha, el lugar y las entradas del anuncio.</p>
+<label><span id="profile-name-label">Nombre</span><input name="nombre" maxlength="80" required autocomplete="name"></label>
+<label>Tipo de perfil<select name="tipo"><option value="cliente">Cliente</option><option value="particular">Organizador particular</option><option value="empresa">Organizador empresa</option></select><small>Elige particular si publicas a tu nombre, o empresa si representas a una organización.</small></label>
+<label id="company" hidden>Nombre de la empresa u organización<input name="empresa" maxlength="80" autocomplete="organization"></label>
+<label><span id="profile-phone-label">Teléfono</span><input name="telefono" type="tel" maxlength="24" autocomplete="tel"></label>
+<label><span id="profile-zone-label">Zona habitual</span><input name="zona" maxlength="80"></label>
+<div class="full buttons"><button type="submit" id="profile-save">Guardar perfil</button><button type="submit" class="secondary" id="profile-publish" hidden>Guardar y continuar al anuncio</button></div>
 </form></details>
 <details><summary>Área de organizador</summary>
 <a class="button secondary" href="#publicar">Publicar una experiencia</a>
@@ -220,6 +221,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=account-demo-1"></script>
+<script type="module" src="market.js?v=organizer-profile-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
