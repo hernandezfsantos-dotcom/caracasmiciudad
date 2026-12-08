@@ -16,8 +16,8 @@
   function open(target,link){
     if(overlay.open)return;
     trigger=link;priorOverflow=document.documentElement.style.overflow;
-    lastHeight=0;loading.hidden=false;frame.hidden=true;
-    frame.style.height='';
+    lastHeight=0;loading.hidden=false;frame.hidden=false;
+    frame.style.visibility='hidden';frame.style.height='1px';
     fallback.href=new URL(target,market).href;
     const src=new URL(market);
     src.searchParams.set('embed','1');
@@ -51,7 +51,7 @@
     if(!data||data.channel!=='muevete-home-auth')return;
     if(data.type==='ready'||data.type==='resize'){
       if(!Number.isFinite(data.height)||data.height<100||data.height>10000)return;
-      lastHeight=data.height;loading.hidden=true;frame.hidden=false;fit();
+      lastHeight=data.height;loading.hidden=true;frame.hidden=false;frame.style.visibility='visible';fit();
       if(data.type==='ready')frame.focus({preventScroll:true});
     }else if(data.type==='close')close();
     else if(data.type==='done'&&['#cuenta','#publicar'].includes(data.target)){

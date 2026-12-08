@@ -552,7 +552,8 @@ function clearReturn() { try { sessionStorage.removeItem(returnKey); } catch {} 
 function rememberReturn() { try { if(validReturn(next))sessionStorage.setItem(returnKey,next); } catch {} }
 function finishAccess(target) {
   if(embeddedAccess){
-    // Leave the return marker for the full marketplace, especially after OAuth.
+    // Direct login already has an explicit, validated destination.
+    clearReturn();
     homeAuthMessage('done',{target:target==='#publicar'?'#publicar':'#cuenta'});
     return;
   }
