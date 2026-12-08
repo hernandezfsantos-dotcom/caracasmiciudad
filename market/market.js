@@ -376,6 +376,25 @@ function booking(root,r,host) {
   if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.hoy: '+money(Number(r.total)*.15,r.moneda)));
   if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
 }
+for (const shortcut of document.querySelectorAll('[data-account-panel]')) {
+  shortcut.addEventListener('click', () => {
+    const panel = $(shortcut.dataset.accountPanel);
+    panel.open = true;
+    panel.querySelector('summary').focus();
+    panel.scrollIntoView({block:'nearest'});
+  });
+}
+function paymentBreakdown(total, currency) {
+  const cents = Math.round(Number(total) * 100);
+  const commission = Math.round(cents * 15 / 100);
+  const breakdown = el('dl', null, 'customer-breakdown');
+  breakdown.append(
+    el('dt','Importe para el organizador'), el('dd',money((cents - commission) / 100,currency)),
+    el('dt','Comisión de Muévete.hoy (15 %, incluida)'), el('dd',money(commission / 100,currency)),
+    el('dt','Total de la reserva'), el('dd',money(cents / 100,currency))
+  );
+  return breakdown;
+}
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -398,7 +417,7 @@ async function dashboard(version) {
   ]);
   if(version!==routeVersion)return;
   const counts=listings.length?await get(db.rpc('cupos_disponibles',{ids:listings.map(x=>x.id)})):[];
-  if(version!==routeVersion)return;
+  if(version!==routeVersion||session?.user.id!==user)return;
   for(const key of ['favorites','listings','upcoming','history','incoming','paid-bookings'])$(key).replaceChildren();
   for(const f of fav){
     const a=f.anuncio;
@@ -422,8 +441,10 @@ async function dashboard(version) {
       if(Number(r.total)>0){
         const payment = r.pagada ? 'Pago registrado' :
           ['cancelada','rechazada'].includes(r.estado) ? 'Sin pago registrado' : 'Pendiente de pago';
-        row($('paid-bookings'),r.anuncio?.titulo||'Actividad',
-          [date(r.anuncio?.fecha_inicio),money(r.total,r.moneda),payment].join(' · '));
+        const paymentCard = row($('paid-bookings'),r.anuncio?.titulo||'Actividad',
+          [date(r.anuncio?.fecha_inicio),payment].join(' · '));
+        paymentCard.append(paymentBreakdown(r.total,r.moneda));
+        if (r.id) paymentCard.append(el('small','Referencia de reserva: '+r.id));
       }
     }else booking($('incoming'),r,true);
   }

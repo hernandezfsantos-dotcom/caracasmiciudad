@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261208-auth-complete">
+<link rel="stylesheet" href="market.css?v=customer-dashboard-1">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -97,7 +97,25 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </dialog>
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
-<h1>Mi cuenta</h1><div class="buttons"><a class="button" href="#publicar">Publicar una experiencia</a><a class="button secondary" href="#clave">Cambiar contraseña</a><button id="logout" class="secondary">Cerrar sesión</button></div>
+<div class="customer-heading"><h1>Mi cuenta</h1><a class="button customer-discover" href="#buscar">Descubrir actividades</a></div>
+<nav class="customer-shortcuts" aria-label="Panel de cliente">
+  <button type="button" data-account-panel="customer-reservas">Próximas reservas</button>
+  <button type="button" data-account-panel="customer-entradas">Mis entradas y códigos QR</button>
+  <button type="button" data-account-panel="customer-pagos">Pagos y comprobantes</button>
+  <button type="button" data-account-panel="customer-favoritos">Mis favoritos</button>
+  <button type="button" data-account-panel="customer-avisos">Mis notificaciones</button>
+  <button type="button" data-account-panel="customer-historial">Historial de reservas</button>
+</nav>
+<div class="customer-panels">
+  <details id="customer-reservas" open><summary>Próximas reservas</summary><div id="upcoming"></div></details>
+  <details id="customer-entradas"><summary>Mis entradas y códigos QR</summary><p>La emisión de entradas con código QR todavía no está disponible.</p></details>
+  <details id="customer-pagos"><summary>Pagos y comprobantes</summary><div id="paid-bookings"></div><p>El precio de las reservas de pago incluye el 15 % de comisión de Muévete.hoy.</p><p>El pago en línea y los comprobantes digitales todavía no están disponibles.</p></details>
+  <details id="customer-favoritos"><summary>Mis favoritos</summary><div id="favorites" class="cards"></div></details>
+  <details id="customer-avisos"><summary>Mis notificaciones</summary><div id="notificaciones"></div></details>
+  <details id="customer-historial"><summary>Historial de reservas</summary><div id="history"></div></details>
+</div>
+<h2>Perfil y seguridad</h2>
+<div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a><button id="logout" class="secondary">Cerrar sesión</button></div>
 <details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
 <details id="profile-details"><summary>Mi perfil</summary><form id="profile">
 <label>Nombre<input name="nombre" maxlength="80" required autocomplete="name"></label>
@@ -107,17 +125,11 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Zona habitual<input name="zona" maxlength="80"></label>
 <button>Guardar perfil</button>
 </form></details>
-<details open><summary>Mis próximas actividades</summary><div id="upcoming"></div></details>
-<details><summary>Mis favoritos</summary><div id="favorites" class="cards"></div></details>
-<details><summary>Historial de reservas</summary><div id="history"></div></details>
-<details><summary>Mis notificaciones</summary><div id="notificaciones"></div></details>
-<details><summary>Reservas de pago</summary>
-  <div id="paid-bookings"></div>
-  <p>Los métodos de pago en línea y los comprobantes digitales estarán disponibles cuando se habilite el pago en Muévete.hoy.</p>
-</details>
-<details><summary>Entradas y códigos QR</summary><p>La emisión de entradas con código QR todavía no está disponible.</p></details>
+<details><summary>Área de organizador</summary>
+<a class="button secondary" href="#publicar">Publicar una experiencia</a>
 <details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
 <details><summary>Reservas recibidas</summary><div id="incoming"></div></details>
+</details>
 </section>
 <section id="publicar" hidden>
 <h1 id="listing-title">Publica tu experiencia</h1>
@@ -156,6 +168,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261208-customer-account"></script>
+<script type="module" src="market.js?v=customer-dashboard-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

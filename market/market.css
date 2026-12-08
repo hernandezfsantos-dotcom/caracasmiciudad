@@ -140,3 +140,51 @@ textarea{resize:vertical}
 
 /* Account security controls: preserve existing visual language. */
 #email-details,#security-code{min-width:0;overflow-wrap:anywhere}#account-email-change{max-width:640px;margin-top:.75rem}#account-email-change small,#security-code small{color:var(--muted);line-height:1.5}#security-code{grid-column:1/-1;background:#fff9e6;border:1px solid #e9b330;border-radius:10px;padding:.85rem}#security-code[hidden]{display:none!important}#account-email-change button,#request-security-code{min-height:44px;white-space:normal}#account-email{overflow-wrap:anywhere}
+
+#cuenta .customer-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.75rem;
+  padding:clamp(1rem, 3vw, 2rem) 0;
+}
+#cuenta .customer-heading h1 { margin:0; }
+#cuenta .customer-discover {
+  background:#ffca00;
+  border-color:#ffca00;
+  color:#171717;
+}
+#cuenta .customer-shortcuts { gap:.45rem; margin-bottom:1rem; }
+#cuenta .customer-shortcuts button {
+  background:#fff;
+  border-color:var(--line);
+  color:#171717;
+  font-size:.9rem;
+}
+#cuenta .customer-shortcuts button:hover { background:#fff9df; border-color:#dbab00; }
+#cuenta .customer-panels > details {
+  margin:.6rem 0;
+  padding:0 clamp(.85rem, 3vw, 1.3rem);
+  border:1px solid var(--line);
+  border-radius:.85rem;
+}
+#cuenta .customer-panels > details[open] { padding-bottom:.75rem; }
+#cuenta .customer-panels summary { min-height:44px; padding:.75rem 0; }
+#cuenta .customer-panels summary:focus-visible { outline:2px solid #947100; outline-offset:3px; }
+#cuenta .customer-breakdown {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  gap:.4rem .8rem;
+  max-width:32rem;
+  padding:.75rem;
+  border-radius:.55rem;
+  background:#faf9f7;
+  font-size:.9rem;
+}
+#cuenta .customer-breakdown dd { margin:0; text-align:right; }
+#cuenta .customer-breakdown :is(dt,dd):nth-last-child(-n+2) {
+  padding-top:.35rem;
+  border-top:1px solid var(--line);
+  font-weight:700;
+}
