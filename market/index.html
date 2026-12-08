@@ -158,7 +158,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
 <details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
-<details id="profile-details"><summary id="profile-summary">Mi perfil</summary><form id="profile">
+<div id="account-profile-slot"><details id="profile-details"><summary id="profile-summary">Mi perfil</summary><form id="profile">
 <p class="full" id="profile-publish-guide" hidden>Completa estos datos para identificar quién publica el evento. Al continuar podrás añadir el título, la fecha, el lugar y las entradas del anuncio.</p>
 <label><span id="profile-name-label">Nombre</span><input name="nombre" maxlength="80" required autocomplete="name"></label>
 <label>Tipo de perfil<select name="tipo"><option value="cliente">Cliente</option><option value="particular">Organizador particular</option><option value="empresa">Organizador empresa</option></select><small>Elige particular si publicas a tu nombre, o empresa si representas a una organización.</small></label>
@@ -166,7 +166,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label><span id="profile-phone-label">Teléfono</span><input name="telefono" type="tel" maxlength="24" autocomplete="tel"></label>
 <label><span id="profile-zone-label">Zona habitual</span><input name="zona" maxlength="80"></label>
 <div class="full buttons"><button type="submit" id="profile-save">Guardar perfil</button><button type="submit" class="secondary" id="profile-publish" hidden>Guardar y continuar al anuncio</button></div>
-</form></details>
+</form></details></div>
 <details><summary>Área de organizador</summary>
 <a class="button secondary" href="#publicar">Publicar una experiencia</a>
 <details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
@@ -185,16 +185,17 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </dialog>
 </section>
 <section id="publicar" hidden>
-<h1 id="listing-title">Publica tu experiencia</h1>
-<p>El equipo revisa cada anuncio antes de publicarlo. Consulta su estado en Mi cuenta.</p><p><strong>Disponibilidad actual:</strong> por ahora, la publicación de actividades está habilitada para Caracas. Las demás ciudades se incorporarán próximamente.</p>
+<h1 id="listing-title">Crear anuncio</h1>
+<p>Publica actividades en Caracas. Puedes consultar la revisión del anuncio en <a href="#cuenta">Mi cuenta</a>.</p>
+<div id="listing-profile-slot" hidden></div>
 <form id="listing">
-<fieldset><legend>La experiencia</legend>
-<label>Título<input name="titulo" required maxlength="95"></label>
+<fieldset><legend>Información del evento</legend>
+<label>Nombre del evento<input name="titulo" required maxlength="95"></label>
 <label>Categoría<select name="categoria" required></select></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
-<label class="full">Fotografías<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>Hasta cinco fotos JPG, PNG o WebP, de 5 MB cada una. En una edición, las nuevas fotos reemplazan las anteriores.</small></label>
+<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera foto será la portada. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
 </fieldset>
-<fieldset><legend>Lugar y fecha</legend>
+<fieldset><legend>Fecha y lugar</legend>
 <label>Municipio<select name="municipio" required></select></label><label>Zona<select name="zona" required></select></label>
 <label>Dirección o punto de encuentro<input name="direccion" required maxlength="180"></label>
 <label>Fecha y hora de Caracas<input name="fecha" type="datetime-local" required></label>
@@ -209,7 +210,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label class="full">Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
 <p id="commission" class="full"></p>
 <label class="check full"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
-</fieldset><button>Enviar a revisión</button>
+</fieldset><div class="full"><button type="submit" id="listing-submit">Enviar a revisión</button><p id="listing-profile-required" hidden><small>Guarda el perfil de organizador para poder enviar el anuncio.</small></p></div>
 </form></section>
 <section id="admin" hidden>
 <h1>Administración</h1><p id="stats"></p>
@@ -221,6 +222,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=organizer-profile-1"></script>
+<script type="module" src="market.js?v=listing-setup-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

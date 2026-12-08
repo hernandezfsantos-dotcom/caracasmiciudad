@@ -481,18 +481,8 @@ async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
   $('account-email').textContent=session.user.email||'No disponible';
-  if(person){for(const key of ['nombre','tipo','empresa','telefono','zona'])profile.elements[key].value=person[key]||'';}
-  else {
-    $('profile-details').open=true;
-    profile.elements.nombre.value=session.user.user_metadata?.nombre || session.user.user_metadata?.full_name || '';
-    profile.elements.tipo.value='cliente';
-  }
-  if(profileTarget.startsWith('#publicar') && (!person || person.tipo==='cliente')){
-    profile.elements.tipo.value='particular';
-    $('profile-details').open=true;
-  }
+  fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
-  profile.elements.tipo.onchange();
   const [fav,listings,bookings]=await Promise.all([
     get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false})),
     get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
@@ -552,10 +542,27 @@ async function dashboard(version) {
   empty(avisos,'Todavía no tienes notificaciones.');
 
 }
+function fillProfile(forListing=false) {
+  for (const key of ['nombre','tipo','empresa','telefono','zona']) profile.elements[key].value=person?.[key]||'';
+  if (!person) {
+    $('profile-details').open=true;
+    profile.elements.nombre.value=session.user.user_metadata?.nombre || session.user.user_metadata?.full_name || '';
+    profile.elements.tipo.value='cliente';
+  }
+  if (forListing && (!person || person.tipo==='cliente')) profile.elements.tipo.value='particular';
+  profile.elements.tipo.onchange();
+}
+function moveProfileToListing(required) {
+  const slot = $('listing-profile-slot');
+  (required ? slot : $('account-profile-slot')).append($('profile-details'));
+  slot.hidden = !required;
+  $('listing-submit').disabled = required;
+  $('listing-profile-required').hidden = !required;
+}
 profile.elements.tipo.onchange=()=>{
   const type=profile.elements.tipo.value;
   const company=type==='empresa';
-  const publishing=profileTarget.startsWith('#publicar');
+  const publishing=!$('listing-profile-slot').hidden || profileTarget.startsWith('#publicar');
   const organizer=type==='particular' || company;
   const organizationContext=organizer || publishing;
   $('company').hidden=!company;
@@ -569,12 +576,17 @@ profile.elements.tipo.onchange=()=>{
   $('profile-publish').hidden=publishing || !organizer;
 };
 submit(profile,async (f,button)=>{
-  const target=profileTarget || (button?.id==='profile-publish'?'#publicar':'#cuenta');
+  const savingForListing = !$('listing-profile-slot').hidden;
+  const target=profileTarget || (savingForListing || button?.id==='profile-publish'?'#publicar':'#cuenta');
   if(target.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
   await get(db.from('perfiles').upsert({id:session.user.id,nombre:f.nombre.trim(),tipo:f.tipo,empresa:f.tipo==='empresa'?f.empresa.trim():null,telefono:f.telefono.trim(),zona:f.zona.trim()}));
   await refreshAccount();
   profileTarget='';next='#cuenta';notify('Perfil actualizado.');
-  if(target!=='#cuenta')location.hash=target;else await dashboard(routeVersion);
+  if (savingForListing && location.hash.startsWith('#publicar') && person && person.tipo!=='cliente') {
+    moveProfileToListing(false);
+    listing.elements.titulo.focus();
+  } else if (target!=='#cuenta') location.hash=target;
+  else await dashboard(routeVersion);
 });
 function pricing() {
   const f=listing.elements,free=f.gratis.checked;
@@ -585,12 +597,19 @@ function pricing() {
 for(const key of ['gratis','precio','moneda'])listing.elements[key].oninput=pricing;
 async function publish(id,version) {
   if(!session)return sign('#publicar'+(id?'/'+id:''));
-  if(!person||person.tipo==='cliente')return editProfileFor('#publicar'+(id?'/'+id:''));
+  const needsProfile = !person || person.tipo==='cliente';
+  moveProfileToListing(needsProfile);
+  if (needsProfile) {
+    $('profile-details').open=true;
+    fillProfile(true);
+  }
+  listing.hidden=!!id;
   const result=id?await get(db.from('anuncios').select('*').eq('id',id).eq('anunciante_id',session.user.id).maybeSingle()):null;
   if(version!==routeVersion)return;
   if(id&&!result)throw Error('Anuncio no disponible.');
   listing.reset();populate(listing,false);edit=result;
-  $('listing-title').textContent=edit?'Editar mi experiencia':'Publica tu experiencia';
+  $('listing-title').textContent=edit?'Editar anuncio':'Crear anuncio';
+  listing.hidden=false;
   if(edit){
     for(const key of ['titulo','categoria','descripcion','municipio','direccion','precio','moneda','cupos','whatsapp','condiciones','instrucciones'])listing.elements[key].value=edit[key]??'';
     listing.elements.municipio.onchange();listing.elements.zona.value=edit.zona;listing.elements.fecha.value=localTime(edit.fecha_inicio);
@@ -599,6 +618,7 @@ async function publish(id,version) {
   listing.elements.fotos.required=!edit?.imagenes?.length;pricing();promotionAssistant.reset(!!edit?.imagenes?.length);
 }
 submit(listing,async f=>{
+  if (!session || !person || person.tipo==='cliente') throw Error('Guarda tu perfil de organizador antes de enviar el anuncio.');
   const photos=[...listing.elements.fotos.files], uploaded=[];
   if(photos.length>5||photos.some(x=>!['image/jpeg','image/png','image/webp'].includes(x.type)||x.size>5242880))throw Error('Selecciona hasta cinco fotos JPG, PNG o WebP de 5 MB cada una.');
   const starts=new Date(f.fecha+':00-04:00');
@@ -793,6 +813,7 @@ function defaults() {
 async function route() {
   const version=++routeVersion;
   const [name,id]=location.hash.slice(1).split('/');
+  if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
     if (session) { finishAccess(next);return; }
     if (!['buscar','actividad'].some(page=>!$(page).hidden)) {
