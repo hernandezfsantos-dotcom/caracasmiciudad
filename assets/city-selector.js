@@ -7,17 +7,38 @@
   const requested = url.searchParams.get('ciudad');
   const city = Object.hasOwn(cities, requested) ? requested : 'caracas';
   const name = cities[city];
-  const subtitles = {
-    caracas:'Cultura, música y experiencias en la capital.',
-    valencia:'Eventos, gastronomía y entretenimiento en Carabobo.',
-    maracaibo:'Tradición, música y grandes eventos en la tierra del sol.',
-    lecheria:'Vida cultural, gastronomía y experiencias junto al mar.',
-    barquisimeto:'Arte, música y actividades para toda la familia.',
-    maracay:'Teatro, cultura y entretenimiento en la Ciudad Jardín.',
-    margarita:'Playas, festivales y experiencias únicas en la Isla de Margarita.'
-  };
-  document.querySelector('.hero-city-name').textContent = name.toLowerCase();
-  document.querySelector('.hero-subtitle').textContent = subtitles[city];
+  document.querySelector('.hero-city-name').textContent = name;
+  // Reuse the same eight real category shortcuts in every city.
+  const categoryWord = document.getElementById('hero-category-word');
+  const categoryToggle = document.getElementById('hero-category-toggle');
+  const categories = [...new Set([...document.querySelectorAll('.quick-categories [data-category]')].map(button=>button.dataset.category).filter(Boolean))];
+  if (categoryWord && categoryToggle && categories.length > 1) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0, timer = null, paused = reducedMotion.matches;
+    const icons = {
+      pause:'<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5h3v14H8zm5 0h3v14h-3z"/></svg>',
+      play:'<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>'
+    };
+    categoryWord.textContent = categories[index];
+    function nextCategory(){
+      index = (index + 1) % categories.length;
+      categoryWord.textContent = categories[index];
+      if (!reducedMotion.matches && typeof categoryWord.animate === 'function')
+        categoryWord.animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+    }
+    function sync(){
+      if(timer !== null){clearInterval(timer);timer=null;}
+      categoryToggle.setAttribute('aria-label', paused?'Reanudar la rotación de categorías':'Pausar la rotación de categorías');
+      categoryToggle.title = paused?'Reanudar la rotación':'Pausar la rotación';
+      categoryToggle.innerHTML = paused?icons.play:icons.pause;
+      if(!paused && !document.hidden)timer=setInterval(nextCategory,2300);
+    }
+    categoryToggle.hidden = false;
+    categoryToggle.addEventListener('click',()=>{paused=!paused;sync();});
+    document.addEventListener('visibilitychange',sync);
+    reducedMotion.addEventListener?.('change',event=>{paused=event.matches;sync();});
+    sync();
+  }
   if (city !== 'caracas') {
     const photo = document.querySelector('.hoy-hero img.hero-city');
     photo.src = 'assets/cities/' + city + '.webp';
