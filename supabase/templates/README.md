@@ -2,6 +2,10 @@
 
 Plantillas HTML en español (Venezuela), con la marca en negro, punto amarillo y caracas coral. Las plantillas son archivos fuente; GitHub Pages no las activa en Supabase Auth.
 
+## Diseño y remitente
+
+Los botones de acción tienen ancho natural (no ocupan toda la tarjeta), texto de 14 px, altura aproximada de 44 px y esquinas de 8 px. El contenedor es fluido, con un máximo de 480 px y estilos en línea compatibles con clientes de correo. El nombre visible deseado es Muévete.caracas. El dominio .caracas no está delegado en DNS público; no usar hola@muevete.caracas como dirección SMTP. Una alternativa pendiente de creación y verificación es muevete.caracas@onebyonecx.com. No cambiar el remitente operativo hasta verificar el nuevo buzón.
+
 ## Activación en Supabase
 Proyecto existente: mgnxulbyeicgcivnsksx.
 Abrir Authentication > Email Templates y copiar el HTML completo en el tipo de correo correspondiente. Guardar cada cambio. No sustituir las variables de autenticación.
