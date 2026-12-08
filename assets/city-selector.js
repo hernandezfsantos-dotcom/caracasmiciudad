@@ -47,6 +47,8 @@
   });
   const cityHome = './?ciudad=' + encodeURIComponent(city);
   for (const link of document.querySelectorAll('.home-logo,.home-nav a[aria-current="page"]')) link.href=cityHome;
+  // Identical navigation, account actions and discovery controls in every city.
+  for(const node of document.querySelectorAll('.home-nav a,.header-publish,#home-favorites,.header-account,#buscar-planes,.category-row,.discover-actions,#host,.closing-publish,#planes-reales'))node.removeAttribute('hidden');
   if (city === 'caracas') return;
   document.documentElement.dataset.cityPending = 'true';
   document.title = 'Qué hacer en ' + name + ' | Muévete.hoy';
