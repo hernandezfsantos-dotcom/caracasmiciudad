@@ -54,7 +54,7 @@
       lastHeight=data.height;loading.hidden=true;frame.hidden=false;frame.style.visibility='visible';fit();
       if(data.type==='ready')frame.focus({preventScroll:true});
     }else if(data.type==='close')close();
-    else if(data.type==='done'&&['#cuenta','#publicar','#organizador'].includes(data.target)){
+    else if(data.type==='done'&&['#cuenta','#publicar'].includes(data.target)){
       location.assign(new URL(data.target,market).href);
     }else if(data.type==='oauth'&&typeof data.url==='string'){
       try{

@@ -15,7 +15,7 @@ html[data-home-auth-embed="true"] #acceso:not([open]){display:none}
 html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </style><script>if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1')document.documentElement.dataset.homeAuthEmbed='true';</script><style>html[data-home-auth-embed="true"] #acceso h1{font-size:clamp(1.65rem,5vw,2.1rem);margin-top:1.3rem}html[data-home-auth-embed="true"] #acceso .access-primary{min-height:44px}html[data-home-auth-embed="true"] #acceso .brand{font-size:1.65rem}#acceso .access-role-option:focus-visible{outline:2px solid #b98c09;outline-offset:2px}</style><link rel="stylesheet" href="../assets/responsive-layout.css?v=20261208-1"></head>
 <body>
-<header><a class="brand" href="../">Muévete<span>.</span><em>hoy</em></a><nav aria-label="Principal"><a href="#buscar">Experiencias</a><a href="#organizador">Organizadores</a><a href="#cuenta">Mi cuenta</a><a id="admin-link" hidden href="#admin">Administración</a></nav></header>
+<header><a class="brand" href="../">Muévete<span>.</span><em>hoy</em></a><nav aria-label="Principal"><a href="#buscar">Experiencias</a><a href="#publicar">Publicar</a><a href="#cuenta">Mi cuenta</a><a id="admin-link" hidden href="#admin">Administración</a></nav></header>
 <main>
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="buscar" hidden>
@@ -166,7 +166,11 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Zona habitual<input name="zona" maxlength="80"></label>
 <button>Guardar perfil</button>
 </form></details>
-
+<details><summary>Área de organizador</summary>
+<a class="button secondary" href="#publicar">Publicar una experiencia</a>
+<details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
+<details><summary>Reservas recibidas</summary><div id="incoming"></div></details>
+</details>
 
 </section>
 <dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title">
@@ -178,12 +182,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
     <div class="buttons"><button class="secondary" value="cancel">Volver</button><button class="demo-primary" id="demo-confirm" value="paid">Confirmar pago de prueba</button></div>
   </form>
 </dialog>
-</section>
-<section id="organizador" hidden aria-labelledby="organizer-title">
-<h1 id="organizer-title">Área de organizador</h1>
-<a class="button secondary" href="#publicar">Publicar una experiencia</a>
-<details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
-<details><summary>Reservas recibidas</summary><div id="incoming"></div></details>
 </section>
 <section id="publicar" hidden>
 <h1 id="listing-title">Publica tu experiencia</h1>
@@ -222,6 +220,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=separate-organizer-1"></script>
+<script type="module" src="market.js?v=account-demo-1"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
