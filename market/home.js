@@ -196,7 +196,9 @@ const categoryGroups = {
   gastronomia: ['cafe', 'restaurantes', 'comida', 'degustacion'],
   musica: ['concierto', 'conciertos', 'festival musical'],
   lectura: ['literatura'],
-  'aire libre': ['naturaleza', 'senderismo']
+  'aire libre': ['naturaleza', 'senderismo'],
+  'ferias y mercados': ['feria', 'ferias', 'mercado', 'mercados', 'bazar', 'bazares', 'artesania', 'feria artesanal', 'feria del libro'],
+  turismo: ['tour', 'tours', 'visita guiada', 'visitas guiadas', 'excursion', 'excursiones', 'paseo', 'paseos', 'turismo cultural']
 };
 function matchesCategory(selected, activity) {
   const group = limpio(selected);

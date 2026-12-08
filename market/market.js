@@ -244,7 +244,7 @@ async function agendaEditorial(f) {
   const hoy = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Caracas'}).format(new Date());
   const data = await get(db.from('agenda_editorial').select('*').eq('publicada',true)
     .gte('hasta',hoy).order('desde').order('titulo'));
-  const categorias = {Literatura:'Lectura',Exposición:'Artes y cultura',Teatro:'Artes y cultura'};
+  const categorias = {Literatura:'Lectura',Exposición:'Artes y cultura',Teatro:'Artes y cultura',Feria:'Ferias y mercados',Mercado:'Ferias y mercados',Bazar:'Ferias y mercados','Visita guiada':'Turismo',Excursión:'Turismo'};
   return data.filter(a => {
     if ((f.precio === 'gratis' || f.max !== '') && !esEntradaLibre(a.etiqueta)) return false;
     if (f.categoria && ![a.categoria,categorias[a.categoria]].includes(f.categoria)) return false;
