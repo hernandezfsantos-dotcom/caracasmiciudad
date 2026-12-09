@@ -363,9 +363,43 @@ const maracaiboEvents = [
     "creditoImagen": "Ilustración editorial generada con IA."
   }
 ];
+const lecheriaDays = Array.from({length:54}, (_, day) =>
+  new Date(Date.UTC(2026, 11, 9 + day)).toISOString().slice(0, 10)
+);
+const lecheriaPlans = [
+  {
+    "id": "lecheria-paseo-playa-lido",
+    "titulo": "Paseo por el frente costero de Playa Lido",
+    "categoria": "Aire libre",
+    "lugar": "Frente costero de Playa Lido, Lechería",
+    "municipio": "Diego Bautista Urbaneja",
+    "zona": "Playa Lido",
+    "descripcion": "Paseo a pie junto al mar por el frente costero urbano. El paseo es gratuito.",
+    "fuente": "https://www.directoriolecheria.com/descubre-lecheria/playa-lido",
+    "imagen": "assets/agenda-2026/lecheria-playa-lido.webp"
+  },
+  {
+    "id": "lecheria-paseo-plaza-bolivar",
+    "titulo": "Paseo por la Plaza Bolívar de Lechería",
+    "categoria": "Cultura",
+    "lugar": "Avenida Principal con calle 4, casco central de Lechería",
+    "municipio": "Diego Bautista Urbaneja",
+    "zona": "Casco Central de Lechería",
+    "descripcion": "Visita a la plaza pública del casco central y al busto de Simón Bolívar.",
+    "fuente": "https://www.youtube.com/watch?v=-nnzH9JWwuQ",
+    "imagen": "assets/agenda-2026/lecheria-plaza-bolivar.webp"
+  }
+].map(plan => ({
+  ...plan,
+  dias: lecheriaDays,
+  horario: 'Dic. y ene. · Paseo permanente',
+  etiqueta: 'Gratis',
+  creditoImagen: 'Ilustración editorial generada con IA.'
+}));
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
-  ['maracaibo', maracaiboEvents]
+  ['maracaibo', maracaiboEvents],
+  ['lecheria', lecheriaPlans]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
