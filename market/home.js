@@ -205,7 +205,6 @@ function matchesCategory(selected, activity) {
   const category = limpio(activity);
   return !group || category === group || categoryGroups[group]?.includes(category);
 }
-const isValencia = document.documentElement.dataset.mueveteCity === 'valencia';
 const valenciaEvents = [
   {
     "id": "valencia-regalo-navideno-2026",
@@ -255,6 +254,115 @@ const valenciaEvents = [
     "imagen": "assets/agenda-2026/caribe-atomico-cine.svg?v=valencia-akiba"
   }
 ];
+const maracaiboEvents = [
+  {
+    "id": "maracaibo-santa-lucia-2026",
+    "titulo": "Fiestas patronales de Santa Lucía",
+    "categoria": "Cultura",
+    "lugar": "Iglesia Santa Lucía y calles de El Empedrao, Maracaibo",
+    "municipio": "Maracaibo",
+    "zona": "Santa Lucía",
+    "horario": "Dom. 13 dic. · Misas a las 9:00 a. m., 11:00 a. m. y 6:00 p. m.",
+    "dias": [
+      "2026-12-13"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "La procesión pública por El Empedrao comienza después de la misa de las 6:00 p. m.",
+    "fuente": "https://www.noticiascol.com/2026/12/08/fiestas-patronales-de-santa-lucia-en-maracaibo-culminan-su-programacion-liturgica-este-13-de-diciembre/",
+    "imagen": "assets/cities/maracaibo.webp"
+  },
+  {
+    "id": "maracaibo-luces-bella-vista-2026",
+    "titulo": "Luces navideñas de Bella Vista",
+    "categoria": "Aire libre",
+    "lugar": "Avenida Bella Vista, Maracaibo",
+    "municipio": "Maracaibo",
+    "horario": "Jue. a dom. de dic. · 8:00 p. m.–1:00 a. m.",
+    "dias": [
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Paseo por la avenida iluminada. Consulta la fuente antes de salir para conocer cambios de horario.",
+    "fuente": "https://panorama.onl/ciudad/bella-vista-recibe-recorridos-nocturnos-por-su-encendido-20261115-1204.html",
+    "imagen": "assets/cities/maracaibo.webp"
+  },
+  {
+    "id": "maracaibo-luces-plaza-bolivar-2026",
+    "titulo": "Luces navideñas de la Plaza Bolívar",
+    "categoria": "Aire libre",
+    "lugar": "Plaza Bolívar, junto al Palacio de los Cóndores, Maracaibo",
+    "municipio": "Maracaibo",
+    "horario": "Jue. a sáb. de dic. · 5:00–8:00 p. m.",
+    "dias": [
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Paseo al aire libre para ver la iluminación del casco central desde la plaza.",
+    "fuente": "https://laverdad.com/inauguran-encendido-navideno-en-la-plaza-bolivar-y-el-palacio-de-los-condores/",
+    "imagen": "assets/cities/maracaibo.webp"
+  },
+  {
+    "id": "maracaibo-vereda-del-lago",
+    "titulo": "Paseo por la Vereda del Lago",
+    "categoria": "Aire libre",
+    "lugar": "Parque La Vereda del Lago, Maracaibo",
+    "municipio": "Maracaibo",
+    "zona": "Vereda del Lago",
+    "horario": "Enero · Paseo permanente. Consulta el horario del parque.",
+    "dias": [
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05",
+      "2027-01-06",
+      "2027-01-07",
+      "2027-01-08",
+      "2027-01-09",
+      "2027-01-10",
+      "2027-01-11",
+      "2027-01-12",
+      "2027-01-13",
+      "2027-01-14",
+      "2027-01-15",
+      "2027-01-16",
+      "2027-01-17",
+      "2027-01-18",
+      "2027-01-19",
+      "2027-01-20",
+      "2027-01-21",
+      "2027-01-22",
+      "2027-01-23",
+      "2027-01-24",
+      "2027-01-25",
+      "2027-01-26",
+      "2027-01-27",
+      "2027-01-28",
+      "2027-01-29",
+      "2027-01-30",
+      "2027-01-31"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Parque público de libre acceso para caminar y disfrutar del lago. Consulta los horarios especiales antes de ir.",
+    "fuente": "https://www.notisclepr5c-la.com/al-dia/vereda-de-lago-aclara-que-el-uso-de-los-estacionamientos-en-el-parque-es-gratuito/",
+    "imagen": "assets/cities/maracaibo.webp"
+  }
+];
+const localAgenda = new Map([
+  ['valencia', valenciaEvents],
+  ['maracaibo', maracaiboEvents]
+]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
   if (activity.municipio) {
@@ -313,8 +421,8 @@ async function buscar(desplazar=false){
   }
   try{
     const noEvents = {data:[],error:null};
-    const [editoriales,anuncios,externas]=isValencia
-      ? [{data:valenciaEvents,error:null},noEvents,noEvents]
+    const [editoriales,anuncios,externas]=localAgenda
+      ? [{data:localAgenda,error:null},noEvents,noEvents]
       : await Promise.all([
       db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate),
       db.from('anuncios').select('id,titulo,descripcion,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()),
@@ -329,7 +437,7 @@ async function buscar(desplazar=false){
       if (!matchesCategory(categoria, a.categoria)) continue;
       if (!editorialLocationMatches(zona,a,zonasActivas)) continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
-      if((isValencia||fechas.length)&&!dias.length)continue;
+      if((localAgenda||fechas.length)&&!dias.length)continue;
       planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
@@ -417,7 +525,7 @@ for (const button of categoryShortcuts) {
 }
 async function show(){
   if(document.documentElement.dataset.cityPending==='true')return;
-  if(isValencia) return buscar();
+  if(localAgenda) return buscar();
   const zones=await db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre');
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
