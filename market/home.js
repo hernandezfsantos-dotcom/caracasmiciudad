@@ -501,12 +501,171 @@ const maracayPlans = [
     "creditoImagen": "Fotografía de la plaza: Muago · Wikimedia Commons · CC0."
   }
 ].map(plan => ({ ...plan, dias: decemberJanuaryDays }));
+const margaritaEvents = [
+  {
+    "id": "margarita-cortos-identidad-2026",
+    "titulo": "Festival de Cortometrajes Yo Soy Identidad",
+    "categoria": "Cultura",
+    "lugar": "Cinex, C.C. Parque Costazul",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "9–11 dic. · Horario según programación",
+    "dias": [
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11"
+    ],
+    "descripcion": "Festival de cortometrajes sobre la identidad insular. Confirma los horarios de las proyecciones.",
+    "fuente": "https://guiamargarita.com/eventos/",
+    "imagen": "assets/agenda-2026/caribe-atomico-cine.svg",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-navidad-maneiro-11",
+    "titulo": "Musical teatral navideño en Pampatar",
+    "categoria": "Teatro",
+    "lugar": "Castillo San Carlos de Borromeo, Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Vie. 11 dic. · 7:00 p. m.",
+    "dias": [
+      "2026-12-11"
+    ],
+    "descripcion": "Presentación teatral navideña de Danzas Sol, Atarraya y Sal, dentro de la programación municipal gratuita.",
+    "fuente": "https://guiamargarita.com/evento/navidad-maneiro-2026-cartelera-artistica/",
+    "imagen": "assets/agenda-2026/artivismo.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-unidos-navidad-12",
+    "titulo": "Unidos en Navidad · Homenaje a Modesta Bor",
+    "categoria": "Música",
+    "lugar": "Plaza Bolívar de Porlamar",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "Sáb. 12 dic. · 6:00 p. m.",
+    "dias": [
+      "2026-12-12"
+    ],
+    "descripcion": "Encuentro coral con más de 300 voces, Los Marinos de Punda y Las Guarichas Punderas. Entrada libre según cartelera.",
+    "fuente": "https://guiamargarita.com/evento/unidos-en-navidad-homenaje-modesta-bor-dgsyzg/",
+    "imagen": "assets/agenda-2026/mundo-de-cantos.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-baile-sambil-13",
+    "titulo": "Baile Libre · Activa tu Salud",
+    "categoria": "Deportes",
+    "lugar": "C.C. Sambil Margarita, pasillo Playa Guacuco",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dom. 13 dic. · 11:00 a. m.",
+    "dias": [
+      "2026-12-13"
+    ],
+    "descripcion": "Actividad gratuita de baile y movimiento anunciada para los domingos. Confirma continuidad en enero con el centro comercial.",
+    "fuente": "https://guiamargarita.com/eventos/?sort=az",
+    "imagen": "assets/agenda-2026/anacri.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-gala-danzas-14",
+    "titulo": "Gala Navidad que Vuelve",
+    "categoria": "Cultura",
+    "lugar": "Centro de Artes Omar Carreño, La Asunción",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Lun. 14 dic. · 4:00 p. m.",
+    "dias": [
+      "2026-12-14"
+    ],
+    "descripcion": "Gala familiar de Danzas La Asunción con coreografías y música tradicional navideña. Entrada libre.",
+    "fuente": "https://guiamargarita.com/evento/gala-navidena-navidad-que-vuelve-danzas-la-asuncion-2026/",
+    "imagen": "assets/agenda-2026/artivismo.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-vitrina-18",
+    "titulo": "La Vitrina Navideña · Pampatar",
+    "categoria": "Ferias y mercados",
+    "lugar": "Pampatar, municipio Maneiro",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "18–19 dic. · Horario por confirmar",
+    "dias": [
+      "2026-12-18",
+      "2026-12-19"
+    ],
+    "descripcion": "Feria de talento local y emprendimiento con entrada libre. Las compras dentro de la feria son opcionales y de pago.",
+    "fuente": "https://guiamargarita.com/eventos/?categoria=cultural&sort=za",
+    "imagen": "assets/agenda-2026/fia-diciembre.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-danza-maneiro-18",
+    "titulo": "Festival Dancístico de Parrandas",
+    "categoria": "Cultura",
+    "lugar": "Anfiteatro Vicente Cedeño, Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Vie. 18 dic. · 7:00 p. m.",
+    "dias": [
+      "2026-12-18"
+    ],
+    "descripcion": "Encuentro gratuito de academias y agrupaciones de danza folclórica y navideña.",
+    "fuente": "https://guiamargarita.com/evento/navidad-maneiro-2026-cartelera-artistica/",
+    "imagen": "assets/agenda-2026/artivismo.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-circo-19",
+    "titulo": "Un Circo en Navidad · Musical",
+    "categoria": "Teatro",
+    "lugar": "Feria del Coco, Isla de Margarita",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Sáb. 19 dic. · 6:00 p. m.",
+    "dias": [
+      "2026-12-19"
+    ],
+    "descripcion": "Espectáculo navideño de la Academia de Talento Margarita con canto y baile; acceso libre anunciado.",
+    "fuente": "https://guiamargarita.com/eventos/?sort=newest",
+    "imagen": "assets/agenda-2026/artivismo.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  },
+  {
+    "id": "margarita-gaitas-maneiro-19",
+    "titulo": "Cierre de Vitrinas Gaiteras",
+    "categoria": "Música",
+    "lugar": "Anfiteatro Vicente Cedeño, Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Sáb. 19 dic. · 7:00 p. m.",
+    "dias": [
+      "2026-12-19"
+    ],
+    "descripcion": "Concierto gratuito de cierre con Parranda Imagen y Sol y Sereno.",
+    "fuente": "https://guiamargarita.com/evento/navidad-maneiro-2026-cartelera-artistica/",
+    "imagen": "assets/agenda-2026/mundo-de-cantos.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
+  }
+];
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
   ['lecheria', lecheriaPlans],
   ['barquisimeto', barquisimetoEvents],
-  ['maracay', maracayPlans]
+  ['maracay', maracayPlans],
+  ['margarita', margaritaEvents]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
