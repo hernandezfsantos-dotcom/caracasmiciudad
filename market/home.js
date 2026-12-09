@@ -1238,13 +1238,81 @@ const margaritaPermanentPlans = [
     "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
   }
 ].map(a=>({...a,dias:margaritaDays}));
+
+/* Margarita: preserve the SAME card template as all other cities.
+   Photos of named places where verified, unique editorial illustrations elsewhere.
+   Never represent editorial artwork as an official event photo. */
+const margaritaLocationPhotos = {
+  "margarita-plan-playa-el-agua": "Dia Soleado en Playa el Agua.jpg",
+  "margarita-plan-playa-juan-griego": "Bahia de juan griego con el fortin la galera al fondo isla de margarita.jpg",
+  "margarita-plan-fortin-galera": "Fortín La Galera en Juan Griego.jpg",
+  "margarita-plan-playa-la-galera": "Bahia de Juan Griego desde el Fortín de La Galera.JPG",
+  "margarita-plan-playa-caribe": "Playa Caribe.jpg",
+  "margarita-plan-playa-el-yaque": "Playa el Yaque, Isla de Margarita.jpg",
+  "margarita-plan-playa-la-restinga": "La Restinga Beach.jpg",
+  "margarita-plan-basilica-valle": "Basílica de Nuestra Señora del Valle.jpg"
+};
+const margaritaSvgEsc = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function margaritaEditorialImage(a, index) {
+  const title = a.titulo || 'Margarita';
+  const subject = /yoga/i.test(title) ? 'yoga'
+    : /baile|danz|dan[cç]/i.test(title) ? 'baile'
+    : /playa|costa|mar|atardecer|mirador|salinas/i.test(title) ? 'playa'
+    : /navidad|santa|gait|parranda|coro|musical|cantos|unidos/i.test(title) ? 'navidad'
+    : /museo|fort[ií]n|bas[ií]lica|hist[oó]ric|casco|alfarer|puente|expo/i.test(title) ? 'patrimonio'
+    : /hallaca|gastronom/i.test(title) ? 'gastronomia'
+    : /feria|vitrina/i.test(title) ? 'feria'
+    : /festival de cortos|cine/i.test(title) ? 'cine'
+    : /karate|deporte/i.test(title) ? 'deporte'
+    : /circo|teatro|gala/i.test(title) ? 'teatro'
+    : /recorrido|ruta/i.test(title) ? 'ruta' : 'cultura';
+  const palettes = {
+    playa:['#f9d99b','#2d9da7','#0e5164'],
+    navidad:['#e8a675','#9e3046','#54203c'],
+    patrimonio:['#e8c1a0','#916c54','#42393e'],
+    feria:['#ecd69f','#cc7b49','#79553a'],
+    yoga:['#bad6c5','#6a9c8b','#285968'],
+    baile:['#f9bca5','#d96b71','#813c75'],
+    teatro:['#e1a3b8','#824573','#402a58'],
+    cine:['#b8c2e6','#4c5597','#26244f'],
+    gastronomia:['#f3c59a','#cc6940','#813b2c'],
+    deporte:['#a4d3dd','#448eae','#224b71'],
+    ruta:['#b8d7b6','#719870','#385a53'],
+    cultura:['#c9b8e4','#7969a9','#42366b']
+  };
+  const [light,mid,dark]=palettes[subject];
+  const seed=[...a.id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,19)>>>0;
+  const sunX=110+(seed%500), sunY=75+(seed%110);
+  const x1=32+(seed%90), x2=350+((seed>>>3)%70);
+  const shapes = subject==='playa' ? '<path d="M0 235 Q140 192 320 232 T760 224 L760 440 H0Z" fill="'+mid+'"/><path d="M0 323 Q210 274 440 321 T760 313 V440 H0Z" fill="'+dark+'" opacity=".65"/><path d="M80 240l33-128m0 0-35 22m35-22 44 14m-44-14 3-46" stroke="'+dark+'" stroke-width="9" stroke-linecap="round"/><path d="M0 315 Q200 295 380 319 T760 320" stroke="#fff9e9" stroke-width="9" fill="none" opacity=".8"/>'
+    : subject==='navidad' ? '<path d="M380 72L230 345H530Z" fill="'+dark+'"/><path d="M380 120L277 303H483Z" fill="'+mid+'"/><circle cx="380" cy="80" r="13" fill="#fff5c8"/><g fill="#fff6ca"><circle cx="337" cy="208" r="8"/><circle cx="410" cy="246" r="8"/><circle cx="366" cy="294" r="8"/></g><path d="M0 367q210-65 400 0t360 0" fill="none" stroke="#fff7df" stroke-width="18" opacity=".5"/>'
+    : subject==='yoga' || subject==='baile' || subject==='deporte' ? '<circle cx="380" cy="125" r="40" fill="'+dark+'"/><path d="M380 165v110M380 205l-104 34m104-34 104-64M380 275l-96 88m96-88 110 75" stroke="'+dark+'" stroke-width="35" stroke-linecap="round" fill="none"/><path d="M145 380Q380 345 620 380" stroke="#fff9ee" stroke-width="24" fill="none" opacity=".66"/>'
+    : subject==='gastronomia' ? '<ellipse cx="380" cy="291" rx="226" ry="92" fill="#fff7e5"/><ellipse cx="380" cy="287" rx="179" ry="63" fill="'+mid+'"/><path d="M320 135Q295 203 338 243M380 107Q356 186 393 242M445 135Q425 206 451 236" fill="none" stroke="'+dark+'" stroke-width="14" stroke-linecap="round"/><circle cx="380" cy="285" r="45" fill="#f3d09d"/>'
+    : subject==='feria' ? '<path d="M160 180L380 90 600 180Z" fill="'+dark+'"/><path d="M180 190h400v205H180Z" fill="#fff5e0"/><path d="M180 190h400v55H180Z" fill="'+mid+'"/><path d="M180 245h400" stroke="'+dark+'" stroke-width="9"/><rect x="250" y="286" width="95" height="90" rx="12" fill="'+light+'"/><rect x="417" y="286" width="95" height="90" rx="12" fill="'+light+'"/>'
+    : subject==='cine' ? '<rect x="150" y="100" width="460" height="270" rx="25" fill="'+dark+'"/><rect x="186" y="145" width="388" height="172" rx="8" fill="#f8e5be"/><path d="M305 172l160 62-160 62Z" fill="'+mid+'"/><path d="M160 115h440" stroke="'+light+'" stroke-width="12" stroke-dasharray="30 15"/>'
+    : subject==='teatro' ? '<path d="M110 100Q255 165 260 360H100Z M650 100Q505 165 500 360H660Z" fill="'+dark+'"/><ellipse cx="380" cy="280" rx="150" ry="90" fill="'+mid+'"/><path d="M320 235h120M335 290q45 37 90 0" stroke="#fff8e4" stroke-width="17" stroke-linecap="round" fill="none"/>'
+    : '<path d="M155 370V185L380 72 605 185V370Z" fill="'+dark+'"/><path d="M200 225h360v145H200Z" fill="#fff4dd"/><path d="M250 252v118m110-118v118m110-118v118" stroke="'+mid+'" stroke-width="26"/><path d="M145 376h470" stroke="'+dark+'" stroke-width="22"/>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-label="'+margaritaSvgEsc(subject)+'"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+mid+'"/></linearGradient></defs><rect width="760" height="440" fill="url(#bg)"/><circle cx="'+sunX+'" cy="'+sunY+'" r="66" fill="#fff9e3" opacity=".45"/><circle cx="'+x1+'" cy="395" r="60" fill="#fff" opacity=".06"/><circle cx="'+x2+'" cy="110" r="88" fill="'+dark+'" opacity=".08"/>'+shapes+'<path d="M0 407Q200 394 410 409T760 407V440H0Z" fill="'+dark+'" opacity=".18"/><text x="27" y="416" fill="#fff" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="3">MARGARITA · MUÉVETE.HOY</text></svg>';
+  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
+const margaritaWithIndividualImages = (plan,index) => {
+  const filename=margaritaLocationPhotos[plan.id];
+  if(filename) return {
+    ...plan,
+    imagen:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(filename)+'?width=900',
+    creditoImagen:'Fotografía real del lugar · Wikimedia Commons. Consulta autor y licencia en la ficha original del archivo.'
+  };
+  return {...plan, imagen:margaritaEditorialImage(plan,index),
+    creditoImagen:'Ilustración editorial exclusiva del plan · No es fotografía oficial del evento ni del lugar.'};
+};
+
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
   ['lecheria', lecheriaPlans],
   ['barquisimeto', barquisimetoEvents],
   ['maracay', maracayPlans],
-  ['margarita', [...margaritaEvents, ...margaritaAdditionalEvents, ...margaritaNewEvents, ...margaritaRecurring, ...margaritaPermanentPlans]]
+  ['margarita', [...margaritaEvents, ...margaritaAdditionalEvents, ...margaritaNewEvents, ...margaritaRecurring, ...margaritaPermanentPlans].map(margaritaWithIndividualImages)]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
