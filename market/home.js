@@ -396,10 +396,86 @@ const lecheriaPlans = [
   etiqueta: 'Gratis',
   creditoImagen: 'Ilustración editorial generada con IA.'
 }));
+const barquisimetoEvents = [
+  {
+    "id": "barquisimeto-obelisco",
+    "titulo": "Paseo fotográfico por el Obelisco",
+    "categoria": "Aire libre",
+    "lugar": "Exterior del Obelisco, oeste de Barquisimeto",
+    "zona": "Juan de Villegas",
+    "descripcion": "Descubre el Obelisco desde los espacios peatonales de su entorno. Paseo por cuenta propia para observar y fotografiar el monumento desde el exterior.",
+    "fuente": "https://laprensadelara.com/locales/70-ano-inauguracion-obras-emblematicas/",
+    "imagen": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Barquisimeto%27s_Obelisk.jpg",
+    "creditoImagen": "Fotografía del Obelisco: Hector Colina (e1th0r), Wikimedia Commons · CC BY 3.0 (creativecommons.org/licenses/by/3.0/).",
+    "horario": "Dic. · Paseo permanente",
+    "dias": [
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "municipio": "Iribarren",
+    "etiqueta": "Gratis"
+  },
+  {
+    "id": "barquisimeto-bajada-2027",
+    "titulo": "Bajada de la Divina Pastora",
+    "categoria": "Cultura",
+    "lugar": "Santuario de la Divina Pastora, Santa Rosa",
+    "zona": "Santa Rosa",
+    "descripcion": "La tradicional bajada de la imagen en Santa Rosa abre las celebraciones de la visita 169. Consulta el horario con la Arquidiócesis antes de salir.",
+    "fuente": "https://arquidiocesisdebarquisimeto.org/2026/11/15/detalles-sobre-la-visita-169-de-la-divina-pastora/",
+    "imagen": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Iglesia_del_pueblo_de_Santa_Rosa_1.jpg",
+    "creditoImagen": "Fotografía del santuario: José Ocanto, Wikimedia Commons · CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0/).",
+    "horario": "Mar. 5 ene. · Hora por confirmar",
+    "dias": [
+      "2027-01-05"
+    ],
+    "municipio": "Iribarren",
+    "etiqueta": "Gratis"
+  },
+  {
+    "id": "barquisimeto-procesion-2027",
+    "titulo": "Procesión de la Divina Pastora",
+    "categoria": "Cultura",
+    "lugar": "Desde Santa Rosa hasta la Catedral de Barquisimeto",
+    "zona": "Santa Rosa",
+    "descripcion": "Acompaña a pie la visita 169 de la Divina Pastora por las calles de Barquisimeto. Consulta los detalles de la salida con la Arquidiócesis.",
+    "fuente": "https://arquidiocesisdebarquisimeto.org/2026/11/15/detalles-sobre-la-visita-169-de-la-divina-pastora/",
+    "imagen": "https://upload.wikimedia.org/wikipedia/commons/5/52/La_Divina_Pastora_en_la_procesi%C3%B3n.jpg",
+    "creditoImagen": "Fotografía de la procesión de 2017: Rodolfo pimentel, Wikimedia Commons · CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0/).",
+    "horario": "Jue. 14 ene. · Hora por confirmar",
+    "dias": [
+      "2027-01-14"
+    ],
+    "municipio": "Iribarren",
+    "etiqueta": "Gratis"
+  }
+];
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
-  ['lecheria', lecheriaPlans]
+  ['lecheria', lecheriaPlans],
+  ['barquisimeto', barquisimetoEvents]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
