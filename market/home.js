@@ -176,7 +176,7 @@ function ficha(a,previo){
     const organizador=previo?.querySelector('.free-plan-links a:nth-child(2)');
     if(organizador)enlaces.append(organizador.cloneNode(true));
     detalle.append(crear('summary','Más información'),crear('p',a.descripcion),enlaces);
-    detalle.append(crear('p','Imagen de referencia; puede no corresponder al evento.','image-attribution')); badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',a.municipio ? a.lugar : direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
+    detalle.append(crear('p',a.creditoImagen || 'Imagen de referencia; puede no corresponder al evento.','image-attribution')); badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',a.municipio ? a.lugar : direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
     card.append(figure,body);return card;
 }
 function editorialDate(start,end){
@@ -269,7 +269,8 @@ const maracaiboEvents = [
     "etiqueta": "Gratis",
     "descripcion": "La procesión pública por El Empedrao comienza después de la misa de las 6:00 p. m.",
     "fuente": "https://www.noticiascol.com/2026/12/08/fiestas-patronales-de-santa-lucia-en-maracaibo-culminan-su-programacion-liturgica-este-13-de-diciembre/",
-    "imagen": "assets/cities/maracaibo.webp"
+    "imagen": "assets/agenda-2026/maracaibo-santa-lucia.webp",
+    "creditoImagen": "Ilustración editorial generada con IA."
   },
   {
     "id": "maracaibo-luces-bella-vista-2026",
@@ -291,7 +292,8 @@ const maracaiboEvents = [
     "etiqueta": "Gratis",
     "descripcion": "Paseo por la avenida iluminada. Consulta la fuente antes de salir para conocer cambios de horario.",
     "fuente": "https://panorama.onl/ciudad/bella-vista-recibe-recorridos-nocturnos-por-su-encendido-20261115-1204.html",
-    "imagen": "assets/cities/maracaibo.webp"
+    "imagen": "assets/agenda-2026/maracaibo-bella-vista.webp",
+    "creditoImagen": "Ilustración editorial generada con IA."
   },
   {
     "id": "maracaibo-luces-plaza-bolivar-2026",
@@ -311,7 +313,8 @@ const maracaiboEvents = [
     "etiqueta": "Gratis",
     "descripcion": "Paseo al aire libre para ver la iluminación del casco central desde la plaza.",
     "fuente": "https://laverdad.com/inauguran-encendido-navideno-en-la-plaza-bolivar-y-el-palacio-de-los-condores/",
-    "imagen": "assets/cities/maracaibo.webp"
+    "imagen": "assets/agenda-2026/maracaibo-plaza-bolivar.webp",
+    "creditoImagen": "Ilustración editorial generada con IA."
   },
   {
     "id": "maracaibo-vereda-del-lago",
@@ -356,7 +359,8 @@ const maracaiboEvents = [
     "etiqueta": "Gratis",
     "descripcion": "Parque público de libre acceso para caminar y disfrutar del lago. Consulta los horarios especiales antes de ir.",
     "fuente": "https://www.notisclepr5c-la.com/al-dia/vereda-de-lago-aclara-que-el-uso-de-los-estacionamientos-en-el-parque-es-gratuito/",
-    "imagen": "assets/cities/maracaibo.webp"
+    "imagen": "assets/agenda-2026/maracaibo-vereda-del-lago.webp",
+    "creditoImagen": "Ilustración editorial generada con IA."
   }
 ];
 const localAgenda = new Map([
