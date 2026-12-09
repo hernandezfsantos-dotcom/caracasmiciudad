@@ -176,7 +176,7 @@ function ficha(a,previo){
     const organizador=previo?.querySelector('.free-plan-links a:nth-child(2)');
     if(organizador)enlaces.append(organizador.cloneNode(true));
     detalle.append(crear('summary','Más información'),crear('p',a.descripcion),enlaces);
-    detalle.append(crear('p','Imagen de referencia; puede no corresponder al evento.','image-attribution')); badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
+    detalle.append(crear('p','Imagen de referencia; puede no corresponder al evento.','image-attribution')); badge.append(crear('span',a.etiqueta));body.append(crear('h3',a.titulo),crear('p',a.horario,'free-plan-when'),crear('p',a.municipio ? a.lugar : direccionEditorial(a.lugar,zonasActivas),'free-plan-venue'),badge,detalle);
     card.append(figure,body);return card;
 }
 function editorialDate(start,end){
@@ -204,6 +204,65 @@ function matchesCategory(selected, activity) {
   const group = limpio(selected);
   const category = limpio(activity);
   return !group || category === group || categoryGroups[group]?.includes(category);
+}
+const isValencia = document.documentElement.dataset.mueveteCity === 'valencia';
+const valenciaEvents = [
+  {
+    "id": "valencia-regalo-navideno-2026",
+    "titulo": "Regalo Navideño 2026",
+    "categoria": "Música",
+    "lugar": "Club Italo de Valencia, El Trigal",
+    "municipio": "Valencia",
+    "zona": "El Trigal",
+    "horario": "Sáb. 12 dic. · 5:00 p. m.",
+    "dias": [
+      "2026-12-12"
+    ],
+    "etiqueta": "Gratis · Reserva requerida",
+    "descripcion": "Concierto navideño del Conservatorio de Música de Carabobo. Consulta con el Conservatorio cómo reservar tu pase gratuito.",
+    "fuente": "https://www.consermuca.edu.ve/conservatorio-de-musica-de-carabobo/",
+    "imagen": "assets/agenda-2026/anacri.webp?v=valencia-navidad"
+  },
+  {
+    "id": "valencia-musica-camara-2026",
+    "titulo": "3.er Recital de Música de Cámara",
+    "categoria": "Música",
+    "lugar": "Cristal Park Hotel, Valencia",
+    "municipio": "Valencia",
+    "horario": "Dom. 13 dic. · 11:00 a. m.",
+    "dias": [
+      "2026-12-13"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Recital de entrada libre con estudiantes del Conservatorio de Música de Carabobo.",
+    "fuente": "https://www.consermuca.edu.ve/conservatorio-de-musica-de-carabobo/",
+    "imagen": "assets/agenda-2026/anacri.webp?v=valencia-recital"
+  },
+  {
+    "id": "valencia-akiba-fest-2026",
+    "titulo": "Akiba Fest Valencia · Edición Navideña",
+    "categoria": "Cultura",
+    "lugar": "CC Metrópolis, salón de eventos, nivel Agua, San Diego",
+    "municipio": "San Diego",
+    "horario": "Sáb. 19 y dom. 20 dic. · El sábado inicia a las 10:00 a. m.",
+    "dias": [
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Encuentro navideño de anime y K-pop con entrada libre. Consulta la ficha del evento para novedades y horarios.",
+    "fuente": "https://clubnparty.com/events/valencia/akiba-fest-valencia-edicion-navidena/9185",
+    "imagen": "assets/agenda-2026/caribe-atomico-cine.svg?v=valencia-akiba"
+  }
+];
+function editorialLocationMatches(selected, activity, zones) {
+  if (!selected) return true;
+  if (activity.municipio) {
+    return selected === limpio(activity.municipio) ||
+      (activity.zona && selected === limpio(activity.municipio + ' · ' + activity.zona));
+  }
+  const place = ubicacionEditorial(activity.lugar,zones);
+  return [limpio(place.municipio),limpio(place.nombre)].includes(selected);
 }
 let zonasActivas=[];
 let consulta=0;
@@ -253,7 +312,10 @@ async function buscar(desplazar=false){
     for(let i=0;i<=(7-hoy)%7;i++)if([0,5,6].includes((hoy+i)%7))fechas.push(shift(startDate,i));
   }
   try{
-    const [editoriales,anuncios,externas]=await Promise.all([
+    const noEvents = {data:[],error:null};
+    const [editoriales,anuncios,externas]=isValencia
+      ? [{data:valenciaEvents,error:null},noEvents,noEvents]
+      : await Promise.all([
       db.from('agenda_editorial').select('*').eq('publicada',true).gte('hasta',startDate),
       db.from('anuncios').select('id,titulo,descripcion,categoria,organizador,zona,municipio,direccion,moneda,precio,fecha_inicio,imagenes').eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()),
       db.from('actividades_externas').select('id,titulo,descripcion,categoria,lugar,horario,fuente,organizador,imagen,modalidad,etiqueta,desde,hasta').eq('activa',true).gte('hasta',startDate).order('desde')
@@ -265,10 +327,9 @@ async function buscar(desplazar=false){
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && !esEntradaLibre(a.etiqueta)) continue;
       if (!matchesCategory(categoria, a.categoria)) continue;
-      const lugar=ubicacionEditorial(a.lugar,zonasActivas);
-      if(zona && ![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
+      if (!editorialLocationMatches(zona,a,zonasActivas)) continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
-      if(fechas.length&&!dias.length)continue;
+      if((isValencia||fechas.length)&&!dias.length)continue;
       planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
@@ -356,6 +417,7 @@ for (const button of categoryShortcuts) {
 }
 async function show(){
   if(document.documentElement.dataset.cityPending==='true')return;
+  if(isValencia) return buscar();
   const zones=await db.from('zonas').select('nombre,municipio').eq('activa',true).order('nombre');
   zonasActivas=value(zones);
   const selector=document.getElementById('zona');
