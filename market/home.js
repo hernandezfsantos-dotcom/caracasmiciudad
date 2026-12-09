@@ -558,14 +558,14 @@ const margaritaEvents = [
   {
     "id": "margarita-baile-sambil-13",
     "titulo": "Baile Libre · Activa tu Salud",
-    "categoria": "Deportes",
+    "categoria": "Deporte",
     "lugar": "C.C. Sambil Margarita, pasillo Playa Guacuco",
     "municipio": "Maneiro",
     "zona": "Pampatar",
-    "horario": "Dom. 13 dic. · 11:00 a. m.",
-    "dias": margaritaWeekly(0),
+    "horario": "Domingos · 11:00 a. m.",
+    "dias": ["2026-12-13","2026-12-20","2026-12-27","2027-01-03","2027-01-10","2027-01-17","2027-01-24","2027-01-31"],
     "descripcion": "Actividad gratuita de baile y movimiento anunciada para los domingos. Confirma continuidad en enero con el centro comercial.",
-    "fuente": "https://guiamargarita.com/eventos/?sort=az",
+    "fuente": "https://guiamargarita.com/evento/baile-libre-activa-tu-salud-sambil-margarita/",
     "imagen": "assets/agenda-2026/anacri.webp",
     "etiqueta": "Gratis",
     "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
