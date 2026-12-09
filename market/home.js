@@ -563,9 +563,7 @@ const margaritaEvents = [
     "municipio": "Maneiro",
     "zona": "Pampatar",
     "horario": "Dom. 13 dic. · 11:00 a. m.",
-    "dias": [
-      "2026-12-13"
-    ],
+    "dias": margaritaWeekly(0),
     "descripcion": "Actividad gratuita de baile y movimiento anunciada para los domingos. Confirma continuidad en enero con el centro comercial.",
     "fuente": "https://guiamargarita.com/eventos/?sort=az",
     "imagen": "assets/agenda-2026/anacri.webp",
@@ -628,7 +626,7 @@ const margaritaEvents = [
     "id": "margarita-circo-19",
     "titulo": "Un Circo en Navidad · Musical",
     "categoria": "Teatro",
-    "lugar": "Feria del Coco, Isla de Margarita",
+    "lugar": "Feria del C.C. Parque Costazul, Margarita",
     "municipio": "Maneiro",
     "zona": "Pampatar",
     "horario": "Sáb. 19 dic. · 6:00 p. m.",
@@ -636,7 +634,7 @@ const margaritaEvents = [
       "2026-12-19"
     ],
     "descripcion": "Espectáculo navideño de la Academia de Talento Margarita con canto y baile; acceso libre anunciado.",
-    "fuente": "https://guiamargarita.com/eventos/?sort=newest",
+    "fuente": "https://guiateya.com/eventos/musical-un-circo-en-navidad-en-parque-costazul-guiateya/",
     "imagen": "assets/agenda-2026/artivismo.webp",
     "etiqueta": "Gratis",
     "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
@@ -713,13 +711,540 @@ const margaritaAdditionalEvents = [
     "creditoImagen": "Imagen ilustrativa de archivo; no corresponde al evento."
   }
 ];
+
+/* Margarita: gratuitas confirmadas en fuentes publicas, diciembre 2026 / enero 2027.
+   Las visitas permanentes no son eventos fechados; confirmar accesos y cierres locales. */
+const margaritaDays = Array.from({length:54}, (_,i) =>
+  new Date(Date.UTC(2026,11,9+i)).toISOString().slice(0,10));
+const margaritaWeekly = weekday => margaritaDays.filter(d =>
+  new Date(d+'T12:00:00Z').getUTCDay()===weekday);
+const margaritaNewEvents = [
+  {
+    "id": "margarita-expo-navidad-costazul-19",
+    "titulo": "Expo Navidad 2026 · Isla Activa",
+    "categoria": "Ferias y mercados",
+    "lugar": "Parque Costazul, junto al cine",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "Sáb. 19 dic. · 10:00 a. m.–9:00 p. m.",
+    "dias": [
+      "2026-12-19"
+    ],
+    "descripcion": "Feria familiar de emprendimiento, artesanía, gastronomía y cultura geek. Entrada gratuita; las compras son opcionales y de pago.",
+    "fuente": "https://radio.otilca.org/expo-navidad-2026-llega-al-parque-costazul-este-19-de-diciembre/",
+    "imagen": "assets/agenda-2026/fia-diciembre.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  },
+  {
+    "id": "margarita-copa-dojo-12",
+    "titulo": "Copa Navidad 2026 · Karate",
+    "categoria": "Deporte",
+    "lugar": "Dojo Eduardo Riveros, Margarita",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Sáb. 12 dic. · 9:00 a. m.",
+    "dias": [
+      "2026-12-12"
+    ],
+    "descripcion": "Campeonato interno de karate con acceso libre anunciado para visitantes. La participación de atletas requiere inscripción previa, no incluida en esta ficha.",
+    "fuente": "https://guiateya.com/eventos/campeonato-interno-copa-navidad-2026-en-dojo-eduardo-riveros-guiateya/",
+    "imagen": "assets/agenda-2026/devfest.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  },
+  {
+    "id": "margarita-festival-hallaca-13",
+    "titulo": "Festival Navideño de la Hallaca · Maneiro",
+    "categoria": "Gastronomía",
+    "lugar": "Municipio Maneiro · confirmar sede exacta",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dom. 13 dic. · desde 11:00 a. m.",
+    "dias": [
+      "2026-12-13"
+    ],
+    "descripcion": "Concurso de hallacas, cocina en vivo, bazar y música. Entrada libre; las compras y consumiciones pueden ser de pago. Las agendas consultadas discrepan sobre la sede: confirma con el organizador antes de salir.",
+    "fuente": "https://guiateya.com/eventos/festival-navideno-de-la-hallaca-maneiro-iii-2026-guiateya/",
+    "imagen": "assets/agenda-2026/panarte.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  },
+  {
+    "id": "margarita-ruta-solidaria-maneiro",
+    "titulo": "Ruta Navideña Maneiro · Donativos",
+    "categoria": "Familia",
+    "lugar": "Puntos aliados del municipio Maneiro",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Hasta dom. 20 dic. · Horarios por punto",
+    "dias": [
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "descripcion": "Ruta solidaria de recogida de ropa, juguetes, dulces y alimentos. Participación voluntaria; consulta los puntos y horarios antes de entregar donativos.",
+    "fuente": "https://guiamargarita.com/eventos/",
+    "imagen": "assets/agenda-2026/mundo-de-cantos.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  }
+];
+const margaritaRecurring = [
+  {
+    "id": "margarita-yoga-rattan",
+    "titulo": "Sábados de Yoga · Rattan Plaza",
+    "categoria": "Deporte",
+    "lugar": "C.C. Rattan Plaza, Playa El Ángel",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Sábados · 10:00 a. m.",
+    "dias": [],
+    "descripcion": "Clase gratuita para todos los niveles. Trae tapete y agua. La fuente anuncia sesiones semanales; confirma con el centro las fechas festivas y las de enero.",
+    "fuente": "https://guiamargarita.com/evento/sabados-de-yoga-el-arte-de-lo-simple-en-c-c-rattan-plaza/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  },
+  {
+    "id": "margarita-yoga-sambil",
+    "titulo": "Yoga gratis · Sambil Margarita",
+    "categoria": "Deporte",
+    "lugar": "Pasillo Entrada Punta Arenas, Sambil Margarita",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Domingos · 10:00 a. m.",
+    "dias": [],
+    "descripcion": "Clases gratuitas para todos los niveles. Lleva tu tapete. La agenda anuncia periodicidad semanal; confirma sesiones de enero y festivos.",
+    "fuente": "https://guiamargarita.com/evento/clases-de-yoga-sambil-margarita/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "creditoImagen": "Imagen ilustrativa del archivo editorial, no corresponde al evento."
+  }
+].map(a=>({...a,dias:margaritaWeekly(a.id.includes('rattan')?6:0)}));
+const margaritaPermanentPlans = [
+  {
+    "id": "margarita-plan-playa-el-agua",
+    "titulo": "Playa El Agua · Paseo costero",
+    "categoria": "Aire libre",
+    "lugar": "Bulevar Playa El Agua",
+    "municipio": "Antolín del Campo",
+    "zona": "Playa El Agua",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Caminata por la costa y descanso en una playa pública. Acceso libre; toldos, restaurantes y otros servicios son de pago. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-el-agua/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-el-tirano",
+    "titulo": "Playa El Tirano · Día de playa",
+    "categoria": "Aire libre",
+    "lugar": "Playa El Tirano",
+    "municipio": "Antolín del Campo",
+    "zona": "Paraguachí",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Acceso público y gratuito a la playa durante el horario diurno. Ten en cuenta las condiciones del mar. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-el-tirano/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-guacuco",
+    "titulo": "Playa Guacuco · Caminata y mar",
+    "categoria": "Aire libre",
+    "lugar": "Playa Guacuco",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Playa pública para pasear y descansar en la orilla. Los alquileres y consumos son opcionales. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-guacuco/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-bella-vista",
+    "titulo": "Playa Bella Vista · Paseo en Porlamar",
+    "categoria": "Aire libre",
+    "lugar": "Playa Bella Vista, Porlamar",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Paseo libre junto al mar en la costa urbana de Porlamar. Vigila el oleaje y las indicaciones locales. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-bella-vista/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-juan-griego",
+    "titulo": "Playa Juan Griego · Atardecer",
+    "categoria": "Aire libre",
+    "lugar": "Playa Juan Griego",
+    "municipio": "Marcano",
+    "zona": "Juan Griego",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Visita gratuita a la playa pública y paseo costero para disfrutar de la bahía. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-juan-griego-nueva-esparta/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-la-galera",
+    "titulo": "Playa La Galera · Atardecer",
+    "categoria": "Aire libre",
+    "lugar": "Playa La Galera, Juan Griego",
+    "municipio": "Marcano",
+    "zona": "Juan Griego",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Acceso libre a la playa y vistas a la bahía; restauración y otros servicios de pago son opcionales. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-la-galera/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-pedro-gonzalez",
+    "titulo": "Playa Pedro González",
+    "categoria": "Aire libre",
+    "lugar": "Playa Pedro González",
+    "municipio": "Gómez",
+    "zona": "Santa Ana",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Visita gratuita a playa pública en la ensenada de Pedro González. Los servicios turísticos privados se pagan aparte. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-pedro-gonzalez/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-guayacan",
+    "titulo": "Playa Guayacán",
+    "categoria": "Aire libre",
+    "lugar": "Playa Guayacán",
+    "municipio": "Gómez",
+    "zona": "Santa Ana",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Paseo libre por la playa pública de Guayacán, en el norte de Margarita. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-guayacan/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-caribe",
+    "titulo": "Playa Caribe · Paisaje y mar",
+    "categoria": "Aire libre",
+    "lugar": "Playa Caribe",
+    "municipio": "Gómez",
+    "zona": "Santa Ana",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Acceso público libre a la ensenada de Playa Caribe; actividades guiadas y consumiciones pueden costar extra. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-caribe/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-el-yaque",
+    "titulo": "Playa El Yaque · Caminar por la orilla",
+    "categoria": "Aire libre",
+    "lugar": "Playa El Yaque",
+    "municipio": "Díaz",
+    "zona": "El Espinal",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Visita a playa pública conocida por el viento y el deporte acuático. La entrada a la playa es libre, pero las clases y alquileres no. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/playas/?muni=d%C3%ADaz",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-pampatar",
+    "titulo": "Playa de Pampatar · Bahía",
+    "categoria": "Aire libre",
+    "lugar": "Playa de Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Paseo gratuito por la playa urbana y el entorno de la bahía de Pampatar. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-de-pampatar/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-la-caranta",
+    "titulo": "Playa La Caranta",
+    "categoria": "Aire libre",
+    "lugar": "Playa La Caranta",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Acceso público y libre a un rincón costero de Pampatar. Precaución con el oleaje. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-la-caranta/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-dorada",
+    "titulo": "Playa Dorada",
+    "categoria": "Aire libre",
+    "lugar": "Playa Dorada, Maneiro",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Día de playa con acceso público gratuito; restaurantes y otros servicios son opcionales. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-dorada/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-la-restinga",
+    "titulo": "Playa La Restinga · Arena y mar",
+    "categoria": "Aire libre",
+    "lugar": "Playa La Restinga",
+    "municipio": "Tubores",
+    "zona": "Punta de Piedras",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Playa de acceso libre en el istmo. El paseo en peñero por los manglares es un servicio de pago aparte. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-la-restinga/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-playa-punta-arenas",
+    "titulo": "Playa Punta Arenas · Macanao",
+    "categoria": "Aire libre",
+    "lugar": "Playa Punta Arenas, Macanao",
+    "municipio": "Península de Macanao",
+    "zona": "Boca de Pozo",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Paseo gratuito por la playa pública en el extremo oeste de Margarita. Organiza el transporte por tu cuenta. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/playa-punta-arenas/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-fortin-galera",
+    "titulo": "Fortín de La Galera · Mirador",
+    "categoria": "Cultura",
+    "lugar": "Fortín de La Galera, Juan Griego",
+    "municipio": "Marcano",
+    "zona": "Juan Griego",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Mirador histórico de acceso libre con panorámica de la bahía. Visita de día y respeta las zonas señalizadas. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/fortin-de-la-galera/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-fortin-caranta",
+    "titulo": "Fortín de La Caranta · Ruinas",
+    "categoria": "Cultura",
+    "lugar": "Fortín de Santiago de La Caranta, Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Paseo histórico de acceso libre junto a la bahía. Evita las zonas inseguras de las ruinas. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/fortin-de-la-caranta/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-faro-punta-ballena",
+    "titulo": "Faro de Punta Ballena · Mirador",
+    "categoria": "Turismo",
+    "lugar": "Punta Ballena, Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Vistas del Caribe desde el entorno del faro. Acceso libre anunciado; respeta cercas y accesos restringidos. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-salinas-pampatar",
+    "titulo": "Salinas de Pampatar · Paisaje",
+    "categoria": "Aire libre",
+    "lugar": "Salinas de Pampatar",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Observación gratuita del paisaje de lagunas salinas desde zonas accesibles. No entres en instalaciones restringidas. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/salinas-de-pampatar/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-asuncion-casco",
+    "titulo": "Casco histórico de La Asunción",
+    "categoria": "Cultura",
+    "lugar": "Puente Colonial y casco de La Asunción",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Recorrido gratuito por el puente colonial, calles históricas y arquitectura local. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/puente-colonial-la-asuncion/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-basilica-valle",
+    "titulo": "Basílica de la Virgen del Valle",
+    "categoria": "Cultura",
+    "lugar": "El Valle del Espíritu Santo",
+    "municipio": "García",
+    "zona": "El Valle del Espíritu Santo",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Visita cultural y espiritual con acceso libre. Respeta las celebraciones religiosas y los horarios del templo. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/basilica-virgen-del-valle/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-casa-museo-marino",
+    "titulo": "Casa Museo Santiago Mariño",
+    "categoria": "Cultura",
+    "lugar": "Calle Principal, El Valle del Espíritu Santo",
+    "municipio": "García",
+    "zona": "El Valle del Espíritu Santo",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Visita cultural gratuita a una casona histórica. Consulta el horario de apertura y los festivos. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/casa-museo-santiago-marino/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-museo-francisco-narvaez",
+    "titulo": "Museo Francisco Narváez",
+    "categoria": "Cultura",
+    "lugar": "Calle Igualdad con calle Díaz, Porlamar",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Museo con entrada libre y posible aporte voluntario. Consulta exposiciones, horarios y cierre festivo. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/museo-francisco-narvaez/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-museo-nueva-cadiz",
+    "titulo": "Museo Nueva Cádiz",
+    "categoria": "Cultura",
+    "lugar": "Frente a Plaza Bolívar, La Asunción",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Museo regional citado con entrada libre, sujeto a confirmación en puerta. Comprueba horarios antes de acudir. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/museo-nueva-cadiz/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-el-cercado-alfareria",
+    "titulo": "El Cercado · Ruta de alfarería",
+    "categoria": "Cultura",
+    "lugar": "El Cercado, cerca de Santa Ana del Norte",
+    "municipio": "Gómez",
+    "zona": "Santa Ana",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Pasea gratis por el pueblo artesanal y descubre la tradición alfarera; piezas y talleres guiados pueden costar dinero. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/pueblo-de-el-cercado/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-tetas-maria-guevara",
+    "titulo": "Tetas de María Guevara · Paisaje",
+    "categoria": "Aire libre",
+    "lugar": "Monumento Natural Tetas de María Guevara",
+    "municipio": "Tubores",
+    "zona": "Punta de Piedras",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Observación paisajística en área protegida de acceso libre. Respeta el entorno y las normas de INPARQUES. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiateya.com/interes/tetas-de-maria-guevara/",
+    "imagen": "assets/agenda-2026/ascenso-diciembre.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  },
+  {
+    "id": "margarita-plan-mirador-manzanillo",
+    "titulo": "Mirador de Playa Manzanillo",
+    "categoria": "Aire libre",
+    "lugar": "Mirador de Playa Manzanillo",
+    "municipio": "Antolín del Campo",
+    "zona": "Paraguachí",
+    "horario": "Dic. y ene. · Plan permanente · Consultar horarios",
+    "descripcion": "Plan de visita autoguiada (no es un evento con fecha). Mirador natural de acceso libre sobre la costa. No dispone de servicios turísticos organizados. La disponibilidad, el horario y las condiciones locales pueden variar en festivos.",
+    "fuente": "https://guiamargarita.com/anuncio/mirador-playa-manzanillo/",
+    "imagen": "assets/cities/margarita.webp",
+    "etiqueta": "Gratis",
+    "permanente": true,
+    "creditoImagen": "Imagen ilustrativa de Margarita o archivo editorial; no es una fotografía acreditada de este lugar."
+  }
+].map(a=>({...a,dias:margaritaDays}));
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
   ['lecheria', lecheriaPlans],
   ['barquisimeto', barquisimetoEvents],
   ['maracay', maracayPlans],
-  ['margarita', [...margaritaEvents, ...margaritaAdditionalEvents]]
+  ['margarita', [...margaritaEvents, ...margaritaAdditionalEvents, ...margaritaNewEvents, ...margaritaRecurring, ...margaritaPermanentPlans]]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
@@ -796,7 +1321,7 @@ async function buscar(desplazar=false){
       if (!editorialLocationMatches(zona,a,zonasActivas)) continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
       if((localAgenda||fechas.length)&&!dias.length)continue;
-      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
+      planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,permanent:!!a.permanente,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
@@ -847,7 +1372,7 @@ async function buscar(desplazar=false){
         planes.push({id,category:a.categoria,free:a.modalidad==='gratis',fecha:a.desde,end:a.hasta,card:homeCard(card,id)});
       }catch{}
     }
-    planes.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    planes.sort((a,b)=>a.permanent===b.permanent?a.fecha.localeCompare(b.fecha):a.permanent?1:-1);
     renderResults(planes);
     estado.textContent = planes.length ? (filtrado ? planes.length + (planes.length === 1 ? ' plan encontrado.' : ' planes encontrados.') : '') : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
 
