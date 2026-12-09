@@ -659,13 +659,67 @@ const margaritaEvents = [
     "creditoImagen": "Imagen ilustrativa de archivo; no corresponde necesariamente al evento."
   }
 ];
+const margaritaAdditionalEvents = [
+  {
+    "id": "margarita-zona-happy-12",
+    "titulo": "Tarde de Magia Navideña en Zona Happy",
+    "categoria": "Familia",
+    "lugar": "Zona Happy, Puente Colonial, La Asunción",
+    "municipio": "Arismendi",
+    "zona": "La Asunción",
+    "horario": "Sáb. 12 dic. · 5:00 p. m.",
+    "dias": [
+      "2026-12-12"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Santa Claus, música en vivo, zancos y actividades infantiles. Entrada libre; confirma si las atracciones individuales tienen algún coste.",
+    "fuente": "https://guiamargarita.com/evento/tarde-magia-navidena-zona-happy-dgn0xo/",
+    "imagen": "assets/agenda-2026/mundo-de-cantos.webp",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde al evento."
+  },
+  {
+    "id": "margarita-santa-rattan-11",
+    "titulo": "Viernes con Santa Claus en Rattan Plaza",
+    "categoria": "Familia",
+    "lugar": "Centro Comercial Rattan Plaza",
+    "municipio": "Maneiro",
+    "zona": "Pampatar",
+    "horario": "Vie. 11 dic. · 4:30 p. m.",
+    "dias": [
+      "2026-12-11"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Encuentro familiar con Santa Claus anunciado con entrada libre. Consulta condiciones para fotografías u otros servicios.",
+    "fuente": "https://guiamargarita.com/eventos/",
+    "imagen": "assets/agenda-2026/mundo-de-cantos.webp",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde al evento."
+  },
+  {
+    "id": "margarita-karaoke-caracola-11",
+    "titulo": "Música en vivo y karaoke · La Caracola",
+    "categoria": "Música",
+    "lugar": "Más X Menos, La Caracola",
+    "municipio": "Mariño",
+    "zona": "Porlamar",
+    "horario": "Vie. 11 y sáb. 12 dic. · 8:00 p. m.",
+    "dias": [
+      "2026-12-11",
+      "2026-12-12"
+    ],
+    "etiqueta": "Gratis",
+    "descripcion": "Música en vivo y karaoke con acceso anunciado como libre. Consumos y servicios del local pueden tener coste.",
+    "fuente": "https://guiamargarita.com/eventos/",
+    "imagen": "assets/agenda-2026/anacri.webp",
+    "creditoImagen": "Imagen ilustrativa de archivo; no corresponde al evento."
+  }
+];
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
   ['lecheria', lecheriaPlans],
   ['barquisimeto', barquisimetoEvents],
   ['maracay', maracayPlans],
-  ['margarita', margaritaEvents]
+  ['margarita', [...margaritaEvents, ...margaritaAdditionalEvents]]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
