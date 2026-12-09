@@ -363,7 +363,7 @@ const maracaiboEvents = [
     "creditoImagen": "Ilustración editorial generada con IA."
   }
 ];
-const lecheriaDays = Array.from({length:54}, (_, day) =>
+const decemberJanuaryDays = Array.from({length:54}, (_, day) =>
   new Date(Date.UTC(2026, 11, 9 + day)).toISOString().slice(0, 10)
 );
 const lecheriaPlans = [
@@ -391,7 +391,7 @@ const lecheriaPlans = [
   }
 ].map(plan => ({
   ...plan,
-  dias: lecheriaDays,
+  dias: decemberJanuaryDays,
   horario: 'Dic. y ene. · Paseo permanente',
   etiqueta: 'Gratis',
   creditoImagen: 'Ilustración editorial generada con IA.'
@@ -471,11 +471,42 @@ const barquisimetoEvents = [
     "etiqueta": "Gratis"
   }
 ];
+const maracayPlans = [
+  {
+    "id": "maracay-plaza-bolivar",
+    "titulo": "Paseo por la Plaza Bolívar",
+    "categoria": "Aire libre",
+    "descripcion": "Recorre los senderos de la plaza a tu ritmo y acércate a la estatua ecuestre de Simón Bolívar.",
+    "fuente": "https://ciudadmcy.info.ve/plaza-bolivar-de-maracay-un-espacio-para-compartir",
+    "imagen": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Plaza_Bol%C3%ADvar_%28Maracay%29.jpg",
+    "lugar": "Plaza Bolívar, centro de Maracay",
+    "zona": "Centro de Maracay",
+    "municipio": "Girardot",
+    "etiqueta": "Gratis",
+    "horario": "Dic. y ene. · Paseo permanente",
+    "creditoImagen": "Fotografía de la plaza: Muago · Wikimedia Commons · CC0."
+  },
+  {
+    "id": "maracay-plaza-girardot",
+    "titulo": "Ruta histórica por la Plaza Girardot",
+    "categoria": "Cultura",
+    "descripcion": "Descubre a pie la plaza del centro histórico y busca el monumento a Atanasio Girardot.",
+    "fuente": "https://commons.wikimedia.org/wiki/Category:Plaza_Girardot_(Maracay)",
+    "imagen": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Plaza_Girardot_%28Maracay%29.jpg",
+    "lugar": "Plaza Girardot, centro de Maracay",
+    "zona": "Centro de Maracay",
+    "municipio": "Girardot",
+    "etiqueta": "Gratis",
+    "horario": "Dic. y ene. · Paseo permanente",
+    "creditoImagen": "Fotografía de la plaza: Muago · Wikimedia Commons · CC0."
+  }
+].map(plan => ({ ...plan, dias: decemberJanuaryDays }));
 const localAgenda = new Map([
   ['valencia', valenciaEvents],
   ['maracaibo', maracaiboEvents],
   ['lecheria', lecheriaPlans],
-  ['barquisimeto', barquisimetoEvents]
+  ['barquisimeto', barquisimetoEvents],
+  ['maracay', maracayPlans]
 ]).get(document.documentElement.dataset.mueveteCity);
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;

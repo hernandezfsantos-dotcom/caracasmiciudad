@@ -881,7 +881,7 @@ html.viewing-activity{overflow:hidden}
   // Identical navigation, account actions and discovery controls in every city.
   for(const node of document.querySelectorAll('.home-nav a,.header-publish,#home-favorites,.header-account,#buscar-planes,.category-row,.discover-actions,#host,.closing-publish,#planes-reales'))node.removeAttribute('hidden');
   if (city === 'caracas') return;
-  const hasAgenda = ['valencia', 'maracaibo', 'lecheria', 'barquisimeto'].includes(city);
+  const hasAgenda = ['valencia', 'maracaibo', 'lecheria', 'barquisimeto', 'maracay'].includes(city);
   document.documentElement.dataset.cityPending = String(!hasAgenda);
   document.title = 'Qué hacer en ' + name + ' | Muévete.hoy';
   document.querySelector('meta[name="description"]')?.setAttribute('content','Agenda de actividades y experiencias en ' + name + (hasAgenda ? '.' : '. Próximamente en Muévete.'));
@@ -961,4 +961,4 @@ html.viewing-activity{overflow:hidden}
   }
   zone.setAttribute('aria-label', 'Municipio o zona de ' + name);
 })();
-</script><script type="module" src="market/home.js?v=barquisimeto-agenda-1"></script><dialog id="activity-viewer" aria-labelledby="viewer-title"><div class="viewer-tools"><button type="button" class="viewer-close" aria-label="Cerrar actividad" autofocus>×</button></div><div class="viewer-content"></div></dialog><dialog id="home-auth-overlay" aria-label="Acceso a Muévete"><div id="home-auth-loading" role="status"><span>Abriendo el acceso…</span><button type="button" id="home-auth-close" aria-label="Cerrar">×</button><a id="home-auth-fallback" href="market/#cuenta">Abrir en una página aparte</a></div><iframe id="home-auth-frame" title="Inicio de sesión y registro de Muévete" hidden></iframe></dialog><script src="assets/home-access.js?v=20261208-brand-audit"></script><script src="assets/responsive-menu.js?v=20261208-1"></script></body></html>
+</script><script type="module" src="market/home.js?v=maracay-agenda-1"></script><dialog id="activity-viewer" aria-labelledby="viewer-title"><div class="viewer-tools"><button type="button" class="viewer-close" aria-label="Cerrar actividad" autofocus>×</button></div><div class="viewer-content"></div></dialog><dialog id="home-auth-overlay" aria-label="Acceso a Muévete"><div id="home-auth-loading" role="status"><span>Abriendo el acceso…</span><button type="button" id="home-auth-close" aria-label="Cerrar">×</button><a id="home-auth-fallback" href="market/#cuenta">Abrir en una página aparte</a></div><iframe id="home-auth-frame" title="Inicio de sesión y registro de Muévete" hidden></iframe></dialog><script src="assets/home-access.js?v=20261208-brand-audit"></script><script src="assets/responsive-menu.js?v=20261208-1"></script></body></html>
