@@ -169,7 +169,7 @@ period.onchange=()=>{document.getElementById('dia-label').hidden=period.value!==
   const crear=(tag,text,clase)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(clase)e.className=clase;return e;};
 function ficha(a,previo){
     const card=crear('article',null,'free-plan'),figure=crear('figure'),img=crear('img',null,'free-plan-image');
-    img.src=a.imagen;img.alt=previo?.querySelector('img')?.alt||'';img.loading='lazy';img.width=432;img.height=288;
+    img.src=a.imagen;img.alt=previo?.querySelector('img')?.alt||('Imagen del plan: '+a.titulo);img.loading='lazy';img.width=432;img.height=288;
     figure.append(img,crear('span',a.categoria,'agenda-category'));
     const body=crear('div',null,'free-plan-body'),badge=crear('small'),detalle=crear('details'),enlaces=crear('div',null,'free-plan-links'),fuente=crear('a','Consultar la fuente del evento');
     fuente.href=a.fuente;enlaces.append(fuente);
