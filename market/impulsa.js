@@ -29,7 +29,7 @@ export function attachAssistant(form){
  const actions=node('div',null,'imp-actions'),review=node('div');review.hidden=true;
  const original=node('p'),label=node('label','Sugerencia editable'),suggest=node('textarea');suggest.rows=5;label.append(suggest);const choices=node('div',null,'imp-actions');
  review.append(original,label,choices);let field=null,selectedFile=null,validImage=false,imageVersion=0,existing=false;
- function data(){const f=form.elements;return {...Object.fromEntries(new FormData(form)),gratis:f.gratis.checked}}
+ function data(){const f=form.elements;return {...Object.fromEntries(new FormData(form)),gratis:f.modalidad.value==='gratis'}}
  function refresh(){const d=data(),rows=evaluate(d,selectedFile?validImage:existing);const n=rows.reduce((s,[w,ok])=>s+(ok?w:0),0);score.textContent='Calidad de tu anuncio: '+n+'/100';bar.value=n;list.replaceChildren(...rows.map(([w,ok,t])=>node('li',(ok?'✓ ':'Por mejorar: ')+t+' ('+w+' puntos)')))}
  function propose(kind){const d=data();field=kind==='titulo'||kind==='descripcion'?kind:null;let s='';if(kind==='titulo'){s=clean(d.titulo);const suffix=[d.zona,d.municipio].filter(Boolean)[0];if(s&&suffix&&!s.toLowerCase().includes(suffix.toLowerCase())&&(s+' · '+suffix).length<=95)s+=' · '+suffix; if(!s)s='';}
  else if(kind==='descripcion'){s=promotion({...d,titulo:''}).slice(0,3000)}
@@ -37,7 +37,7 @@ export function attachAssistant(form){
  original.textContent=field?'Original: '+clean(d[field]):'Texto generado a partir de tus datos';suggest.value=s;suggest.maxLength=field==='titulo'?95:field==='descripcion'?3000:10000;review.hidden=false;suggest.focus();status.textContent='Revisa el texto antes de usarlo.';apply.hidden=!field;}
  const apply=btn('Aplicar sugerencia',()=>{if(!field)return;form.elements[field].value=suggest.value;review.hidden=true;refresh();status.textContent='Sugerencia aplicada. Revisa antes de enviar.'});choices.append(apply,btn('Copiar texto',async()=>{await copy(suggest.value);status.textContent='Texto copiado.'}),btn('Mantener texto original',()=>{review.hidden=true;status.textContent='No se realizaron cambios.'}));
  actions.append(btn('Mejorar título',()=>propose('titulo')),btn('Mejorar descripción',()=>propose('descripcion')),btn('Sugerir palabras clave',()=>propose('keywords')),btn('Generar texto para redes sociales',()=>propose('social')),btn('Revisar mi anuncio',()=>{refresh();status.textContent='Revisión actualizada.'}));
- p.append(score,bar,info,list,actions,review,status);form.querySelector('button[type=submit],button:not([type])')?.before(p);
+ p.append(score,bar,info,list,actions,review,status);form.querySelector('#listing-assistant')?.append(p);
  form.addEventListener('input',refresh);form.addEventListener('change',refresh);
  form.elements.fotos.addEventListener('change',async()=>{const v=++imageVersion;selectedFile=form.elements.fotos.files[0]||null;validImage=false;refresh();if(!selectedFile)return;try{const image=await createImageBitmap(selectedFile);if(v===imageVersion){validImage=image.width>=640&&image.height>=360&&selectedFile.size<=5242880;refresh()}image.close()}catch{}});
  return {reset(hasExisting){existing=hasExisting;selectedFile=null;validImage=false;imageVersion++;review.hidden=true;status.textContent='';refresh()}};

@@ -259,3 +259,41 @@ textarea{resize:vertical}
   #cuenta .demo-event img { width:100%; }
   #cuenta .demo-event-actions { justify-items:start; margin-inline-start:0; }
 }
+
+/* Account and organizer navigation */
+#cuenta .customer-heading {display:grid; justify-content:stretch; gap:1rem}
+#cuenta .customer-discover,.primary-yellow {background:#ffcb05;border-color:#ffcb05;color:#171717}
+#cuenta .account-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+#cuenta .account-tabs button {min-width:0;padding:.6rem .14rem;font-size:clamp(.7rem,2.9vw,.95rem);white-space:nowrap;letter-spacing:-.02em}
+#cuenta .account-tabs button[aria-selected="true"] {font-weight:750}
+#cuenta #demo-pay {width:100%}
+#cuenta #demo-payments .buttons {display:grid}
+.account-more-actions {margin-top:1rem}
+.organizer-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1rem;border-bottom:1px solid var(--line);gap:.25rem}
+.organizer-nav a {display:grid;place-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent;text-align:center;padding:.3rem}
+.organizer-nav a[aria-current="page"] {border-color:#ffcb05;font-weight:750}
+.create-event {width:100%}
+#event-filters {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+#event-filters button {border-radius:.7rem;border-color:var(--line);padding:.5rem .7rem}
+#event-filters button[aria-pressed="true"] {background:#eeeae6}
+.event-status {display:inline-block;width:fit-content;padding:.15rem .55rem;border-radius:.5rem;background:#fff2c4}
+.event-status[data-status="publicado"] {background:#dbf5d6}
+.event-status[data-status="borrador"] {background:#eae7e2}
+#listing {background:white}
+#listing progress {width:100%;accent-color:#e8b700}
+#listing-progress-label {margin:0 0 .4rem;font-weight:700}
+.listing-actions > * {flex:1}
+#listing-estimate dl {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;margin:0;padding:1rem;background:#f6f4f1;border-radius:.7rem}
+#listing-estimate dd {margin:0;text-align:right}
+#listing-estimate dt:last-of-type,#listing-estimate dd:last-child {font-weight:750}
+#poster-dialog {width:min(calc(100% - 1rem),38rem);max-height:calc(100dvh - 1rem);padding:clamp(.75rem,4vw,1.5rem);border:1px solid var(--line);border-radius:1rem}
+#poster-dialog::backdrop {background:#0009}
+#poster-dialog h2 {margin:1rem 0}
+.poster-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.5rem 0}
+.poster-options > * {min-width:0;border-radius:.75rem;text-align:center}
+.poster-options [aria-pressed="true"] {background:#ffcb05;border-color:#ffcb05}
+#poster-canvas {display:block;width:auto;max-width:100%;max-height:58dvh;margin:1rem auto;border-radius:.75rem}
+#poster-status:empty {display:none}
+.poster-source:focus-within,.poster-source:has(+ input:focus-visible) {outline:2px solid #171717;outline-offset:3px}
+#cuenta .account-panel .payments-heading {font-size:clamp(1.5rem,5vw,2.25rem)}
+#poster-photo.visually-hidden {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

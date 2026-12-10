@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=account-demo-1">
+<link rel="stylesheet" href="market.css?v=20261210-organizer">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -97,13 +97,12 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </dialog>
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
-<div class="customer-heading"><h1>Mi cuenta</h1><div class="buttons"><a class="button customer-discover" href="#buscar">Descubrir actividades</a><button id="logout" class="secondary" type="button">Cerrar sesión</button></div></div>
+<div class="customer-heading"><h1>Mi cuenta</h1><a class="button customer-discover" href="#buscar">Descubrir actividades</a></div>
 <div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
-  <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Pagos</button>
+  <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Mis pagos</button>
   <button type="button" role="tab" id="account-tab-favoritos" aria-controls="account-panel-favoritos" aria-selected="false" tabindex="-1">Favoritos</button>
-  <button type="button" role="tab" id="account-tab-avisos" aria-controls="account-panel-avisos" aria-selected="false" tabindex="-1">Notificaciones</button>
-  <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Perfil y seguridad</button>
+  <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Más</button>
 </div>
 <section class="account-panel" id="account-panel-reservas" role="tabpanel" aria-labelledby="account-tab-reservas" tabindex="0">
 <h2>Próximas reservas</h2>
@@ -132,6 +131,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <h2>Historial</h2><div id="history"></div>
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
+  <h2 class="payments-heading">Mis pagos</h2>
   <div id="demo-payments" class="demo-booking">
     <h2>Demostración de pago</h2>
     <p>Concierto al aire libre · 1 entrada · Simulación sin cargos</p>
@@ -141,26 +141,17 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
       <dt>Total de prueba</dt><dd>22,00 USD</dd>
     </dl>
     <div class="buttons">
-      <button type="button" class="secondary" id="demo-methods">Métodos de pago</button>
       <button type="button" class="demo-primary" id="demo-pay">Simular pago</button>
       <button type="button" class="secondary" data-demo-receipt hidden>Descargar comprobante</button>
     </div>
   </div>
   <div id="account-payments"></div>
-  <div class="buttons" role="group" aria-label="Acciones de pago" aria-describedby="account-payment-status">
-    <button class="secondary" type="button" disabled>Métodos de pago</button>
-    <button type="button" disabled>Pagar reserva</button>
-    <button class="secondary" type="button" disabled>Descargar comprobante</button>
-  </div>
-  <p id="account-payment-status"><small>Estas opciones se habilitarán cuando se active el pago en línea.</small></p>
 </section>
 <section class="account-panel" id="account-panel-favoritos" role="tabpanel" aria-labelledby="account-tab-favoritos" tabindex="0" hidden>
 <div id="favorites" class="cards"></div>
 </section>
-<section class="account-panel" id="account-panel-avisos" role="tabpanel" aria-labelledby="account-tab-avisos" tabindex="0" hidden>
-<div id="notificaciones"></div>
-</section>
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
+<details><summary>Notificaciones</summary><div id="notificaciones"></div></details>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
 <details id="email-details"><summary>Correo electrónico y seguridad</summary><p>Correo actual: <strong id="account-email"></strong></p><form id="account-email-change" class="compact"><label>Nuevo correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label><small>Por seguridad, confirma el cambio mediante los correos que recibas. El acceso actual se mantiene hasta que el cambio esté confirmado.</small><button>Solicitar cambio de correo</button></form></details>
 <div id="account-profile-slot"><details id="profile-details"><summary id="profile-summary">Mi perfil</summary><form id="profile">
@@ -172,12 +163,11 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label><span id="profile-zone-label">Zona habitual</span><input name="zona" maxlength="80"></label>
 <div class="full buttons"><button type="submit" id="profile-save">Guardar perfil</button><button type="submit" class="secondary" id="profile-publish" hidden>Guardar y continuar al anuncio</button></div>
 </form></details></div>
-<details><summary>Área de organizador</summary>
-<a class="button secondary" href="#publicar">Publicar una experiencia</a>
-<details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
-<details><summary>Reservas recibidas</summary><div id="incoming"></div></details>
-</details>
-
+<div class="buttons account-more-actions">
+<a class="button secondary" href="#organizador" id="organizer-link" hidden>Panel del organizador</a>
+<a class="button secondary" href="../web/ayuda.html">Ayuda</a>
+<button id="logout" class="secondary" type="button">Cerrar sesión</button>
+</div>
 </section>
 <dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title">
   <h2 id="demo-payment-title">Simular pago</h2>
@@ -190,16 +180,39 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
   </form>
 </dialog>
 </section>
+<section id="organizador" hidden>
+<nav class="organizer-nav" aria-label="Panel del organizador">
+<a href="#organizador" data-organizer-view="eventos">Mis eventos</a>
+<a href="#organizador/reservas" data-organizer-view="reservas">Reservas</a>
+<a href="#organizador/ingresos" data-organizer-view="ingresos">Ingresos</a>
+</nav>
+<section id="organizer-eventos">
+<h1>Mis eventos</h1><a class="button primary-yellow create-event" href="#publicar">+ Crear evento</a>
+<div id="event-filters" aria-label="Filtrar eventos">
+<button type="button" class="secondary" data-status="" aria-pressed="true">Todos</button>
+<button type="button" class="secondary" data-status="publicado" aria-pressed="false">Publicados</button>
+<button type="button" class="secondary" data-status="pendiente" aria-pressed="false">En revisión</button>
+<button type="button" class="secondary" data-status="borrador" aria-pressed="false">Borradores</button>
+</div><div id="listings"></div>
+<div class="imp-panel"><a class="button secondary" href="../web/impulsa.html">Impulsa tu evento</a></div>
+</section>
+<section id="organizer-reservas" hidden><h1>Reservas</h1><div id="incoming"></div></section>
+<section id="organizer-ingresos" hidden><h1>Ingresos</h1><div id="imp-performance"></div></section>
+</section>
 <section id="publicar" hidden>
-<h1 id="listing-title">Crear anuncio</h1>
-<p>Publica actividades en Caracas. Puedes consultar la revisión del anuncio en <a href="#cuenta">Mi cuenta</a>.</p>
+<a href="#organizador">‹ Mis eventos</a>
+<h1 id="listing-title">Publicar evento</h1>
+<p>Publicar es gratis</p>
 <div id="listing-profile-slot" hidden></div>
-<form id="listing">
+<form id="listing" novalidate>
+<div class="full"><p id="listing-progress-label"></p><progress id="listing-progress" max="3" value="1" aria-labelledby="listing-progress-label"></progress></div>
 <fieldset><legend>Información del evento</legend>
 <label>Nombre del evento<input name="titulo" required maxlength="95"></label>
 <label>Categoría<select name="categoria" required></select></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
+<div id="listing-assistant" class="full"></div>
 <label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera foto será la portada. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
+<div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><small id="poster-cover-message" role="status"></small></div>
 </fieldset>
 <fieldset><legend>Fecha y lugar</legend>
 <label>Municipio<select name="municipio" required></select></label><label>Zona<select name="zona" required></select></label>
@@ -209,15 +222,41 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Condiciones de participación<textarea name="condiciones" maxlength="1200"></textarea></label>
 </fieldset>
 <fieldset><legend>Entradas y pago</legend>
-<label class="check"><input type="checkbox" name="gratis"> Actividad gratuita</label>
+<label>Modalidad<select name="modalidad"><option value="gratis">Actividad gratuita con reserva</option><option value="pago">De pago · Venta interna</option></select></label>
 <label>Precio por persona<input name="precio" type="number" min=".01" max="100000000" step=".01" required></label>
 <label>Moneda<select name="moneda"><option>USD</option><option>VES</option></select></label>
 <label>Cupos totales<input name="cupos" type="number" min="1" max="5000" required></label>
 <label class="full">Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
-<p id="commission" class="full"></p>
+<div id="listing-estimate" class="full"></div>
 <label class="check full"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
-</fieldset><div class="full"><button type="submit" id="listing-submit">Enviar a revisión</button><p id="listing-profile-required" hidden><small>Guarda el perfil de organizador para poder enviar el anuncio.</small></p></div>
-</form></section>
+</fieldset><div class="full"><div class="buttons listing-actions">
+<button type="button" class="secondary" id="listing-back" hidden>Volver</button>
+<button type="button" class="secondary" id="listing-draft">Guardar borrador</button>
+<button type="button" class="primary-yellow" id="listing-next">Continuar</button>
+<button type="submit" class="primary-yellow" id="listing-submit" hidden>Enviar a revisión</button>
+</div><p id="listing-profile-required" hidden><small>Guarda el perfil de organizador para poder enviar el anuncio.</small></p></div>
+</form>
+<dialog id="poster-dialog" aria-labelledby="poster-title">
+<button type="button" class="secondary" id="poster-close">‹ Publicar evento</button>
+<h2 id="poster-title">Crear imagen promocional</h2>
+<div class="poster-options">
+<label class="button secondary poster-source" for="poster-photo">Usar mi foto</label>
+<input id="poster-photo" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+<button class="secondary" type="button" id="poster-ai" aria-describedby="poster-ai-status" disabled>Generar fondo con IA</button>
+</div>
+<p id="poster-ai-status"><small>La generación con IA todavía no está disponible.</small></p>
+<div class="poster-options" aria-label="Formato">
+<button type="button" class="secondary" data-poster-format="square" aria-pressed="true">Cuadrado</button>
+<button type="button" class="secondary" data-poster-format="story" aria-pressed="false">Historia</button>
+</div>
+<canvas id="poster-canvas" hidden aria-label="Vista previa del cartel"></canvas>
+<p id="poster-status" role="status">Selecciona una foto para crear el cartel.</p>
+<div class="poster-options">
+<button type="button" class="primary-yellow" id="poster-apply" disabled>Usar en mi anuncio</button>
+<button type="button" class="secondary" id="poster-download" disabled>Descargar imagen</button>
+</div>
+</dialog>
+</section>
 <section id="admin" hidden>
 <h1>Administración</h1><p id="stats"></p>
 <h2>Anuncios y moderación</h2><div id="moderation"></div>
@@ -228,6 +267,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-demo-buyer-fee"></script>
+<script type="module" src="market.js?v=20261210-organizer"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
