@@ -19,9 +19,9 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:cuenta|publicar(?:\/[a-f0-9-]{36})?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador|publicar(?:\/[a-f0-9-]{36})?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
-const ui = ['buscar','actividad','clave','cuenta','publicar','admin'];
+const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
 const promotionAssistant=attachAssistant(listing);
 const messages = {
@@ -91,7 +91,7 @@ function sign(view,intent='') {
   next = view;
   accessIntent = intent;
   accessChoiceAllowed = view === '#cuenta' && !intent;
-  accessMode = view.startsWith('#publicar') ? 'organizador' : 'cliente';
+  accessMode = (view.startsWith('#publicar') || view === '#organizador') ? 'organizador' : 'cliente';
   location.hash = '#acceso';
 }
 const accessRoleButtons = [...document.querySelectorAll('#access-role [data-access-mode]')];
@@ -235,10 +235,22 @@ async function photo(path, where) {
   const {data} = await db.storage.from('anuncios').createSignedUrl(path,300);
   if (data?.signedUrl) { image.src = data.signedUrl; where.append(image); }
 }
-function card(a,available) {
-  return eventCard(a,activity(a.id),available);
+function acceptsLocalReservations(event) {
+  return event.modalidad !== 'gratis_informativa' && event.modalidad !== 'pago_externo';
 }
-const searchFields = 'id,titulo,descripcion,organizador,categoria,municipio,zona,direccion,fecha_inicio,precio,moneda,imagenes';
+function officialSaleUrl(input) {
+  if (!/^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}([/?#][^\s\x00-\x1f\x7f]*)?$/i.test(input ?? '')) return null;
+  try {
+    const url = new URL(input);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+function card(a,available) {
+  return eventCard(a,activity(a.id),acceptsLocalReservations(a) ? available : null);
+}
+const searchFields = 'id,titulo,descripcion,organizador,categoria,municipio,zona,direccion,fecha_inicio,precio,moneda,imagenes,modalidad';
 async function agendaEditorial(f) {
   if (f.precio === 'pago' || f.libres) return [];
   const hoy = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Caracas'}).format(new Date());
@@ -294,7 +306,7 @@ async function search(reset = true) {
     const counts = new Map(availability.map(x=>[x.anuncio,x.libres]));
     for (const a of data) {
       if (normalize([a.titulo,a.descripcion,a.categoria,a.municipio,a.zona].join(' ')).includes(normalize(f.q))
-       && (!f.libres || counts.get(a.id)>0)) rows.push([a,counts.get(a.id) ?? 0]);
+       && (!f.libres || (acceptsLocalReservations(a) && counts.get(a.id)>0))) rows.push([a,counts.get(a.id) ?? 0]);
     }
     offset = start + data.length;
     hasMore = data.length === 48;
@@ -336,9 +348,24 @@ async function detail(id,version) {
   });
   root.replaceChildren(link('Volver a experiencias','#buscar',''),el('h1',a.titulo),photos,el('p',a.descripcion),
     el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
-    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),el('strong',quote(a)+' por persona'),el('p',n+' cupos disponibles'),
-    el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),save);
-  if (Number(a.precio)>0 || a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
+    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),el('strong',Number(a.precio) ? quote(a)+' por persona' : 'Gratis'),
+    el('p',a.condiciones),save);
+  if (a.modalidad === 'gratis_informativa') {
+    root.append(el('p','Actividad gratuita. No requiere reserva.'));
+    return;
+  }
+  if (a.modalidad === 'pago_externo') {
+    const external = officialSaleUrl(a.enlace_externo);
+    root.append(el('p','Venta externa. La compra se realiza en el sitio oficial del evento.'));
+    if (external) root.append(link('Comprar en sitio oficial',external));
+    return;
+  }
+  if (Number(a.precio) > 0) {
+    root.append(el('p','El pago en línea todavía no está disponible.'));
+    return;
+  }
+  root.append(el('p',n+' cupos disponibles'));
+  if (a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
   if (!session) {
     root.append(action('Entrar para reservar',()=>sign(activity(id),'reserve')));
     return;
@@ -377,10 +404,9 @@ function booking(root,r,host) {
     box.append(details);
   }
   const actions=el('div',null,'buttons');box.append(actions);
-  function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await dashboard(routeVersion)}));}
+  function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await (host ? organizerDashboard(routeVersion) : dashboard(routeVersion))}));}
   if(host&&r.estado==='pendiente'){if(r.total!=null && Number(r.total)===0)change('Confirmar','confirmada');change('Rechazar','rechazada')}
   if(host&&r.estado==='confirmada'&&(r.pagada||(r.total!=null&&Number(r.total)===0)))change('Marcar completada','completada');
-  if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.hoy: '+money(Number(r.total)*.15,r.moneda)));
   if (!host && Number(r.total) > 0) {
     actions.append(action('Ver pago', () => {
       selectAccountTab($('account-tab-pagos'));
@@ -414,94 +440,20 @@ for (const [index, tab] of accountTabs.entries()) {
     accountTabs[target].focus();
   });
 }
-function paymentBreakdown(total, currency) {
-  const cents = Math.round(Number(total) * 100);
-  const commission = Math.round(cents * 15 / 100);
-  const breakdown = el('dl', null, 'customer-breakdown');
-  breakdown.append(
-    el('dt','Importe para el organizador'), el('dd',money((cents - commission) / 100,currency)),
-    el('dt','Comisión de Muévete.hoy (15 %, incluida)'), el('dd',money(commission / 100,currency)),
-    el('dt','Total de la reserva'), el('dd',money(cents / 100,currency))
-  );
-  return breakdown;
-}
-const demo = $('demo-booking');
-const demoTicket = $('demo-ticket');
-const demoToggle = $('demo-ticket-toggle');
-const demoDialog = $('demo-payment-dialog');
-const demoStart = $('demo-start');
-const demoPayments = $('demo-payments');
-const demoPaymentDescription = demoPayments.querySelector('p');
-const demoPaymentBreakdown = $('demo-payment-breakdown') || paymentBreakdown(20,'USD');
-if (!demoPaymentBreakdown.isConnected) demoPaymentDescription.after(demoPaymentBreakdown);
-function toggleDemoTicket(show) {
-  demoTicket.hidden = !show;
-  demoToggle.setAttribute('aria-expanded', String(show));
-  demoToggle.textContent = show ? 'Ocultar entrada QR' : 'Ver entrada QR';
-}
-function setDemo(active) {
-  demo.hidden = !active;
-  // The simulator must be discoverable directly from Pagos, even before a demo booking.
-  demoPayments.hidden = false;
-  demoPaymentDescription.textContent = active ? 'Concierto al aire libre · 1 entrada · Pago de prueba confirmado' : 'Concierto al aire libre · 1 entrada · Simulación sin cargos';
-  $('demo-pay').textContent = active ? 'Simular otra compra' : 'Simular pago';
-  demoPayments.querySelector('[data-demo-receipt]').hidden = !active;
-  demoPaymentBreakdown.querySelector('dt:last-of-type').textContent = active ? 'Total pagado (demo)' : 'Total de prueba';
-  demoStart.hidden = active;
-  demoStart.setAttribute('aria-expanded', String(active));
-  if (active) toggleDemoTicket(true);
-}
-const demoBreakdown = paymentBreakdown(20,'USD');
-demoBreakdown.querySelector('dt:last-of-type').textContent = 'Total pagado';
-$('demo-breakdown').append(demoBreakdown);
-setDemo(false);
-demoStart.onclick = () => { setDemo(true); demoToggle.focus(); };
-$('demo-exit').onclick = () => { setDemo(false); demoStart.focus(); };
-demoToggle.onclick = () => toggleDemoTicket(demoTicket.hidden);
-$('demo-open-payments').onclick = () => {
-  selectAccountTab($('account-tab-pagos'));
-  $('demo-pay').focus();
-};
-$('demo-methods').onclick = $('demo-pay').onclick = () => {
-  demoDialog.returnValue = '';
-  demoDialog.showModal();
-};
-demoDialog.addEventListener('close', () => {
-  if (demoDialog.returnValue !== 'paid') return;
-  setDemo(true);
-  selectAccountTab($('account-tab-reservas'));
-  demoToggle.focus();
-  notify('Pago de prueba confirmado.');
-});
-for (const button of document.querySelectorAll('[data-demo-receipt]')) {
-  button.onclick = () => {
-    const receipt = new Blob([
-      'Muévete.hoy — DEMOSTRACIÓN\nConcierto al aire libre · 1 entrada\nReferencia: DEMO-001\nMétodo simulado: Pago Móvil\nOrganizador: 17,00 USD\nComisión Muévete.hoy (15 % incluida): 3,00 USD\nTotal simulado: 20,00 USD\nSin valor fiscal. No acredita un pago real.'
-    ], {type:'text/plain;charset=utf-8'});
-    const url = URL.createObjectURL(receipt);
-    const download = link('Comprobante de prueba',url);
-    download.download = 'muevete-comprobante-demo.txt';
-    document.body.append(download);
-    download.click();
-    download.remove();
-    setTimeout(() => URL.revokeObjectURL(url),1000);
-  };
-}
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
+  $('organizer-link').hidden = !person || person.tipo === 'cliente';
   $('account-email').textContent=session.user.email||'No disponible';
   fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
-  const [fav,listings,bookings]=await Promise.all([
-    get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false})),
-    get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
+  const [fav,bookings]=await Promise.all([
+    get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes,modalidad)').eq('usuario_id',user).order('creado',{ascending:false})),
     get(db.rpc('minhas_reservas'))
   ]);
   if(version!==routeVersion)return;
-  const counts=listings.length?await get(db.rpc('cupos_disponibles',{ids:listings.map(x=>x.id)})):[];
   if(version!==routeVersion||session?.user.id!==user)return;
-  for(const key of ['favorites','listings','upcoming','history','incoming','account-payments'])$(key).replaceChildren();
+  for(const key of ['favorites','upcoming','history','account-payments'])$(key).replaceChildren();
   for(const f of fav){
     const a=f.anuncio;
     const box=a?.estado==='publicado'?card(a):el('article','Actividad fuera del catálogo','card');
@@ -509,14 +461,6 @@ async function dashboard(version) {
     if(id)box.append(action('Quitar de favoritos',async()=>{await get(db.from('favoritos').delete().eq('usuario_id',user).eq('anuncio_id',id));await dashboard(routeVersion)}));
     $('favorites').append(box);
   }
-  for(const a of listings){
-    const free=counts.find(x=>x.anuncio===a.id)?.libres;
-    const box=row($('listings'),a.titulo,a.estado+' · '+(free??0)+' de '+a.cupos+' cupos libres'+(a.motivo?' · '+a.motivo:''));
-    box.append(link('Editar anuncio','#publicar/'+a.id));
-    attachKit(box,a,db);
-    if(a.estado==='publicado')box.append(action('Pausar',async()=>{await get(db.from('anuncios').update({estado:'pausado'}).eq('id',a.id));await dashboard(routeVersion)}));
-  }
-  renderPerformance($('imp-performance'),listings,bookings,user);
   for(const r of bookings){
     if(r.cliente_id===user){
       const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
@@ -531,11 +475,11 @@ async function dashboard(version) {
           payment.id = 'account-payment-'+r.id;
           payment.append(el('small','Referencia de reserva: '+r.id));
         }
-        payment.append(paymentBreakdown(r.total,r.moneda));
+        payment.append(el('p','Importe registrado: '+money(r.total,r.moneda)));
       }
-    }else booking($('incoming'),r,true);
+    }
   }
-  for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['listings','Todavía no tienes anuncios.'],['incoming','Todavía no recibiste reservas.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
+  for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
 
   empty($('account-payments'),'Todavía no tienes reservas de pago.');
   const avisos=$('notificaciones');
@@ -551,6 +495,34 @@ async function dashboard(version) {
   }
   empty(avisos,'Todavía no tienes notificaciones.');
 
+}
+async function organizerDashboard(version) {
+  if (!person || person.tipo === 'cliente') {
+    location.hash = '#publicar';
+    return;
+  }
+  const user = session.user.id;
+  const [listings, bookings] = await Promise.all([
+    get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
+    get(db.rpc('minhas_reservas'))
+  ]);
+  if (version !== routeVersion || session?.user.id !== user) return;
+  const counts = listings.length ? await get(db.rpc('cupos_disponibles',{ids:listings.map(x=>x.id)})) : [];
+  if (version !== routeVersion || session?.user.id !== user) return;
+  const events = new Set(listings.map(event => event.id));
+  const incoming = bookings.filter(reservation => events.has(reservation.anuncio_id));
+  for (const key of ['listings','incoming']) $(key).replaceChildren();
+  for(const a of listings){
+    const free=counts.find(x=>x.anuncio===a.id)?.libres;
+    const box=row($('listings'),a.titulo,a.estado+' · '+(free??0)+' de '+a.cupos+' cupos libres'+(a.motivo?' · '+a.motivo:''));
+    box.append(link('Editar anuncio','#publicar/'+a.id));
+    attachKit(box,a,db);
+    if(a.estado==='publicado')box.append(action('Pausar',async()=>{await get(db.from('anuncios').update({estado:'pausado'}).eq('id',a.id));await organizerDashboard(routeVersion)}));
+  }
+  renderPerformance($('imp-performance'),listings,incoming,user);
+  for (const reservation of incoming) booking($('incoming'),reservation,true);
+  empty($('listings'),'Todavía no tienes eventos. Crea uno para enviarlo a revisión.');
+  empty($('incoming'),'Las reservas de tus eventos aparecerán aquí.');
 }
 function fillProfile(forListing=false) {
   for (const key of ['nombre','tipo','empresa','telefono','zona']) profile.elements[key].value=person?.[key]||'';
@@ -598,13 +570,37 @@ submit(profile,async (f,button)=>{
   } else if (target!=='#cuenta') location.hash=target;
   else await dashboard(routeVersion);
 });
-function pricing() {
-  const f=listing.elements,free=f.gratis.checked;
-  f.precio.disabled=free;f.instrucciones.required=!free;
-  const price=Number(f.precio.value)||0;
-  $('commission').textContent=free?'Actividad gratuita.':price?'Por entrada: comisión '+money(price*.15,f.moneda)+' · Neto '+money(price*.85,f.moneda):'Comisión del 15 % por venta confirmada.';
+let pricingVersion = 0;
+async function pricing() {
+  const version = ++pricingVersion;
+  const f = listing.elements;
+  const mode = f.modalidad.value;
+  const free = mode.startsWith('gratis_');
+  f.precio.disabled = free;
+  f.enlace_externo.disabled = mode !== 'pago_externo';
+  f.enlace_externo.required = !f.enlace_externo.disabled;
+  $('external-link-field').hidden = f.enlace_externo.disabled;
+  f.instrucciones.disabled = mode !== 'anterior';
+  f.instrucciones.required = !f.instrucciones.disabled;
+  $('legacy-instructions').hidden = f.instrucciones.disabled;
+  const summary = $('publication-price');
+  summary.textContent = {
+    gratis_reserva:'Publicación y reservas gratis.',
+    gratis_informativa:'Publicación gratis. El evento no requiere reserva.',
+    pago_externo:'Publicación gratis. El sitio oficial gestiona la venta.',
+    pago_interno:'Publicación gratis. El pago en línea aún no está disponible.',
+    anterior:'Publicación gratis. Se conservan las condiciones de las reservas anteriores.'
+  }[mode];
+  if (mode !== 'pago_interno' || !session || !f.precio.value || !f.precio.validity.valid) return;
+  const {data, error} = await db.rpc('simular_cargo_servicio',{precio:Number(f.precio.value)});
+  if (version !== pricingVersion || error || !data?.length) return;
+  const {organizador, cargo, total, tasa_pb} = data[0];
+  const porcentaje = new Intl.NumberFormat('es-VE',{style:'percent',maximumFractionDigits:2}).format(tasa_pb/10000);
+  summary.textContent += ' Simulación de una futura venta interna por entrada: organizador '
+    + money(organizador,f.moneda) + ' · Cargo al comprador (' + porcentaje + ') '
+    + money(cargo,f.moneda) + ' · Total del comprador ' + money(total,f.moneda) + '.';
 }
-for(const key of ['gratis','precio','moneda'])listing.elements[key].oninput=pricing;
+for(const key of ['modalidad','precio','moneda'])listing.elements[key].oninput=pricing;
 async function publish(id,version) {
   if(!session)return sign('#publicar'+(id?'/'+id:''));
   const needsProfile = !person || person.tipo==='cliente';
@@ -623,7 +619,8 @@ async function publish(id,version) {
   if(edit){
     for(const key of ['titulo','categoria','descripcion','municipio','direccion','precio','moneda','cupos','whatsapp','condiciones','instrucciones'])listing.elements[key].value=edit[key]??'';
     listing.elements.municipio.onchange();listing.elements.zona.value=edit.zona;listing.elements.fecha.value=localTime(edit.fecha_inicio);
-    listing.elements.gratis.checked=Number(edit.precio)===0;listing.elements.comision.checked=edit.comision_aceptada;
+    listing.elements.modalidad.value=edit.modalidad || (Number(edit.precio) === 0 ? 'gratis_reserva' : 'anterior');
+    listing.elements.enlace_externo.value=edit.enlace_externo || '';
   }
   listing.elements.fotos.required=!edit?.imagenes?.length;pricing();promotionAssistant.reset(!!edit?.imagenes?.length);
 }
@@ -633,9 +630,13 @@ submit(listing,async f=>{
   if(photos.length>5||photos.some(x=>!['image/jpeg','image/png','image/webp'].includes(x.type)||x.size>5242880))throw Error('Selecciona hasta cinco fotos JPG, PNG o WebP de 5 MB cada una.');
   const starts=new Date(f.fecha+':00-04:00');
   if(!(starts>Date.now()))throw Error('Selecciona una fecha futura.');
+  if (f.modalidad === 'anterior' && (!edit || edit.modalidad || Number(edit.precio) <= 0)) throw Error('Selecciona la modalidad del evento.');
+  const external = f.modalidad === 'pago_externo' ? officialSaleUrl(f.enlace_externo) : null;
+  if (f.modalidad === 'pago_externo' && !external) throw Error('Escribe un enlace HTTPS válido del sitio oficial.');
   const sale={titulo:f.titulo.trim(),descripcion:f.descripcion.trim(),categoria:f.categoria,municipio:f.municipio,zona:f.zona,
-    direccion:f.direccion.trim(),whatsapp:f.whatsapp.trim(),condiciones:f.condiciones.trim(),instrucciones:f.instrucciones.trim(),
-    precio:f.gratis?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),comision_aceptada:!!f.comision,fecha_inicio:starts.toISOString(),estado:'pendiente'};
+    direccion:f.direccion.trim(),whatsapp:f.whatsapp.trim(),condiciones:f.condiciones.trim(),instrucciones:f.instrucciones?.trim() ?? edit?.instrucciones ?? '',
+    modalidad:f.modalidad==='anterior'?null:f.modalidad,enlace_externo:external,
+    precio:f.modalidad.startsWith('gratis_')?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),fecha_inicio:starts.toISOString(),estado:'pendiente'};
   const old=edit;
   try{
     for(const file of photos){
@@ -648,7 +649,7 @@ submit(listing,async f=>{
     else await get(db.from('anuncios').insert({...sale,anunciante_id:session.user.id}).select('id').single());
   }catch(error){if(uploaded.length)await db.storage.from('anuncios').remove(uploaded);throw error}
   if(old?.imagenes?.length&&uploaded.length)await db.storage.from('anuncios').remove(old.imagenes);
-  location.hash='#cuenta';notify('Anuncio enviado a revisión.');
+  location.hash='#organizador';notify('Anuncio enviado a revisión.');
 });
 function editorAgenda(root, evento = {}) {
   const panel=el('details'), form=el('form',null,'compact');
@@ -676,8 +677,23 @@ function editorAgenda(root, evento = {}) {
   });
   root.append(panel);
 }
+const serviceFeeForm = $('service-fee');
+const serviceFeeStatus = $('service-fee-status');
+async function loadServiceFee(version) {
+  const {data, error} = await db.rpc('tasa_servicio_actual');
+  if (version !== routeVersion) return;
+  serviceFeeForm.elements.porcentaje.value = error ? '' : data / 100;
+  serviceFeeForm.querySelector('button').disabled = !!error;
+  serviceFeeStatus.textContent = error ? 'La configuración del cargo aún no está disponible.' : '';
+}
+submit(serviceFeeForm, async ({porcentaje}) => {
+  await get(db.rpc('configurar_tasa_servicio',{nueva_tasa_pb:Math.round(Number(porcentaje)*100)}));
+  await administration(routeVersion);
+  notify('Cargo por servicio actualizado.');
+});
 async function administration(version) {
   if(!admin)throw Error('Acceso restringido.');
+  void loadServiceFee(version);
   const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
   if(version!==routeVersion)return;
   for(const key of ['moderation','users','admin-bookings','audit','taxonomy-list'])$(key).replaceChildren();
@@ -697,7 +713,7 @@ async function administration(version) {
     }
   }
   for(const u of data.usuarios)row($('users'),u.nombre,[u.tipo,u.empresa,u.email,date(u.creado)].filter(Boolean).join(' · '));
-  for(const r of data.reservas)row($('admin-bookings'),listings.find(a=>a.id===r.anuncio_id)?.titulo||r.anuncio_id,r.estado+' · '+r.cantidad+' plazas · '+money(r.total,r.moneda)+' · '+(r.pagada?'Pago registrado · Comisión del 15 %: '+money(Number(r.total)*.15,r.moneda):Number(r.total)===0?'Gratis':'Pago pendiente'));
+  for(const r of data.reservas)row($('admin-bookings'),listings.find(a=>a.id===r.anuncio_id)?.titulo||r.anuncio_id,r.estado+' · '+r.cantidad+' plazas · '+money(r.total,r.moneda)+' · '+(r.pagada?'Pago registrado':Number(r.total)===0?'Gratis':'Pago pendiente'));
   for(const a of data.acciones)row($('audit'),a.accion,[a.objeto,a.detalle,date(a.fecha)].filter(Boolean).join(' · '));
   for(const [clase,items] of [['categoria',categories],['zona',zones]])for(const item of items){
     const box=row($('taxonomy-list'),item.nombre,[item.municipio,item.activa?'Activa':'Inactiva'].filter(Boolean).join(' · '));
@@ -813,6 +829,7 @@ submit($('password'),async f=>{
   location.hash='#cuenta';notify('Contraseña actualizada.');
 });
 $('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';clearReturn();await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
+$('organizer-logout').onclick=$('logout').onclick;
 function defaults() {
   const search=new URLSearchParams(location.search), f=filters.elements;
   for(const k of ['q','categoria','municipio','dia'])if(search.has(k))f[k].value=search.get(k);
@@ -838,12 +855,13 @@ async function route() {
   if(view!=='cuenta' && view!=='publicar') profileTarget='';
   if(view!=='clave'){$('password').reset();$('security-code').hidden=true;$('password').elements.nonce.required=false;}
   if (view==='buscar'||view==='actividad') publicView=location.hash||'#buscar';
-  if(!session&&['cuenta','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
+  if(!session&&['cuenta','organizador','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
   for(const page of ui)$(page).hidden=page!==view;
   if(view==='buscar')await search();
   else if(view==='actividad')await detail(id||'',version);
   else if(view==='cuenta')await dashboard(version);
+  else if(view==='organizador')await organizerDashboard(version);
   else if(view==='publicar')await publish(id,version);
   else if(view==='admin')await administration(version);
 }
@@ -852,7 +870,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
