@@ -1,4 +1,4 @@
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=responsive-2';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-tickets';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
 import {esEntradaLibre} from './entrada.js';
@@ -396,12 +396,11 @@ function booking(root,r,host) {
   if(r.total!==null)box.append(el('p',(Number(r.total)===0?'Gratis':money(r.total,r.moneda))+' · '+(r.pagada?'Pago recibido':Number(r.total)===0?'Sin cobro':'Pago por coordinar')));
   if(host && r.contacto) box.append(el('p','Correo del cliente: '+r.contacto));
   if(!host&&a?.whatsapp&&r.estado==='confirmada')box.append(el('p',a.instrucciones),link('Contactar por WhatsApp','https://wa.me/'+a.whatsapp.replace('+','')));
-  if (!host && r.estado === 'confirmada' && (!a?.fecha_inicio || Date.parse(a.fecha_inicio) > Date.now())) {
-    const details = el('details',null,'booking-details');
-    details.append(el('summary','Entrada'));
-    if (r.id) details.append(el('small','Referencia de reserva: '+r.id));
-    details.append(el('p','El código QR todavía no está disponible para esta reserva.'));
-    box.append(details);
+  if (!host && r.estado === 'confirmada' && Number(r.total) === 0) {
+    box.append(action('Ver mis entradas', () => {
+      selectAccountTab($('account-tab-entradas'));
+      $('account-panel-entradas').focus();
+    }));
   }
   const actions=el('div',null,'buttons');box.append(actions);
   function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await (host ? organizerDashboard(routeVersion) : dashboard(routeVersion))}));}
@@ -440,6 +439,65 @@ for (const [index, tab] of accountTabs.entries()) {
     accountTabs[target].focus();
   });
 }
+function renderTickets(result) {
+  const root = $('digital-tickets');
+  root.replaceChildren();
+  if (result.error) {
+    root.append(el('p','No pudimos cargar tus entradas. Vuelve a abrir Mi cuenta para intentarlo de nuevo.'));
+    return;
+  }
+  for (const ticket of result.data) {
+    const card = row(root,ticket.evento,[date(ticket.fecha_inicio),ticket.lugar].filter(Boolean).join(' · '));
+    card.append(el('p','Entrada gratuita '+ticket.numero+' · '+ticket.titular+' · '+ticket.estado));
+    if (ticket.estado !== 'Válida') continue;
+    const details = el('details'), summary = el('summary','Mostrar código QR');
+    details.append(summary,el('p',ticket.codigo,'ticket-reference'));
+    card.append(details);
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.querySelector('img') || typeof globalThis.qrcode !== 'function') return;
+      const code = globalThis.qrcode(0,'M');
+      code.addData(ticket.codigo);
+      code.make();
+      const svg = code.createSvgTag({cellSize:6,margin:24,scalable:true});
+      const source = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      const image = el('img',null,'ticket-code');
+      image.src = source;
+      image.width = 192;
+      image.height = 192;
+      image.alt = 'Código QR de la entrada '+ticket.numero;
+      const download = link('Descargar código QR',source,'button secondary');
+      download.download = 'entrada-'+ticket.codigo+'.svg';
+      details.append(image,download);
+    });
+  }
+  empty(root,'Tus entradas aparecerán aquí al confirmar una reserva.');
+}
+const validation = $('ticket-validation');
+submit(validation, async ({evento,codigo}) => {
+  const status = $('validation-result');
+  status.textContent = '';
+  const token = codigo.trim().toLowerCase();
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(token)) {
+    status.textContent = 'Revisa el código de la entrada.';
+    return;
+  }
+  const {data,error} = await db.rpc('validar_entrada',{evento,codigo:token});
+  if (error) {
+    status.textContent = error.code === 'P0001' ? error.message : 'No se pudo validar la entrada. Inténtalo de nuevo.';
+    return;
+  }
+  validation.elements.codigo.value = '';
+  status.textContent = 'Entrada validada · '+date(data);
+});
+function setValidationEvents(listings) {
+  const select = validation.elements.evento;
+  const previous = select.value;
+  const active = listings.filter(event => event.estado === 'publicado');
+  select.replaceChildren(new Option('Selecciona un evento',''),...active.map(event => new Option(event.titulo,event.id)));
+  if (active.some(event => event.id === previous)) select.value = previous;
+  validation.querySelector('button').disabled = active.length === 0;
+  $('validation-result').textContent = active.length ? '' : 'Publica un evento para poder validar sus entradas.';
+}
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -447,9 +505,10 @@ async function dashboard(version) {
   $('account-email').textContent=session.user.email||'No disponible';
   fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
-  const [fav,bookings]=await Promise.all([
+  const [fav,bookings,tickets]=await Promise.all([
     get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes,modalidad)').eq('usuario_id',user).order('creado',{ascending:false})),
-    get(db.rpc('minhas_reservas'))
+    get(db.rpc('minhas_reservas')),
+    db.rpc('mis_entradas')
   ]);
   if(version!==routeVersion)return;
   if(version!==routeVersion||session?.user.id!==user)return;
@@ -482,6 +541,7 @@ async function dashboard(version) {
   for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
 
   empty($('account-payments'),'Todavía no tienes reservas de pago.');
+  renderTickets(tickets);
   const avisos=$('notificaciones');
   const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));
   if(version!==routeVersion||session?.user.id!==user)return;
@@ -495,6 +555,26 @@ async function dashboard(version) {
   }
   empty(avisos,'Todavía no tienes notificaciones.');
 
+}
+function exportReservations(reservations) {
+  function cell(value) {
+    const text = String(value ?? '');
+    const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'"+text : text;
+    return '"'+safe.replaceAll('"','""')+'"';
+  }
+  const lines = [
+    ['Reserva','Evento','Fecha de registro','Cantidad','Estado','Importe registrado','Moneda','Pago registrado'],
+    ...reservations.map(reservation => [
+      reservation.id,reservation.anuncio?.titulo,reservation.creado,reservation.cantidad,
+      reservation.estado,reservation.total,reservation.moneda,reservation.pagada ? 'Sí' : 'No'
+    ])
+  ];
+  const csv = lines.map(line => line.map(cell).join(',')).join('\r\n');
+  const source = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  const download = link('Descargar reservas',source);
+  download.download = 'reservas-muevete-hoy.csv';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(source),1000);
 }
 async function organizerDashboard(version) {
   if (!person || person.tipo === 'cliente') {
@@ -511,7 +591,8 @@ async function organizerDashboard(version) {
   if (version !== routeVersion || session?.user.id !== user) return;
   const events = new Set(listings.map(event => event.id));
   const incoming = bookings.filter(reservation => events.has(reservation.anuncio_id));
-  for (const key of ['listings','incoming']) $(key).replaceChildren();
+  for (const key of ['listings','incoming','organizer-export']) $(key).replaceChildren();
+  if (incoming.length) $('organizer-export').append(action('Descargar reservas (CSV)',()=>exportReservations(incoming)));
   for(const a of listings){
     const free=counts.find(x=>x.anuncio===a.id)?.libres;
     const box=row($('listings'),a.titulo,a.estado+' · '+(free??0)+' de '+a.cupos+' cupos libres'+(a.motivo?' · '+a.motivo:''));
@@ -520,6 +601,7 @@ async function organizerDashboard(version) {
     if(a.estado==='publicado')box.append(action('Pausar',async()=>{await get(db.from('anuncios').update({estado:'pausado'}).eq('id',a.id));await organizerDashboard(routeVersion)}));
   }
   renderPerformance($('imp-performance'),listings,incoming,user);
+  setValidationEvents(listings);
   for (const reservation of incoming) booking($('incoming'),reservation,true);
   empty($('listings'),'Todavía no tienes eventos. Crea uno para enviarlo a revisión.');
   empty($('incoming'),'Las reservas de tus eventos aparecerán aquí.');
@@ -597,8 +679,8 @@ async function pricing() {
   const {organizador, cargo, total, tasa_pb} = data[0];
   const porcentaje = new Intl.NumberFormat('es-VE',{style:'percent',maximumFractionDigits:2}).format(tasa_pb/10000);
   summary.textContent += ' Simulación de una futura venta interna por entrada: organizador '
-    + money(organizador,f.moneda) + ' · Cargo al comprador (' + porcentaje + ') '
-    + money(cargo,f.moneda) + ' · Total del comprador ' + money(total,f.moneda) + '.';
+    + money(organizador,f.moneda.value) + ' · Cargo al comprador (' + porcentaje + ') '
+    + money(cargo,f.moneda.value) + ' · Total del comprador ' + money(total,f.moneda.value) + '.';
 }
 for(const key of ['modalidad','precio','moneda'])listing.elements[key].oninput=pricing;
 async function publish(id,version) {

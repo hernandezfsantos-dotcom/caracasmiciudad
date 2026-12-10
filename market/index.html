@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
+<link rel="icon" href="../assets/sVyq4Ch9WswlN9NV11rT8sWNI.png">
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=service-fee-1">
+<link rel="stylesheet" href="market.css?v=20261210-tickets">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -100,15 +101,20 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <div class="customer-heading"><h1>Mi cuenta</h1><div class="buttons"><a class="button customer-discover" href="#buscar">Descubrir actividades</a><a id="organizer-link" class="button secondary" href="#organizador" hidden>Panel del organizador</a><button id="logout" class="secondary" type="button">Cerrar sesión</button></div></div>
 <div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
+  <button type="button" role="tab" id="account-tab-entradas" aria-controls="account-panel-entradas" aria-selected="false" tabindex="-1">Mis entradas</button>
   <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Pagos</button>
   <button type="button" role="tab" id="account-tab-favoritos" aria-controls="account-panel-favoritos" aria-selected="false" tabindex="-1">Favoritos</button>
   <button type="button" role="tab" id="account-tab-avisos" aria-controls="account-panel-avisos" aria-selected="false" tabindex="-1">Notificaciones</button>
+  <button type="button" role="tab" id="account-tab-soporte" aria-controls="account-panel-soporte" aria-selected="false" tabindex="-1">Ayuda y soporte</button>
   <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Perfil y seguridad</button>
 </div>
 <section class="account-panel" id="account-panel-reservas" role="tabpanel" aria-labelledby="account-tab-reservas" tabindex="0">
 <h2>Próximas reservas</h2>
 <div id="upcoming"></div>
 <h2>Historial</h2><div id="history"></div>
+</section>
+<section class="account-panel" id="account-panel-entradas" role="tabpanel" aria-labelledby="account-tab-entradas" tabindex="0" hidden>
+<h2>Mis entradas</h2><div id="digital-tickets"></div>
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
   <h2>Mis pagos</h2>
@@ -120,6 +126,9 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </section>
 <section class="account-panel" id="account-panel-avisos" role="tabpanel" aria-labelledby="account-tab-avisos" tabindex="0" hidden>
 <div id="notificaciones"></div>
+</section>
+<section class="account-panel" id="account-panel-soporte" role="tabpanel" aria-labelledby="account-tab-soporte" tabindex="0" hidden>
+<h2>Ayuda y soporte</h2><a href="../web/ayuda.html">Consultar la ayuda de Muévete.hoy</a>
 </section>
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
@@ -141,7 +150,15 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <h2>Mis eventos</h2><div id="listings"></div>
 <div class="imp-panel"><h2>Impulsa tu evento</h2><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div>
 <details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
-<h2>Reservas recibidas</h2><div id="incoming"></div>
+<details><summary>Validar entradas QR</summary>
+<form id="ticket-validation" class="compact">
+<label>Evento<select name="evento" required></select></label>
+<label>Código de entrada<input name="codigo" required minlength="36" maxlength="36" autocomplete="off" spellcheck="false"></label>
+<button>Validar entrada</button>
+</form>
+<p id="validation-result" role="status"></p>
+</details>
+<h2>Reservas recibidas</h2><div id="organizer-export" class="buttons"></div><div id="incoming"></div>
 </section>
 <section id="publicar" hidden>
 <h1 id="listing-title">Crear anuncio</h1>
@@ -190,6 +207,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-service-fee"></script>
+<script src="vendor/qrcode-generator-1.4.4.js" defer></script>
+<script type="module" src="market.js?v=20261210-tickets"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

@@ -180,3 +180,10 @@ textarea{resize:vertical}
   #cuenta .account-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; }
   #cuenta .account-tabs button { text-align:center; }
 }
+
+.ticket-code {
+  display:block;
+  width:min(100%, 12rem);
+  height:auto;
+}
+.ticket-reference { overflow-wrap:anywhere; }
