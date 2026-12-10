@@ -141,7 +141,7 @@ textarea{resize:vertical}
 /* Account security controls: preserve existing visual language. */
 #email-details,#security-code{min-width:0;overflow-wrap:anywhere}#account-email-change{max-width:640px;margin-top:.75rem}#account-email-change small,#security-code small{color:var(--muted);line-height:1.5}#security-code{grid-column:1/-1;background:#fff9e6;border:1px solid #e9b330;border-radius:10px;padding:.85rem}#security-code[hidden]{display:none!important}#account-email-change button,#request-security-code{min-height:44px;white-space:normal}#account-email{overflow-wrap:anywhere}
 
-:is(#cuenta,#organizador) .customer-heading {
+#cuenta .customer-heading {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -149,7 +149,7 @@ textarea{resize:vertical}
   gap:.75rem;
   padding:clamp(1rem, 3vw, 2rem) 0;
 }
-:is(#cuenta,#organizador) .customer-heading h1 { margin:0; }
+#cuenta .customer-heading h1 { margin:0; }
 #cuenta .customer-discover {
   background:#ffca00;
   border-color:#ffca00;
@@ -180,10 +180,82 @@ textarea{resize:vertical}
   #cuenta .account-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; }
   #cuenta .account-tabs button { text-align:center; }
 }
-
-.ticket-code {
-  display:block;
-  width:min(100%, 12rem);
-  height:auto;
+#cuenta .customer-breakdown {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  gap:.4rem .8rem;
+  max-width:32rem;
+  padding:.75rem;
+  border-radius:.55rem;
+  background:#faf9f7;
+  font-size:.9rem;
 }
-.ticket-reference { overflow-wrap:anywhere; }
+#cuenta .customer-breakdown dd { margin:0; text-align:right; }
+#cuenta .customer-breakdown :is(dt,dd):nth-last-child(-n+2) {
+  padding-top:.35rem;
+  border-top:1px solid var(--line);
+  font-weight:700;
+}
+
+#cuenta .demo-booking {
+  margin:1rem 0;
+  padding:clamp(.85rem, 2.5vw, 1.25rem);
+  border:1px solid var(--line);
+  border-radius:1rem;
+}
+#cuenta .demo-label, #cuenta .demo-event {
+  display:flex;
+  align-items:center;
+  gap:.65rem 1rem;
+  flex-wrap:wrap;
+}
+#cuenta .demo-label { margin-bottom:.9rem; }
+#cuenta .demo-label button { margin-inline-start:auto; }
+#cuenta .demo-event img {
+  width:min(30%, 230px);
+  height:auto;
+  aspect-ratio:2/1;
+  object-fit:cover;
+  border-radius:.6rem;
+}
+#cuenta .demo-booking h3 { margin:.1rem 0 .45rem; }
+#cuenta .demo-event p { margin:.2rem 0; color:var(--muted); }
+#cuenta .demo-event-actions {
+  display:grid;
+  justify-items:end;
+  gap:.65rem;
+  margin-inline-start:auto;
+}
+#cuenta .demo-paid {
+  background:#e9f2e8;
+  color:#183e25;
+  border-radius:.5rem;
+  font-weight:700;
+  padding:.35rem .65rem;
+}
+#cuenta .demo-primary { background:#ffca00; border-color:#ffca00; color:#171717; }
+#cuenta .demo-ticket {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr);
+  gap:1rem;
+  border:1px solid var(--line);
+  border-radius:.8rem;
+  padding:clamp(.85rem, 2vw, 1.2rem);
+  margin-top:1rem;
+}
+#cuenta .demo-code {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  border-inline-end:1px solid var(--line);
+}
+#cuenta .demo-code svg { width:min(100%, 150px); }
+#cuenta .demo-ticket .customer-breakdown { max-width:none; }
+#demo-payment-dialog { width:min(92vw, 28rem); border:1px solid var(--line); border-radius:1rem; }
+#demo-payment-dialog::backdrop { background:#0008; }
+@media (max-width:620px) {
+  #cuenta .demo-ticket { grid-template-columns:minmax(0, 1fr); }
+  #cuenta .demo-code { border-inline-end:0; border-bottom:1px solid var(--line); padding-bottom:.75rem; }
+  #cuenta .demo-event img { width:100%; }
+  #cuenta .demo-event-actions { justify-items:start; margin-inline-start:0; }
+}

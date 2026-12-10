@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
-<link rel="icon" href="../assets/sVyq4Ch9WswlN9NV11rT8sWNI.png">
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261210-tickets">
+<link rel="stylesheet" href="market.css?v=account-demo-1">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -98,45 +97,64 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </dialog>
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
-<div class="customer-heading"><h1>Mi cuenta</h1><div class="buttons"><a class="button customer-discover" href="#buscar">Descubrir actividades</a><a id="organizer-link" class="button secondary" href="#organizador" hidden>Panel del organizador</a><button id="logout" class="secondary" type="button">Cerrar sesión</button></div></div>
+<div class="customer-heading"><h1>Mi cuenta</h1><div class="buttons"><a class="button customer-discover" href="#buscar">Descubrir actividades</a><button id="logout" class="secondary" type="button">Cerrar sesión</button></div></div>
 <div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
-  <button type="button" role="tab" id="account-tab-entradas" aria-controls="account-panel-entradas" aria-selected="false" tabindex="-1">Mis entradas</button>
   <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Pagos</button>
   <button type="button" role="tab" id="account-tab-favoritos" aria-controls="account-panel-favoritos" aria-selected="false" tabindex="-1">Favoritos</button>
   <button type="button" role="tab" id="account-tab-avisos" aria-controls="account-panel-avisos" aria-selected="false" tabindex="-1">Notificaciones</button>
-  <button type="button" role="tab" id="account-tab-soporte" aria-controls="account-panel-soporte" aria-selected="false" tabindex="-1">Ayuda y soporte</button>
   <button type="button" role="tab" id="account-tab-perfil" aria-controls="account-panel-perfil" aria-selected="false" tabindex="-1">Perfil y seguridad</button>
 </div>
 <section class="account-panel" id="account-panel-reservas" role="tabpanel" aria-labelledby="account-tab-reservas" tabindex="0">
 <h2>Próximas reservas</h2>
 <div id="upcoming"></div>
+<button type="button" class="secondary" id="demo-start" aria-expanded="false" aria-controls="demo-booking">Probar una reserva de ejemplo</button>
+<article class="demo-booking" id="demo-booking" hidden>
+  <div class="demo-label"><strong>Demostración</strong><small>Sin cargos. Entrada de ejemplo.</small><button type="button" class="secondary" id="demo-exit">Salir de la demo</button></div>
+  <div class="demo-event">
+    <img src="../assets/impulsa-concierto.webp" alt="" width="940" height="365" loading="lazy">
+    <div><h3>Concierto al aire libre</h3><p>Sáb. 19 dic. · 7:00 p. m.</p><p>Caracas · 1 entrada</p></div>
+    <div class="demo-event-actions"><span class="demo-paid">Pago confirmado</span><button type="button" class="demo-primary" id="demo-ticket-toggle" aria-expanded="true" aria-controls="demo-ticket">Ver entrada QR</button></div>
+  </div>
+  <div class="demo-ticket" id="demo-ticket">
+    <div class="demo-code">
+      <h3>Entrada digital</h3>
+      <svg viewBox="0 0 29 29" role="img" aria-label="Código QR de demostración" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z" fill="#171717"/></svg>
+      <small>QR de ejemplo</small>
+    </div>
+    <div>
+      <h3>Resumen del pago</h3>
+      <div id="demo-breakdown"></div>
+      <div class="buttons"><button type="button" class="secondary" data-demo-receipt>Descargar comprobante</button><button type="button" class="secondary" id="demo-open-payments">Ver pago</button></div>
+    </div>
+  </div>
+</article>
 <h2>Historial</h2><div id="history"></div>
 </section>
-<section class="account-panel" id="account-panel-entradas" role="tabpanel" aria-labelledby="account-tab-entradas" tabindex="0" hidden>
-<h2>Mis entradas</h2><div id="digital-tickets"></div>
-</section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
-  <h2>Mis pagos</h2>
+  <div id="demo-payments" class="demo-booking">
+    <h2>Demostración de pago</h2>
+    <p>Concierto al aire libre · 1 entrada · Simulación sin cargos</p>
+    <dl id="demo-payment-breakdown" class="customer-breakdown"><dt>Importe para el organizador</dt><dd>17,00 USD</dd><dt>Comisión de Muévete.hoy (15 %, incluida)</dt><dd>3,00 USD</dd><dt>Total de prueba</dt><dd>20,00 USD</dd></dl>
+    <div class="buttons">
+      <button type="button" class="secondary" id="demo-methods">Métodos de pago</button>
+      <button type="button" class="demo-primary" id="demo-pay">Simular pago</button>
+      <button type="button" class="secondary" data-demo-receipt hidden>Descargar comprobante</button>
+    </div>
+  </div>
   <div id="account-payments"></div>
-  <p>El pago en línea todavía no está disponible.</p>
+  <div class="buttons" role="group" aria-label="Acciones de pago" aria-describedby="account-payment-status">
+    <button class="secondary" type="button" disabled>Métodos de pago</button>
+    <button type="button" disabled>Pagar reserva</button>
+    <button class="secondary" type="button" disabled>Descargar comprobante</button>
+  </div>
+  <p id="account-payment-status"><small>Estas opciones se habilitarán cuando se active el pago en línea.</small></p>
 </section>
 <section class="account-panel" id="account-panel-favoritos" role="tabpanel" aria-labelledby="account-tab-favoritos" tabindex="0" hidden>
 <div id="favorites" class="cards"></div>
 </section>
 <section class="account-panel" id="account-panel-avisos" role="tabpanel" aria-labelledby="account-tab-avisos" tabindex="0" hidden>
 <div id="notificaciones"></div>
-</section>
-<section class="account-panel" id="account-panel-soporte" role="tabpanel" aria-labelledby="account-tab-soporte" tabindex="0" hidden>
-<h2>Ayuda y soporte</h2><a href="../web/ayuda.html">Consultar la ayuda de Muévete.hoy</a>
-<form id="support-request" class="compact">
-<label>Motivo<select name="tipo"><option value="soporte">Consulta sobre mi cuenta o reserva</option><option value="reembolso">Solicitud de reembolso</option></select></label>
-<label id="support-booking-field" hidden>Reserva pagada<select name="reserva" disabled></select></label>
-<p id="support-booking-note" hidden>El equipo revisará tu solicitud según las condiciones de la reserva.</p>
-<label>Mensaje<textarea name="texto" minlength="10" maxlength="1500" rows="4" required></textarea></label>
-<button disabled>Enviar solicitud</button>
-</form>
-<p id="support-status" role="status"></p><div id="support-history"></div>
 </section>
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
@@ -150,27 +168,26 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label><span id="profile-zone-label">Zona habitual</span><input name="zona" maxlength="80"></label>
 <div class="full buttons"><button type="submit" id="profile-save">Guardar perfil</button><button type="submit" class="secondary" id="profile-publish" hidden>Guardar y continuar al anuncio</button></div>
 </form></details></div>
-</section>
-</section>
-<section id="organizador" hidden>
-<div class="customer-heading"><h1>Panel del organizador</h1><div class="buttons"><a class="button secondary" href="#cuenta">Mi cuenta</a><button type="button" class="secondary" id="organizer-logout">Cerrar sesión</button></div></div>
-<a class="button" href="#publicar">Crear evento</a>
-<h2>Mis eventos</h2><div id="listings"></div>
-<div class="imp-panel"><h2>Impulsa tu evento</h2><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div>
-<details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
-<details><summary>Validar entradas QR</summary>
-<form id="ticket-validation" class="compact">
-<label>Evento<select name="evento" required></select></label>
-<label>Código de entrada<input name="codigo" required minlength="36" maxlength="36" autocomplete="off" spellcheck="false"></label>
-<button>Validar entrada</button>
-</form>
-<p id="validation-result" role="status"></p>
+<details><summary>Área de organizador</summary>
+<a class="button secondary" href="#publicar">Publicar una experiencia</a>
+<details><summary>Mis anuncios</summary><div id="listings"></div></details><div class="imp-panel"><h2>Impulsa tu evento</h2><p>Consejos gratuitos para mejorar tus anuncios.</p><a class="button secondary" href="../web/impulsa.html">Descubrir consejos</a></div><details class="imp-panel"><summary>Rendimiento de mis eventos</summary><div id="imp-performance"></div></details>
+<details><summary>Reservas recibidas</summary><div id="incoming"></div></details>
 </details>
-<h2>Reservas recibidas</h2><div id="organizer-export" class="buttons"></div><div id="incoming"></div>
+
+</section>
+<dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title">
+  <h2 id="demo-payment-title">Simular pago</h2>
+  <p>Concierto al aire libre · 1 entrada · 20,00 USD</p>
+  <form method="dialog" class="compact">
+    <label>Método de pago<select><option>Pago Móvil (simulación)</option></select></label>
+    <small>Esta operación es ficticia y no hace ningún cargo.</small>
+    <div class="buttons"><button class="secondary" value="cancel">Volver</button><button class="demo-primary" id="demo-confirm" value="paid">Confirmar pago de prueba</button></div>
+  </form>
+</dialog>
 </section>
 <section id="publicar" hidden>
 <h1 id="listing-title">Crear anuncio</h1>
-<p>Publicar es gratis. Consulta la revisión de tu evento en el <a href="#organizador">Panel del organizador</a>.</p>
+<p>Publica actividades en Caracas. Puedes consultar la revisión del anuncio en <a href="#cuenta">Mi cuenta</a>.</p>
 <div id="listing-profile-slot" hidden></div>
 <form id="listing">
 <fieldset><legend>Información del evento</legend>
@@ -187,28 +204,18 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Condiciones de participación<textarea name="condiciones" maxlength="1200"></textarea></label>
 </fieldset>
 <fieldset><legend>Entradas y pago</legend>
-<label>Modalidad<select name="modalidad" required>
-<option value="gratis_reserva">Gratis con reserva</option>
-<option value="gratis_informativa">Gratis sin reserva</option>
-<option value="pago_interno">De pago con venta interna</option>
-<option value="pago_externo">De pago en el sitio oficial</option>
-<option value="anterior" hidden>Venta de pago registrada anteriormente</option>
-</select></label>
+<label class="check"><input type="checkbox" name="gratis"> Actividad gratuita</label>
 <label>Precio por persona<input name="precio" type="number" min=".01" max="100000000" step=".01" required></label>
 <label>Moneda<select name="moneda"><option>USD</option><option>VES</option></select></label>
 <label>Cupos totales<input name="cupos" type="number" min="1" max="5000" required></label>
-<label class="full" id="external-link-field" hidden>Sitio oficial de venta<input name="enlace_externo" type="url" maxlength="1200" placeholder="https://"></label>
-<label class="full" id="legacy-instructions" hidden>Información registrada para coordinar el pago<textarea name="instrucciones" maxlength="1200"></textarea></label>
-<p id="publication-price" class="full"></p>
+<label class="full">Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
+<p id="commission" class="full"></p>
+<label class="check full"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
 </fieldset><div class="full"><button type="submit" id="listing-submit">Enviar a revisión</button><p id="listing-profile-required" hidden><small>Guarda el perfil de organizador para poder enviar el anuncio.</small></p></div>
 </form></section>
 <section id="admin" hidden>
 <h1>Administración</h1><p id="stats"></p>
-<details><summary>Cargo por servicio</summary>
-<form id="service-fee" class="compact"><label>Porcentaje del cargo al comprador<input name="porcentaje" type="number" min="0" max="100" step="0.01" required></label><p>Se aplica a las futuras ventas internas. Las reservas existentes conservan sus condiciones.</p><button disabled>Guardar cargo</button></form>
-<p id="service-fee-status" role="status"></p></details>
 <h2>Anuncios y moderación</h2><div id="moderation"></div>
-<details><summary>Solicitudes de soporte y reembolso</summary><div id="admin-support"></div></details>
 <details><summary>Personas registradas</summary><div id="users"></div></details>
 <details><summary>Reservas</summary><div id="admin-bookings"></div></details>
 <details><summary>Categorías, municipios y zonas</summary>
@@ -216,7 +223,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script src="vendor/qrcode-generator-1.4.4.js" defer></script>
-<script type="module" src="market.js?v=20261210-support"></script>
+<script type="module" src="market.js?v=20261210-payment-visible-v2"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
