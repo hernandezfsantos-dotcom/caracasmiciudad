@@ -432,8 +432,8 @@ const demoDialog = $('demo-payment-dialog');
 const demoStart = $('demo-start');
 const demoPayments = $('demo-payments');
 const demoPaymentDescription = demoPayments.querySelector('p');
-const demoPaymentBreakdown = paymentBreakdown(20,'USD');
-demoPaymentDescription.after(demoPaymentBreakdown);
+const demoPaymentBreakdown = $('demo-payment-breakdown') || paymentBreakdown(20,'USD');
+if (!demoPaymentBreakdown.isConnected) demoPaymentDescription.after(demoPaymentBreakdown);
 function toggleDemoTicket(show) {
   demoTicket.hidden = !show;
   demoToggle.setAttribute('aria-expanded', String(show));
