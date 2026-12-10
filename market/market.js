@@ -1,4 +1,4 @@
-import {attachPoster,readDraft,saveDraft,deleteDraft} from './organizer-tools.js';
+import {attachPoster,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261210-organizer-fixes';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
@@ -20,7 +20,7 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador(?:\/(?:reservas|ingresos))?|publicar(?:\/[a-f0-9-]{36})?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador(?:\/(?:reservas|ingresos))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -74,11 +74,14 @@ function action(text,fn) {
   return b;
 }
 function submit(form,fn) {
+  let submitting = false;
   form.onsubmit = async event => {
     event.preventDefault();
     const b = event.submitter;
+    if (submitting || b?.disabled) return;
+    submitting = true;
     if (b) b.disabled = true;
-    try { await fn(selected(form), b); } catch(e) { feedback(e); } finally { if(b) b.disabled = false; }
+    try { await fn(selected(form), b); } catch(e) { feedback(e); } finally { submitting = false; if(b) b.disabled = false; }
   };
 }
 function setOptions(select, choices, empty) {
@@ -693,9 +696,9 @@ const stepNames = ['Datos del evento','Fecha y lugar','Entradas y revisión'];
 let listingStep = 0;
 let stagedPhotos = [];
 let posterCover = null;
+let openedDraft = null;
 const poster = attachPoster(listing,selection=>{
   posterCover = selection;
-  $('poster-cover-message').textContent = 'El cartel se usará como portada.';
   updatePhotoRequirement();
 });
 const draftButton = $('listing-draft');
@@ -710,34 +713,60 @@ function listingStepTo(index) {
 }
 function validateListingStep(index) {
   const invalid = [...listingSteps[index].querySelectorAll('input,select,textarea')].find(field=>!field.validity.valid);
-  if (!invalid) return true;
+  const start = listing.elements.fecha;
+  const badDate = index === 1 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
+  if (!invalid && !badDate) return true;
   listingStepTo(index);
-  invalid.reportValidity();
+  if (invalid) invalid.reportValidity();
+  else {
+    start.focus();
+    notify('Selecciona una fecha futura.');
+  }
   return false;
 }
 $('listing-next').onclick = () => {
   if (!validateListingStep(listingStep)) return;
   listingStepTo(listingStep+1);
-  $('listing-progress-label').scrollIntoView({block:'nearest'});
+  $('listing-progress-label').focus();
 };
-$('listing-back').onclick = () => listingStepTo(listingStep-1);
+$('listing-back').onclick = () => { listingStepTo(listingStep-1); $('listing-progress-label').focus(); };
 function updatePhotoRequirement() {
   listing.elements.fotos.required = !edit?.imagenes?.length && !posterCover && !stagedPhotos.length;
+  $('remove-poster').hidden = !posterCover;
+  $('poster-cover-message').textContent = posterCover ? 'El cartel se usará como portada.' :
+    stagedPhotos.length ? 'Fotos recuperadas del borrador.' : '';
 }
+$('remove-poster').onclick = () => {
+  posterCover = null;
+  updatePhotoRequirement();
+  $('open-poster').focus();
+};
 listing.elements.fotos.addEventListener('change',()=>{
   if (listing.elements.fotos.files.length) stagedPhotos = [];
   updatePhotoRequirement();
 });
+const sameDraft = (current, opened) => !!(current && opened && (
+  current.revision ? current.revision === opened.revision
+    : !opened.revision && current.id === opened.id && JSON.stringify(current.fields) === JSON.stringify(opened.fields)
+));
 const draftFields = ['titulo','categoria','descripcion','municipio','zona','direccion','fecha','whatsapp','condiciones','modalidad','precio','moneda','cupos','instrucciones'];
 draftButton.onclick = async () => {
   if (!session) return;
+  const user = session.user.id;
+  const version = routeVersion;
+  const draft = {
+    id:edit?.id || null, revision:crypto.randomUUID(),
+    fields:Object.fromEntries(draftFields.map(key=>[key,listing.elements[key].value])),
+    step:listingStep,photos:[...listing.elements.fotos.files,...stagedPhotos],cover:posterCover
+  };
   draftButton.disabled = true;
   try {
-    const previous = await readDraft(session.user.id);
-    if (previous && (previous.id || null) !== (edit?.id || null)
+    const previous = await readDraft(user);
+    if (version !== routeVersion || session?.user.id !== user) return;
+    if (previous && !sameDraft(previous,openedDraft)
         && !confirm('Ya tienes otro borrador en este dispositivo. ¿Quieres reemplazarlo?')) return;
-    const fields = Object.fromEntries(draftFields.map(key=>[key,listing.elements[key].value]));
-    await saveDraft(session.user.id,{id:edit?.id || null,fields,step:listingStep,photos:[...listing.elements.fotos.files,...stagedPhotos],cover:posterCover});
+    await saveDraft(user,draft);
+    if (version !== routeVersion || session?.user.id !== user) return;
     notify('Borrador guardado en este dispositivo.');
     location.hash = '#organizador';
   } catch {
@@ -765,18 +794,21 @@ function pricing() {
 for (const key of ['modalidad','precio','moneda']) listing.elements[key].oninput = pricing;
 async function publish(id,version) {
   if(!session)return sign('#publicar'+(id?'/'+id:''));
+  const fresh = id === 'nuevo';
+  if (fresh) id = null;
+  const user = session.user.id;
   const needsProfile = !person || person.tipo==='cliente';
   moveProfileToListing(needsProfile);
   if (needsProfile) {
     $('profile-details').open=true;
     fillProfile(true);
   }
-  listing.hidden=!!id;
+  listing.hidden=true;
   const [result,draft] = await Promise.all([
-    id ? get(db.from('anuncios').select('*').eq('id',id).eq('anunciante_id',session.user.id).maybeSingle()) : null,
-    readDraft(session.user.id).catch(()=>null)
+    id ? get(db.from('anuncios').select('*').eq('id',id).eq('anunciante_id',user).maybeSingle()) : null,
+    fresh ? null : readDraft(user).catch(()=>null)
   ]);
-  if(version!==routeVersion)return;
+  if(version!==routeVersion || session?.user.id!==user)return;
   if(id&&!result)throw Error('Anuncio no disponible.');
   listing.reset();populate(listing,false);edit=result;
   $('listing-title').textContent=edit?'Editar evento':'Publicar evento';
@@ -787,6 +819,7 @@ async function publish(id,version) {
     listing.elements.modalidad.value=Number(edit.precio)===0?'gratis':'pago';listing.elements.comision.checked=edit.comision_aceptada;
   }
   const matchingDraft = draft && draft.id === (edit?.id || null) ? draft : null;
+  openedDraft = matchingDraft;
   stagedPhotos = matchingDraft?.photos || [];
   posterCover = matchingDraft?.cover || null;
   if (matchingDraft) {
@@ -794,14 +827,16 @@ async function publish(id,version) {
     listing.elements.municipio.onchange();
     listing.elements.zona.value = matchingDraft.fields.zona || '';
   }
-  $('poster-cover-message').textContent = posterCover ? 'El cartel se usará como portada.' :
-    stagedPhotos.length ? 'Fotos recuperadas del borrador.' : '';
-  poster.reset(posterCover?.photo ? ()=>posterCover.photo : edit?.imagenes?.[0] ? async()=>{
-    const {signedUrl} = await get(db.storage.from('anuncios').createSignedUrl(edit.imagenes[0],120));
+  const existingImage = edit?.imagenes?.[0];
+  poster.reset(async()=>{
+    if (posterCover?.photo) return posterCover.photo;
+    if (stagedPhotos[0]) return stagedPhotos[0];
+    if (!existingImage) return null;
+    const {signedUrl} = await get(db.storage.from('anuncios').createSignedUrl(existingImage,120));
     const response = await fetch(signedUrl);
     if (!response.ok) throw Error('Foto no disponible.');
     return response.blob();
-  } : null,posterCover?.format);
+  },posterCover?.format);
   updatePhotoRequirement();
   listingStepTo(matchingDraft?.step ?? 0);
   pricing();
@@ -810,31 +845,37 @@ async function publish(id,version) {
 submit(listing,async f=>{
   if (!session || !person || person.tipo==='cliente') throw Error('Guarda tu perfil de organizador antes de enviar el anuncio.');
   if (listingStep !== listingSteps.length-1 || !listingSteps.every((_,index)=>validateListingStep(index))) return;
+  const user = session.user.id, version = routeVersion, old = edit, draft = openedDraft;
   const selectedPhotos = [...listing.elements.fotos.files,...stagedPhotos];
-  const photos = posterCover ? [await poster.renderCover(posterCover),...selectedPhotos] : selectedPhotos;
+  const selectedCover = posterCover;
+  const starts = new Date(f.fecha+':00-04:00');
+  const photos = selectedCover ? [await poster.renderCover(selectedCover,{title:f.titulo,start:starts}),...selectedPhotos] : selectedPhotos;
+  if (version !== routeVersion || session?.user.id !== user) return;
   const uploaded = [];
   if(photos.length>5||photos.some(x=>!['image/jpeg','image/png','image/webp'].includes(x.type)||x.size>5242880))throw Error('Selecciona hasta cinco fotos JPG, PNG o WebP de 5 MB cada una.');
-  const starts=new Date(f.fecha+':00-04:00');
-  if(!(starts>Date.now()))throw Error('Selecciona una fecha futura.');
   const sale={titulo:f.titulo.trim(),descripcion:f.descripcion.trim(),categoria:f.categoria,municipio:f.municipio,zona:f.zona,
     direccion:f.direccion.trim(),whatsapp:f.whatsapp.trim(),condiciones:f.condiciones.trim(),instrucciones:f.instrucciones.trim(),
     precio:f.modalidad==='gratis'?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),comision_aceptada:!!f.comision,fecha_inicio:starts.toISOString(),estado:'pendiente'};
-  const old=edit;
   try{
     for(const file of photos){
       const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
-      const path=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+      const path=user+'/'+crypto.randomUUID()+'.'+ext;
       await get(db.storage.from('anuncios').upload(path,file,{contentType:file.type}));uploaded.push(path);
     }
+    if (session?.user.id !== user) throw Error('Tu sesión ha caducado.');
     sale.imagenes=selectedPhotos.length?uploaded:[...uploaded,...(old?.imagenes||[])].slice(0,5);
-    if(old)await get(db.from('anuncios').update(sale).eq('anunciante_id',session.user.id).eq('id',old.id).select('id').single());
-    else await get(db.from('anuncios').insert({...sale,anunciante_id:session.user.id}).select('id').single());
+    if(old)await get(db.from('anuncios').update(sale).eq('anunciante_id',user).eq('id',old.id).select('id').single());
+    else await get(db.from('anuncios').insert({...sale,anunciante_id:user}).select('id').single());
   }catch(error){if(uploaded.length)await db.storage.from('anuncios').remove(uploaded);throw error}
   const unused = (old?.imagenes||[]).filter(image=>!sale.imagenes.includes(image));
   if (unused.length) await db.storage.from('anuncios').remove(unused);
-  const saved = await readDraft(session.user.id).catch(()=>null);
-  if (saved && saved.id === (old?.id || null)) await deleteDraft(session.user.id).catch(()=>{});
-  location.hash='#organizador';notify('Anuncio enviado a revisión.');
+  const saved = draft && await readDraft(user).catch(()=>null);
+  if (sameDraft(saved,draft)) await deleteDraft(user).catch(()=>{});
+  if (version === routeVersion && session?.user.id === user) {
+    eventFilters[0].click();
+    location.hash = '#organizador';
+    notify('Anuncio enviado a revisión.');
+  }
 });
 function editorAgenda(root, evento = {}) {
   const panel=el('details'), form=el('form',null,'compact');

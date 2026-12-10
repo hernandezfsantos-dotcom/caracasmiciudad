@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261210-organizer">
+<link rel="stylesheet" href="market.css?v=20261210-organizer-fixes">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -187,7 +187,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <a href="#organizador/ingresos" data-organizer-view="ingresos">Ingresos</a>
 </nav>
 <section id="organizer-eventos">
-<h1>Mis eventos</h1><a class="button primary-yellow create-event" href="#publicar">+ Crear evento</a>
+<h1>Mis eventos</h1><a class="button primary-yellow create-event" href="#publicar/nuevo">+ Crear evento</a>
 <div id="event-filters" aria-label="Filtrar eventos">
 <button type="button" class="secondary" data-status="" aria-pressed="true">Todos</button>
 <button type="button" class="secondary" data-status="publicado" aria-pressed="false">Publicados</button>
@@ -205,14 +205,14 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <p>Publicar es gratis</p>
 <div id="listing-profile-slot" hidden></div>
 <form id="listing" novalidate>
-<div class="full"><p id="listing-progress-label"></p><progress id="listing-progress" max="3" value="1" aria-labelledby="listing-progress-label"></progress></div>
+<div class="full"><p id="listing-progress-label" tabindex="-1"></p><progress id="listing-progress" max="3" value="1" aria-labelledby="listing-progress-label"></progress></div>
 <fieldset><legend>Información del evento</legend>
 <label>Nombre del evento<input name="titulo" required maxlength="95"></label>
 <label>Categoría<select name="categoria" required></select></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
 <div id="listing-assistant" class="full"></div>
 <label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera foto será la portada. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
-<div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><small id="poster-cover-message" role="status"></small></div>
+<div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
 </fieldset>
 <fieldset><legend>Fecha y lugar</legend>
 <label>Municipio<select name="municipio" required></select></label><label>Zona<select name="zona" required></select></label>
@@ -267,6 +267,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-organizer"></script>
+<script type="module" src="market.js?v=20261210-organizer-fixes"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

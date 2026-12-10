@@ -23,8 +23,8 @@ export function attachPoster(form, apply) {
   const status = $('poster-status'), use = $('poster-apply'), download = $('poster-download');
   const formats = [...dialog.querySelectorAll('[data-poster-format]')];
   let bitmap, sourcePhoto, format = 'square', version = 0;
-  let previousPath;
-  function draw(canvas,bitmap,format) {
+  let fallbackSource, lastFormPhoto;
+  function draw(canvas,bitmap,format,{title,start}) {
     canvas.width = 1080;
     canvas.height = format === 'square' ? 1080 : 1920;
     const context = canvas.getContext('2d');
@@ -37,7 +37,7 @@ export function attachPoster(form, apply) {
     gradient.addColorStop(1,'#111');
     context.fillStyle = gradient;
     context.fillRect(0,0,width,height);
-    const title = form.elements.titulo.value.trim() || 'Mi evento';
+    title = title.trim() || 'Mi evento';
     const lines = [];
     let line = '';
     context.font = 'bold 66px sans-serif';
@@ -52,7 +52,6 @@ export function attachPoster(form, apply) {
     context.fillStyle = 'white';
     lines.forEach((text,index) => context.fillText(text,64,height-208-(lines.length-1-index)*74,width-128));
     context.font = '40px sans-serif';
-    const start = new Date(form.elements.fecha.value+':00-04:00');
     if (!Number.isNaN(+start)) {
       const date = new Intl.DateTimeFormat('es-VE',{timeZone:'America/Caracas',dateStyle:'medium',timeStyle:'short'});
       context.fillText(date.format(start),64,height-128,width-128);
@@ -64,18 +63,30 @@ export function attachPoster(form, apply) {
   }
   function paint() {
     if (!bitmap) return;
-    draw(canvas,bitmap,format);
+    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start:new Date(form.elements.fecha.value+':00-04:00')});
     canvas.hidden = false;
     use.disabled = download.disabled = false;
-    status.textContent = '';
+    status.textContent = form.elements.fecha.value ? '' : 'La fecha se añadirá al cartel cuando completes el formulario.';
   }
   async function load(source) {
     const turn = ++version;
     use.disabled = download.disabled = true;
+    bitmap?.close();
+    bitmap = null;
+    sourcePhoto = null;
     canvas.hidden = true;
     status.textContent = 'Preparando el cartel…';
     try {
       const photo = await source;
+      if (turn !== version) return;
+      if (!photo) {
+        status.textContent = 'Selecciona una foto para crear el cartel.';
+        return;
+      }
+      if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 5242880) {
+        status.textContent = 'Selecciona una imagen JPG, PNG o WebP de hasta 5 MB.';
+        return;
+      }
       const image = await createImageBitmap(photo);
       if (turn !== version) { image.close(); return; }
       bitmap?.close();
@@ -92,12 +103,20 @@ export function attachPoster(form, apply) {
   $('open-poster').onclick = () => {
     dialog.showModal();
     const photo = form.elements.fotos.files[0];
-    if (photo) void load(photo);
-    else if (!bitmap && previousPath) void load(previousPath());
-    else if (bitmap) paint();
+    if (photo && photo !== lastFormPhoto) {
+      lastFormPhoto = photo;
+      void load(photo);
+    } else if (bitmap) paint();
+    else if (fallbackSource) void load(fallbackSource());
+
   };
   $('poster-close').onclick = () => dialog.close();
-  input.onchange = () => { if (input.files[0]) void load(input.files[0]); };
+  input.onchange = () => {
+    const [photo] = input.files;
+    if (!photo) return;
+    input.value = '';
+    void load(photo);
+  };
   for (const button of formats) button.onclick = () => {
     format = button.dataset.posterFormat;
     for (const option of formats) option.setAttribute('aria-pressed',String(option === button));
@@ -128,7 +147,8 @@ export function attachPoster(form, apply) {
   });
   function reset(existing, selectedFormat = 'square') {
     version++;
-    previousPath = existing;
+    fallbackSource = existing;
+    lastFormPhoto = null;
     format = selectedFormat;
     for (const option of formats) option.setAttribute('aria-pressed',String(option.dataset.posterFormat === format));
     bitmap?.close();
@@ -139,11 +159,11 @@ export function attachPoster(form, apply) {
     canvas.hidden = true;
     status.textContent = 'Selecciona una foto para crear el cartel.';
   }
-  async function renderCover({photo,format}) {
+  async function renderCover({photo,format},details) {
     const image = await createImageBitmap(photo);
     try {
       const target = document.createElement('canvas');
-      draw(target,image,format);
+      draw(target,image,format,details);
       return await makeFile(target);
     } finally { image.close(); }
   }
