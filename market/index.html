@@ -132,13 +132,14 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <h2>Historial</h2><div id="history"></div>
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
-  <div id="demo-payments" class="demo-booking" hidden>
+  <div id="demo-payments" class="demo-booking">
     <h2>Demostración de pago</h2>
     <p>Concierto al aire libre · 1 entrada · Simulación sin cargos</p>
+    <dl id="demo-payment-breakdown" class="customer-breakdown"><dt>Importe para el organizador</dt><dd>17,00 USD</dd><dt>Comisión de Muévete.hoy (15 %, incluida)</dt><dd>3,00 USD</dd><dt>Total de prueba</dt><dd>20,00 USD</dd></dl>
     <div class="buttons">
       <button type="button" class="secondary" id="demo-methods">Métodos de pago</button>
       <button type="button" class="demo-primary" id="demo-pay">Simular pago</button>
-      <button type="button" class="secondary" data-demo-receipt>Descargar comprobante</button>
+      <button type="button" class="secondary" data-demo-receipt hidden>Descargar comprobante</button>
     </div>
   </div>
   <div id="account-payments"></div>
@@ -222,6 +223,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-payment-demo"></script>
+<script type="module" src="market.js?v=20261210-payment-visible-v2"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
