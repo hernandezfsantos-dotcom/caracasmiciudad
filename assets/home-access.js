@@ -6,7 +6,9 @@
   const fallback=document.getElementById('home-auth-fallback');
   if(!overlay||!frame||!loading||!fallback||typeof overlay.showModal!=='function')return;
   const market=new URL('market/',location.href);
-  let trigger=null,priorOverflow='',lastHeight=0;
+  let trigger=null,priorOverflow='',lastHeight=0,accessTimer=0;
+  function clearAccessTimer(){window.clearTimeout(accessTimer);accessTimer=0;}
+  function openDirect(){clearAccessTimer();location.assign(fallback.href);}
   function fit(){
     if(!overlay.open||!lastHeight)return;
     const max=Math.max(100,window.innerHeight-(window.innerWidth<=600?16:24));
@@ -18,28 +20,35 @@
     trigger=link;priorOverflow=document.documentElement.style.overflow;
     lastHeight=0;loading.hidden=false;frame.hidden=false;
     frame.style.visibility='hidden';frame.style.height='1px';
+    clearAccessTimer();
     fallback.href=new URL(target,market).href;
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
-    src.searchParams.set('v','20261208-brand-audit');
+    src.searchParams.set('v','20261210-auth-recovery');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
     frame.src=src.href;
+    // Never leave visitors waiting for an embedded page that cannot initialize.
+    accessTimer=window.setTimeout(()=>{if(overlay.open&&!lastHeight)openDirect();},4500);
   }
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target.closest?.('a[href]');
-    if(!anchor||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
+    if(!anchor||anchor===fallback||overlay.contains(anchor)||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
     const url=new URL(anchor.href,location.href);
     if(url.origin!==market.origin||url.pathname!==market.pathname||!['#cuenta','#publicar'].includes(url.hash))return;
     event.preventDefault();open(url.hash,anchor);
   });
   document.getElementById('home-auth-close').onclick=close;
+  fallback.textContent='Continuar al acceso';
+  fallback.addEventListener('click',event=>{event.preventDefault();openDirect();});
+  frame.addEventListener('error',()=>{if(overlay.open&&!lastHeight)openDirect();});
   overlay.addEventListener('cancel',event=>{event.preventDefault();close();});
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
   overlay.addEventListener('close',()=>{
+    clearAccessTimer();
     frame.removeAttribute('src');frame.hidden=true;loading.hidden=false;lastHeight=0;
     document.documentElement.style.overflow=priorOverflow;
     trigger?.focus({preventScroll:true});trigger=null;
@@ -51,6 +60,7 @@
     if(!data||data.channel!=='muevete-home-auth')return;
     if(data.type==='ready'||data.type==='resize'){
       if(!Number.isFinite(data.height)||data.height<100||data.height>10000)return;
+      clearAccessTimer();
       lastHeight=data.height;loading.hidden=true;frame.hidden=false;frame.style.visibility='visible';fit();
       if(data.type==='ready')frame.focus({preventScroll:true});
     }else if(data.type==='close')close();
