@@ -452,17 +452,6 @@ html.viewing-activity{overflow:hidden}
  .muevete-home #planes-reales .market-shelf-track{grid-template-columns:repeat(var(--columns,5),clamp(205px,68vw,265px));scroll-snap-type:x proximity;overflow-x:auto;overflow-y:hidden}
 }
 @media(prefers-reduced-motion:reduce){.muevete-home .city-hero-cta,.muevete-home .discover-actions button{transition:none}}
-</style><style id="home-auth-overlay-style">
-.muevete-home #home-auth-overlay{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:20px;width:min(29rem,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);background:#fff;color:#171717;box-shadow:0 18px 70px #0004;overflow:hidden}
-.muevete-home #home-auth-overlay:not([open]){display:none}
-.muevete-home #home-auth-overlay::backdrop{background:rgb(24 20 17 / .48)}
-.muevete-home #home-auth-overlay iframe[hidden]{display:none}
-.muevete-home #home-auth-overlay iframe{display:block;width:100%;height:min(580px,calc(100dvh - 24px));border:0;background:#fff}
-.muevete-home #home-auth-loading{padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px}
-.muevete-home #home-auth-loading[hidden]{display:none}
-.muevete-home #home-auth-loading button{margin-left:auto;min-width:44px;min-height:44px;border-radius:50%;background:#f5f2ef;font-size:22px}
-.muevete-home #home-auth-loading a{color:#171717;text-decoration:underline}
-@media(max-width:600px){.muevete-home #home-auth-overlay{width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}}
 </style><style id="muevete-hero-question">
 /* Only the hero copy changes; preserve city photos, filters and layout. */
 .muevete-home .hoy-hero .hoy-heading.hero-question{font-size:clamp(1.9rem,3.55vw,3.5rem);line-height:1.13;max-width:min(23ch,100%);letter-spacing:-.045em;overflow-wrap:normal;word-break:normal;text-wrap:balance}
@@ -961,4 +950,4 @@ html.viewing-activity{overflow:hidden}
   }
   zone.setAttribute('aria-label', 'Municipio o zona de ' + name);
 })();
-</script><script type="module" src="market/home.js?v=margarita-real-photos-20261209-v2"></script><dialog id="activity-viewer" aria-labelledby="viewer-title"><div class="viewer-tools"><button type="button" class="viewer-close" aria-label="Cerrar actividad" autofocus>×</button></div><div class="viewer-content"></div></dialog><dialog id="home-auth-overlay" aria-label="Acceso a Muévete"><div id="home-auth-loading" role="status"><span>Abriendo el acceso…</span><button type="button" id="home-auth-close" aria-label="Cerrar">×</button><a id="home-auth-fallback" href="market/#cuenta">Continuar al acceso</a></div><iframe id="home-auth-frame" title="Inicio de sesión y registro de Muévete" hidden></iframe></dialog><script src="assets/home-access.js?v=20261210-auth-recovery"></script><script src="assets/responsive-menu.js?v=20261210-tap-fix"></script></body></html>
+</script><script type="module" src="market/home.js?v=margarita-real-photos-20261209-v2"></script><dialog id="activity-viewer" aria-labelledby="viewer-title"><div class="viewer-tools"><button type="button" class="viewer-close" aria-label="Cerrar actividad" autofocus>×</button></div><div class="viewer-content"></div></dialog><script src="assets/responsive-menu.js?v=20261210-tap-fix"></script></body></html>
