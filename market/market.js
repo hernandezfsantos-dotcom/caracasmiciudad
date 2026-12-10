@@ -430,6 +430,10 @@ const demoTicket = $('demo-ticket');
 const demoToggle = $('demo-ticket-toggle');
 const demoDialog = $('demo-payment-dialog');
 const demoStart = $('demo-start');
+const demoPayments = $('demo-payments');
+const demoPaymentDescription = demoPayments.querySelector('p');
+const demoPaymentBreakdown = paymentBreakdown(20,'USD');
+demoPaymentDescription.after(demoPaymentBreakdown);
 function toggleDemoTicket(show) {
   demoTicket.hidden = !show;
   demoToggle.setAttribute('aria-expanded', String(show));
@@ -437,7 +441,12 @@ function toggleDemoTicket(show) {
 }
 function setDemo(active) {
   demo.hidden = !active;
-  $('demo-payments').hidden = !active;
+  // The simulator must be discoverable directly from Pagos, even before a demo booking.
+  demoPayments.hidden = false;
+  demoPaymentDescription.textContent = active ? 'Concierto al aire libre · 1 entrada · Pago de prueba confirmado' : 'Concierto al aire libre · 1 entrada · Simulación sin cargos';
+  $('demo-pay').textContent = active ? 'Simular otra compra' : 'Simular pago';
+  demoPayments.querySelector('[data-demo-receipt]').hidden = !active;
+  demoPaymentBreakdown.querySelector('dt:last-of-type').textContent = active ? 'Total pagado (demo)' : 'Total de prueba';
   demoStart.hidden = active;
   demoStart.setAttribute('aria-expanded', String(active));
   if (active) toggleDemoTicket(true);
@@ -445,6 +454,7 @@ function setDemo(active) {
 const demoBreakdown = paymentBreakdown(20,'USD');
 demoBreakdown.querySelector('dt:last-of-type').textContent = 'Total pagado';
 $('demo-breakdown').append(demoBreakdown);
+setDemo(false);
 demoStart.onclick = () => { setDemo(true); demoToggle.focus(); };
 $('demo-exit').onclick = () => { setDemo(false); demoStart.focus(); };
 demoToggle.onclick = () => toggleDemoTicket(demoTicket.hidden);
