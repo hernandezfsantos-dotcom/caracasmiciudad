@@ -498,6 +498,63 @@ function setValidationEvents(listings) {
   validation.querySelector('button').disabled = active.length === 0;
   $('validation-result').textContent = active.length ? '' : 'Publica un evento para poder validar sus entradas.';
 }
+const support = $('support-request');
+const supportStatus = $('support-status');
+const supportLabels = {recibida:'Recibida',en_revision:'En revisión',cerrada:'Cerrada'};
+let supportReady = false;
+function updateSupportForm() {
+  const refund = support.elements.tipo.value === 'reembolso';
+  $('support-booking-field').hidden = !refund;
+  $('support-booking-note').hidden = !refund;
+  support.elements.reserva.disabled = !refund;
+  support.elements.reserva.required = refund;
+  support.querySelector('button').disabled = !supportReady || (refund && support.elements.reserva.options.length <= 1);
+}
+support.elements.tipo.onchange = updateSupportForm;
+function renderSupportRequests(root, requests, managing = false) {
+  root.replaceChildren();
+  if (requests.error) {
+    root.append(el('p','Las solicitudes de soporte no están disponibles en este momento.'));
+    return;
+  }
+  for (const request of requests.data) {
+    const title = request.clase === 'reembolso' ? 'Solicitud de reembolso' : 'Consulta de soporte';
+    const card = row(root,title,[supportLabels[request.estado],date(request.creada)].join(' · '));
+    card.append(el('p',request.mensaje));
+    if (request.reserva_id) card.append(el('p','Reserva '+request.reserva_id));
+    if (request.respuesta) card.append(el('p',request.respuesta));
+    if (!managing || request.estado === 'cerrada') continue;
+    const label = el('label','Respuesta al cliente'), reply = el('textarea');
+    reply.maxLength = 1500;
+    reply.value = request.respuesta ?? '';
+    label.append(reply);
+    const buttons = el('div',null,'buttons');
+    for (const [label,estado] of [['Marcar en revisión','en_revision'],['Cerrar solicitud','cerrada']]) {
+      buttons.append(action(label,async() => {
+        await get(db.rpc('responder_solicitud_soporte',{solicitud:request.id,nuevo_estado:estado,texto:reply.value}));
+        notify('Solicitud actualizada.');
+        await administration(routeVersion);
+      }));
+    }
+    card.append(label,buttons);
+  }
+  empty(root,'Todavía no hay solicitudes.');
+}
+support.onsubmit = async event => {
+  event.preventDefault();
+  const values = selected(support);
+  support.querySelector('button').disabled = true;
+  try {
+    await get(db.rpc('enviar_solicitud_soporte',{tipo:values.tipo,texto:values.texto,reserva:values.reserva||null}));
+    support.reset();
+    supportStatus.textContent = 'Recibimos tu solicitud. Consulta aquí su estado.';
+    await dashboard(routeVersion);
+  } catch (error) {
+    supportStatus.textContent = error.code === 'P0001' ? error.message : 'No pudimos registrar la solicitud. Inténtalo otra vez.';
+  } finally {
+    updateSupportForm();
+  }
+};
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -505,10 +562,11 @@ async function dashboard(version) {
   $('account-email').textContent=session.user.email||'No disponible';
   fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
-  const [fav,bookings,tickets]=await Promise.all([
+  const [fav,bookings,tickets,requests]=await Promise.all([
     get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes,modalidad)').eq('usuario_id',user).order('creado',{ascending:false})),
     get(db.rpc('minhas_reservas')),
-    db.rpc('mis_entradas')
+    db.rpc('mis_entradas'),
+    db.from('solicitudes_soporte').select('*').eq('cliente_id',user).order('creada',{ascending:false}).limit(50)
   ]);
   if(version!==routeVersion)return;
   if(version!==routeVersion||session?.user.id!==user)return;
@@ -542,6 +600,14 @@ async function dashboard(version) {
 
   empty($('account-payments'),'Todavía no tienes reservas de pago.');
   renderTickets(tickets);
+  const ownPaidBookings = bookings.filter(reservation=>reservation.cliente_id===user && reservation.pagada && Number(reservation.total)>0);
+  support.elements.reserva.replaceChildren(new Option('Selecciona una reserva',''),...ownPaidBookings.map(reservation=>
+    new Option((reservation.anuncio?.titulo || 'Actividad')+' · '+date(reservation.anuncio?.fecha_inicio),reservation.id)));
+  support.elements.tipo.querySelector('[value=reembolso]').disabled = ownPaidBookings.length === 0;
+  if (!ownPaidBookings.length) support.elements.tipo.value = 'soporte';
+  supportReady = !requests.error;
+  updateSupportForm();
+  renderSupportRequests($('support-history'),requests);
   const avisos=$('notificaciones');
   const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));
   if(version!==routeVersion||session?.user.id!==user)return;
@@ -776,8 +842,13 @@ submit(serviceFeeForm, async ({porcentaje}) => {
 async function administration(version) {
   if(!admin)throw Error('Acceso restringido.');
   void loadServiceFee(version);
-  const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
+  const [data,listings,requests]=await Promise.all([
+    get(db.rpc('panel_administrativo')),
+    get(db.from('anuncios').select('*').order('creado',{ascending:false})),
+    db.from('solicitudes_soporte').select('*').order('creada',{ascending:false}).limit(100)
+  ]);
   if(version!==routeVersion)return;
+  renderSupportRequests($('admin-support'),requests,true);
   for(const key of ['moderation','users','admin-bookings','audit','taxonomy-list'])$(key).replaceChildren();
   $('stats').textContent=data.usuarios.length+' perfiles · '+listings.filter(x=>x.estado==='pendiente').length+' anuncios pendientes · '+listings.filter(x=>x.estado==='publicado').length+' publicados';
   const agenda=await get(db.from('agenda_editorial').select('*').order('desde'));
@@ -910,7 +981,7 @@ submit($('password'),async f=>{
   $('password').reset();$('security-code').hidden=true;$('password').elements.nonce.required=false;recovering=false;clearReturn();
   location.hash='#cuenta';notify('Contraseña actualizada.');
 });
-$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';clearReturn();await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
+$('logout').onclick=async()=>{try{await get(db.auth.signOut());session=null;profileTarget='';support.reset();supportStatus.textContent='';supportReady=false;updateSupportForm();clearReturn();await refreshAccount();sign('#cuenta');notify('Sesión cerrada.')}catch(e){feedback(e)}};
 $('organizer-logout').onclick=$('logout').onclick;
 function defaults() {
   const search=new URLSearchParams(location.search), f=filters.elements;

@@ -129,6 +129,14 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </section>
 <section class="account-panel" id="account-panel-soporte" role="tabpanel" aria-labelledby="account-tab-soporte" tabindex="0" hidden>
 <h2>Ayuda y soporte</h2><a href="../web/ayuda.html">Consultar la ayuda de Muévete.hoy</a>
+<form id="support-request" class="compact">
+<label>Motivo<select name="tipo"><option value="soporte">Consulta sobre mi cuenta o reserva</option><option value="reembolso">Solicitud de reembolso</option></select></label>
+<label id="support-booking-field" hidden>Reserva pagada<select name="reserva" disabled></select></label>
+<p id="support-booking-note" hidden>El equipo revisará tu solicitud según las condiciones de la reserva.</p>
+<label>Mensaje<textarea name="texto" minlength="10" maxlength="1500" rows="4" required></textarea></label>
+<button disabled>Enviar solicitud</button>
+</form>
+<p id="support-status" role="status"></p><div id="support-history"></div>
 </section>
 <section class="account-panel" id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil" tabindex="0" hidden>
 <div class="buttons"><a class="button secondary" href="#clave">Cambiar contraseña</a></div>
@@ -200,6 +208,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <form id="service-fee" class="compact"><label>Porcentaje del cargo al comprador<input name="porcentaje" type="number" min="0" max="100" step="0.01" required></label><p>Se aplica a las futuras ventas internas. Las reservas existentes conservan sus condiciones.</p><button disabled>Guardar cargo</button></form>
 <p id="service-fee-status" role="status"></p></details>
 <h2>Anuncios y moderación</h2><div id="moderation"></div>
+<details><summary>Solicitudes de soporte y reembolso</summary><div id="admin-support"></div></details>
 <details><summary>Personas registradas</summary><div id="users"></div></details>
 <details><summary>Reservas</summary><div id="admin-bookings"></div></details>
 <details><summary>Categorías, municipios y zonas</summary>
@@ -208,6 +217,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
 <script src="vendor/qrcode-generator-1.4.4.js" defer></script>
-<script type="module" src="market.js?v=20261210-tickets"></script>
+<script type="module" src="market.js?v=20261210-support"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
