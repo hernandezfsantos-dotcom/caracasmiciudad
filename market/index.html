@@ -135,7 +135,11 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
   <div id="demo-payments" class="demo-booking">
     <h2>Demostración de pago</h2>
     <p>Concierto al aire libre · 1 entrada · Simulación sin cargos</p>
-    <dl id="demo-payment-breakdown" class="customer-breakdown"><dt>Importe para el organizador</dt><dd>17,00 USD</dd><dt>Comisión de Muévete.hoy (15 %, incluida)</dt><dd>3,00 USD</dd><dt>Total de prueba</dt><dd>20,00 USD</dd></dl>
+    <dl id="demo-payment-breakdown" class="customer-breakdown">
+      <dt>Precio de la entrada para el organizador</dt><dd>20,00 USD</dd>
+      <dt>Cargo por servicio Muévete.hoy (10 %)</dt><dd>2,00 USD</dd>
+      <dt>Total de prueba</dt><dd>22,00 USD</dd>
+    </dl>
     <div class="buttons">
       <button type="button" class="secondary" id="demo-methods">Métodos de pago</button>
       <button type="button" class="demo-primary" id="demo-pay">Simular pago</button>
@@ -177,7 +181,8 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </section>
 <dialog id="demo-payment-dialog" aria-labelledby="demo-payment-title">
   <h2 id="demo-payment-title">Simular pago</h2>
-  <p>Concierto al aire libre · 1 entrada · 20,00 USD</p>
+  <p>Concierto al aire libre · 1 entrada</p>
+  <div id="demo-confirm-breakdown"></div>
   <form method="dialog" class="compact">
     <label>Método de pago<select><option>Pago Móvil (simulación)</option></select></label>
     <small>Esta operación es ficticia y no hace ningún cargo.</small>
@@ -223,6 +228,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-payment-visible-v2"></script>
+<script type="module" src="market.js?v=20261210-demo-buyer-fee"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

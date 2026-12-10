@@ -432,8 +432,30 @@ const demoDialog = $('demo-payment-dialog');
 const demoStart = $('demo-start');
 const demoPayments = $('demo-payments');
 const demoPaymentDescription = demoPayments.querySelector('p');
-const demoPaymentBreakdown = $('demo-payment-breakdown') || paymentBreakdown(20,'USD');
-if (!demoPaymentBreakdown.isConnected) demoPaymentDescription.after(demoPaymentBreakdown);
+const demoTicketPriceCents = 2000;
+const demoServiceFeePercent = 10;
+const demoServiceFeeCents = Math.round(demoTicketPriceCents * demoServiceFeePercent / 100);
+const demoFeeLabel = 'Cargo por servicio Muévete.hoy ('+demoServiceFeePercent+' %)';
+const demoAmountFormatter = new Intl.NumberFormat('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const demoMoney = cents => demoAmountFormatter.format(cents / 100)+' USD';
+function demoBreakdownRows(totalLabel) {
+  return [
+    ['Precio de la entrada para el organizador',demoTicketPriceCents],
+    [demoFeeLabel,demoServiceFeeCents],
+    [totalLabel,demoTicketPriceCents + demoServiceFeeCents]
+  ];
+}
+function renderDemoBreakdown(root, totalLabel) {
+  root.replaceChildren(...demoBreakdownRows(totalLabel).flatMap(([label, amount]) =>
+    [el('dt',label),el('dd',demoMoney(amount))]
+  ));
+}
+const demoPaymentBreakdown = $('demo-payment-breakdown');
+function appendDemoBreakdown(container, totalLabel) {
+  const breakdown = el('dl',null,'customer-breakdown');
+  renderDemoBreakdown(breakdown,totalLabel);
+  container.append(breakdown);
+}
 function toggleDemoTicket(show) {
   demoTicket.hidden = !show;
   demoToggle.setAttribute('aria-expanded', String(show));
@@ -446,14 +468,13 @@ function setDemo(active) {
   demoPaymentDescription.textContent = active ? 'Concierto al aire libre · 1 entrada · Pago de prueba confirmado' : 'Concierto al aire libre · 1 entrada · Simulación sin cargos';
   $('demo-pay').textContent = active ? 'Simular otra compra' : 'Simular pago';
   demoPayments.querySelector('[data-demo-receipt]').hidden = !active;
-  demoPaymentBreakdown.querySelector('dt:last-of-type').textContent = active ? 'Total pagado (demo)' : 'Total de prueba';
+  renderDemoBreakdown(demoPaymentBreakdown,active ? 'Total pagado (demo)' : 'Total de prueba');
   demoStart.hidden = active;
   demoStart.setAttribute('aria-expanded', String(active));
   if (active) toggleDemoTicket(true);
 }
-const demoBreakdown = paymentBreakdown(20,'USD');
-demoBreakdown.querySelector('dt:last-of-type').textContent = 'Total pagado';
-$('demo-breakdown').append(demoBreakdown);
+appendDemoBreakdown($('demo-breakdown'),'Total pagado (demo)');
+appendDemoBreakdown($('demo-confirm-breakdown'),'Total de prueba');
 setDemo(false);
 demoStart.onclick = () => { setDemo(true); demoToggle.focus(); };
 $('demo-exit').onclick = () => { setDemo(false); demoStart.focus(); };
@@ -476,7 +497,14 @@ demoDialog.addEventListener('close', () => {
 for (const button of document.querySelectorAll('[data-demo-receipt]')) {
   button.onclick = () => {
     const receipt = new Blob([
-      'Muévete.hoy — DEMOSTRACIÓN\nConcierto al aire libre · 1 entrada\nReferencia: DEMO-001\nMétodo simulado: Pago Móvil\nOrganizador: 17,00 USD\nComisión Muévete.hoy (15 % incluida): 3,00 USD\nTotal simulado: 20,00 USD\nSin valor fiscal. No acredita un pago real.'
+      [
+        'Muévete.hoy — DEMOSTRACIÓN',
+        'Concierto al aire libre · 1 entrada',
+        'Referencia: DEMO-001',
+        'Método simulado: Pago Móvil',
+        ...demoBreakdownRows('Total simulado').map(([label, amount]) => label+': '+demoMoney(amount)),
+        'Sin valor fiscal. No acredita un pago real.'
+      ].join('\n')
     ], {type:'text/plain;charset=utf-8'});
     const url = URL.createObjectURL(receipt);
     const download = link('Comprobante de prueba',url);
