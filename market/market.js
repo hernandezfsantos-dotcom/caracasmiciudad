@@ -1,4 +1,4 @@
-import {attachPoster,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261210-organizer-fixes';
+import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261210-formato-capas';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';
@@ -836,7 +836,7 @@ async function publish(id,version) {
     const response = await fetch(signedUrl);
     if (!response.ok) throw Error('Foto no disponible.');
     return response.blob();
-  },posterCover?.format);
+  });
   updatePhotoRequirement();
   listingStepTo(matchingDraft?.step ?? 0);
   pricing();
@@ -849,10 +849,16 @@ submit(listing,async f=>{
   const selectedPhotos = [...listing.elements.fotos.files,...stagedPhotos];
   const selectedCover = posterCover;
   const starts = new Date(f.fecha+':00-04:00');
-  const photos = selectedCover ? [await poster.renderCover(selectedCover,{title:f.titulo,start:starts}),...selectedPhotos] : selectedPhotos;
+  if (selectedPhotos.length + Number(!!selectedCover) > 5 || selectedPhotos.some(file =>
+    !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5242880
+  )) throw Error('Selecciona hasta cinco fotos JPG, PNG o WebP de 5 MB cada una.');
+  const [firstPhoto,...otherPhotos] = selectedPhotos;
+  const cover = selectedCover
+    ? await poster.renderCover(selectedCover,{title:f.titulo,start:starts})
+    : firstPhoto ? await prepareUploadedCover(firstPhoto) : null;
   if (version !== routeVersion || session?.user.id !== user) return;
+  const photos = selectedCover ? [cover,...selectedPhotos] : cover ? [cover,...otherPhotos] : [];
   const uploaded = [];
-  if(photos.length>5||photos.some(x=>!['image/jpeg','image/png','image/webp'].includes(x.type)||x.size>5242880))throw Error('Selecciona hasta cinco fotos JPG, PNG o WebP de 5 MB cada una.');
   const sale={titulo:f.titulo.trim(),descripcion:f.descripcion.trim(),categoria:f.categoria,municipio:f.municipio,zona:f.zona,
     direccion:f.direccion.trim(),whatsapp:f.whatsapp.trim(),condiciones:f.condiciones.trim(),instrucciones:f.instrucciones.trim(),
     precio:f.modalidad==='gratis'?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),comision_aceptada:!!f.comision,fecha_inicio:starts.toISOString(),estado:'pendiente'};

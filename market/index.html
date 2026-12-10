@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261210-organizer-fixes">
+<link rel="stylesheet" href="market.css?v=20261210-formato-capas">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -211,7 +211,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Categoría<select name="categoria" required></select></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
 <div id="listing-assistant" class="full"></div>
-<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera foto será la portada. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
+<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera imagen se adapta automáticamente al formato horizontal de los eventos. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
 <div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
 </fieldset>
 <fieldset><legend>Fecha y lugar</legend>
@@ -245,10 +245,12 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <button class="secondary" type="button" id="poster-ai" aria-describedby="poster-ai-status" disabled>Generar fondo con IA</button>
 </div>
 <p id="poster-ai-status"><small>La generación con IA todavía no está disponible.</small></p>
-<div class="poster-options" aria-label="Formato">
-<button type="button" class="secondary" data-poster-format="square" aria-pressed="true">Cuadrado</button>
+<div class="poster-options poster-formats" role="group" aria-label="Vista previa y formatos de descarga">
+<button type="button" class="secondary" data-poster-format="cover" aria-pressed="true">Portada</button>
+<button type="button" class="secondary" data-poster-format="square" aria-pressed="false">Cuadrado</button>
 <button type="button" class="secondary" data-poster-format="story" aria-pressed="false">Historia</button>
 </div>
+<p class="poster-format-help"><small>La portada se ajusta al formato de los eventos. Cuadrado e Historia son formatos para descargar.</small></p>
 <canvas id="poster-canvas" hidden aria-label="Vista previa del cartel"></canvas>
 <p id="poster-status" role="status">Selecciona una foto para crear el cartel.</p>
 <div class="poster-options">
@@ -267,6 +269,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-organizer-fixes"></script>
+<script type="module" src="market.js?v=20261210-formato-capas"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

@@ -17,16 +17,46 @@ export const readDraft = key => draftStore(key, 'get');
 export const saveDraft = (key, value) => draftStore(key, 'put', value);
 export const deleteDraft = key => draftStore(key, 'delete');
 
+// The event cards are 3:2, with a centered 16:10 crop in marketplace results.
+const cardCover = {width:1200,height:800};
+const resultsSafeHeight = cardCover.width * 10 / 16;
+function jpegFile(canvas, filename) {
+  return new Promise((resolve,reject) => canvas.toBlob(blob => {
+    if (!blob) reject(Error('No pudimos preparar la imagen.'));
+    else resolve(new File([blob],filename,{type:blob.type}));
+  },'image/jpeg',.9));
+}
+
+export async function prepareUploadedCover(photo) {
+  const image = await createImageBitmap(photo).catch(()=>{
+    throw Error('No pudimos abrir la imagen de portada. Selecciona una foto JPG, PNG o WebP.');
+  });
+  try {
+    const canvas = document.createElement('canvas');
+    const {width,height} = cardCover;
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#f0ece6';
+    context.fillRect(0,0,width,height);
+    // Keep uploaded text and logos inside both card crops without stretching.
+    const scale = Math.min(width/image.width,resultsSafeHeight/image.height);
+    const w = image.width*scale, h = image.height*scale;
+    context.drawImage(image,(width-w)/2,(height-h)/2,w,h);
+    return await jpegFile(canvas,'portada-muevete.jpg');
+  } finally { image.close(); }
+}
+
 export function attachPoster(form, apply) {
   const $ = id => document.getElementById(id);
   const dialog = $('poster-dialog'), canvas = $('poster-canvas'), input = $('poster-photo');
   const status = $('poster-status'), use = $('poster-apply'), download = $('poster-download');
   const formats = [...dialog.querySelectorAll('[data-poster-format]')];
-  let bitmap, sourcePhoto, format = 'square', version = 0;
+  let bitmap, sourcePhoto, format = 'cover', version = 0;
   let fallbackSource, lastFormPhoto;
   function draw(canvas,bitmap,format,{title,start}) {
-    canvas.width = 1080;
-    canvas.height = format === 'square' ? 1080 : 1920;
+    canvas.width = format === 'cover' ? cardCover.width : 1080;
+    canvas.height = format === 'cover' ? cardCover.height : format === 'square' ? 1080 : 1920;
     const context = canvas.getContext('2d');
     const {width, height} = canvas;
     const scale = Math.max(width / bitmap.width, height / bitmap.height);
@@ -122,20 +152,15 @@ export function attachPoster(form, apply) {
     for (const option of formats) option.setAttribute('aria-pressed',String(option === button));
     paint();
   };
-  const makeFile = async (target = canvas) => {
-    const blob = await new Promise(resolve => target.toBlob(resolve,'image/jpeg',.9));
-    if (!blob) throw Error('No pudimos crear el cartel.');
-    return new File([blob],'cartel-muevete.jpg',{type:blob.type});
-  };
   async function finish(callback) {
     use.disabled = download.disabled = true;
-    try { await callback(await makeFile()); }
+    try { await callback(await jpegFile(canvas,'cartel-muevete.jpg')); }
     catch (error) { status.textContent = error.message; }
     finally { use.disabled = download.disabled = !bitmap; }
   }
   use.onclick = () => {
     if (!sourcePhoto) return;
-    apply({photo:sourcePhoto,format});
+    apply({photo:sourcePhoto});
     dialog.close();
   };
   download.onclick = () => finish(file => {
@@ -145,11 +170,11 @@ export function attachPoster(form, apply) {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  function reset(existing, selectedFormat = 'square') {
+  function reset(existing) {
     version++;
     fallbackSource = existing;
     lastFormPhoto = null;
-    format = selectedFormat;
+    format = 'cover';
     for (const option of formats) option.setAttribute('aria-pressed',String(option.dataset.posterFormat === format));
     bitmap?.close();
     bitmap = null;
@@ -159,12 +184,12 @@ export function attachPoster(form, apply) {
     canvas.hidden = true;
     status.textContent = 'Selecciona una foto para crear el cartel.';
   }
-  async function renderCover({photo,format},details) {
+  async function renderCover({photo},details) {
     const image = await createImageBitmap(photo);
     try {
       const target = document.createElement('canvas');
-      draw(target,image,format,details);
-      return await makeFile(target);
+      draw(target,image,'cover',details);
+      return await jpegFile(target,'portada-muevete.jpg');
     } finally { image.close(); }
   }
   return {reset,renderCover};

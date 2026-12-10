@@ -299,3 +299,6 @@ textarea{resize:vertical}
 #poster-photo.visually-hidden {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cover-message {display:block;margin-top:.35rem}
 .cover-message:empty {display:none}
+.poster-formats {grid-template-columns:repeat(3,minmax(0,1fr))}
+.poster-formats button {padding-inline:.25rem}
+.poster-format-help {margin:.3rem 0}
