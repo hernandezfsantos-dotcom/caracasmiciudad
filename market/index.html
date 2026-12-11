@@ -34,6 +34,23 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 html[data-home-auth-embed="true"] #acceso{position:relative;inset:auto;margin:0;width:100%;max-width:none;max-height:none;height:auto;padding:20px 22px;overflow:visible;border-radius:0}
 html[data-home-auth-embed="true"] body{overflow-x:hidden}
 @media(max-width:480px){#acceso{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 16px}html[data-home-auth-embed="true"] #acceso{padding:18px 16px;max-width:none}#acceso .access-phone-field input{font-size:16px}#acceso .hoy-brand{font-size:24px}}
+</style><style>
+/* Only the email authentication screen. No styles apply to the initial access choices. */
+#acceso #login[hidden],#acceso #register[hidden],#acceso #recover[hidden],#acceso #access-email-summary[hidden],#acceso #login-resend[hidden],#acceso #access-confirm[hidden]{display:none!important}
+#acceso #login.email-login-form{gap:9px;margin:0}
+#acceso #login label{font-size:13px;font-weight:600;gap:5px}
+#acceso #login input{border:1px solid #d4d4d4;border-radius:10px;font-size:16px;min-height:44px;padding:10px 12px}
+#acceso #login .email-password-field{position:relative;min-width:0}
+#acceso #login .email-password-field input{padding-right:48px;width:100%}
+#acceso #toggle-login-password{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;min-height:44px;padding:0;background:transparent;color:#565656;border:0;border-radius:8px}
+#acceso #login #show-recover{justify-self:end;min-height:44px;font-size:12px;padding:4px 0;font-weight:500;margin-top:-5px}
+#acceso #login #magic-login{width:100%;font-size:13px}
+#acceso #login .access-divider{margin:2px 0}
+#acceso #login .email-create-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font-size:13px;margin:0;line-height:1.35}
+#acceso #login .email-create-line button{font-size:13px;color:#b83024;min-height:44px;padding:4px 0}
+#acceso #login #login-resend,#acceso #login #login-other-methods{font-size:12px;font-weight:500;min-height:44px;justify-self:center;padding:4px 0}
+#acceso #login #login-other-methods{color:#565656;text-decoration:none}
+@media(max-width:360px){#acceso #login{gap:7px}#acceso #login #magic-login{font-size:12px}}
 </style></head>
 <body>
 <header><a class="brand" href="../">Muévete<span>.</span><em>hoy</em></a><nav aria-label="Principal"><a href="#buscar">Experiencias</a><a href="#publicar">Publicar</a><a href="#cuenta">Mi cuenta</a><a id="admin-link" hidden href="#admin">Administración</a></nav></header>
@@ -110,26 +127,28 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 <p id="access-email-value"></p>
 <button type="button" id="change-email" class="access-link">Cambiar correo</button>
 </div>
-<form id="login" class="access-form" hidden>
-<input name="email" type="email" autocomplete="username" hidden>
-<label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
-<button class="access-primary">Entrar</button>
-<div class="access-links">
-<button type="button" id="show-register" class="access-link">Crear cuenta</button>
-<button type="button" id="show-recover" class="access-link">Olvidé mi contraseña</button>
-<button type="button" id="magic-login" class="access-link">Entrar con un enlace por correo</button>
-<button type="button" id="login-resend" class="access-link">Reenviar correo de confirmación</button>
-</div>
+<form id="login" class="access-form email-login-form" hidden>
+<label>Correo electrónico<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="tu@email.com"></label>
+<label for="email-login-password">Contraseña</label>
+<div class="email-password-field"><input id="email-login-password" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"><button type="button" id="toggle-login-password" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path id="password-eye-slash" d="M3 3l18 18"/></svg></button></div>
+<button type="button" id="show-recover" class="access-link">¿Olvidaste tu contraseña?</button>
+<button type="submit" class="access-primary">Entrar</button>
+<p class="access-divider">o</p>
+<button type="button" id="magic-login" class="secondary"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Entrar con un enlace por correo</button>
+<p class="email-create-line">¿No tienes cuenta? <button type="button" id="show-register" class="access-link">Crear cuenta</button></p>
+<button type="button" id="login-resend" class="access-link" hidden>Reenviar correo de confirmación</button>
+<button type="button" id="login-other-methods" class="access-link">‹ Otros métodos de acceso</button>
 </form>
 <form id="register" class="access-form" hidden>
 <label>Nombre<input name="nombre" required maxlength="80" autocomplete="name"></label>
-<input name="email" type="email" autocomplete="username" hidden>
+<label>Correo electrónico<input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="tu@email.com"></label>
 <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
 <small>Usamos tu nombre y correo para gestionar tu cuenta. Tu correo se comparte con el organizador cuando solicitas una reserva.</small>
 <button class="access-primary">Crear mi cuenta</button>
 <button type="button" id="register-back" class="access-link">Volver a iniciar sesión</button>
 </form>
 <form id="recover" class="access-form" hidden>
+<label>Correo electrónico<input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="tu@email.com"></label>
 <button class="access-primary">Enviar enlace de recuperación</button>
 <button type="button" id="recover-back" class="access-link">Volver a iniciar sesión</button>
 </form>
@@ -313,6 +332,6 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261211-modal-2"></script>
+<script type="module" src="market.js?v=20261211-email-3"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

@@ -26,7 +26,7 @@
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
-    src.searchParams.set('v','20261211-modal-2');
+    src.searchParams.set('v','20261211-email-3');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';

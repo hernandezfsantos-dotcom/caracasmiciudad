@@ -50,7 +50,7 @@ let next = '#cuenta', publicView = '#buscar', accessIntent = '';
 let accessMode = 'cliente', accessChoiceAllowed = true;
 let profileTarget = '';
 const access = $('acceso');
-const accessEmail = $('access-email').elements.email;
+const accessEmail = $('login').elements.email;
 const accessForms = ['login', 'register', 'recover'];
 const selected = form => Object.fromEntries(new FormData(form));
 const quote = (a,n = 1) => a.precio ? money(a.precio * n,a.moneda) : 'Gratis';
@@ -126,6 +126,9 @@ function accessTitle() {
     : 'Entra en Muévete.hoy';
 }
 function accessStep(step) {
+  if(step==='email')step='login';
+  if(step==='register'||step==='recover')$(step).elements.email.value=accessEmail.value.trim();
+  if(step==='login'){resetPasswordVisibility();$('login-resend').hidden=true;}
   const start = ['start','email','phone'].includes(step), choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
@@ -134,7 +137,7 @@ function accessStep(step) {
   $('access-choices').hidden = step !== 'start';
   $('access-email-entry').hidden = step !== 'email';
   $('phone-verify').hidden = step !== 'phone';
-  $('access-email-summary').hidden = start || choose;
+  $('access-email-summary').hidden = step !== 'confirm';
   $('access-email-value').textContent = accessEmail.value.trim();
   for (const id of accessForms) $(id).hidden = id !== step;
   $('access-title').textContent = ({
@@ -152,7 +155,7 @@ function accessStep(step) {
     start:'Ingresa o crea tu cuenta para continuar.',
     email:'Entra o crea tu cuenta gratis.',
     phone:'Ingresa el código que recibiste.',
-    login:'Ingresa tu contraseña para continuar.',
+    login:'Ingresa con tu correo electrónico para continuar.',
     register:accessMode === 'organizador' ? 'Crea tu cuenta gratis. Después completa tu perfil de organizador para publicar.' : 'Crea tu cuenta gratis para guardar tus planes y reservar actividades.',
     confirm:'Si necesitas activar tu cuenta, recibirás un enlace de confirmación. Revisa también el correo no deseado. Si ya confirmaste tu cuenta, inicia sesión o recupera tu contraseña.',
     recover:'Te enviaremos un enlace para elegir una nueva contraseña.'
@@ -164,7 +167,7 @@ function accessStep(step) {
     start:window.matchMedia('(pointer:coarse)').matches?null:$('access-phone'),
     email:accessEmail,
     phone:$('phone-verify').elements.token,
-    login:$('login').elements.password,
+    login:accessEmail.value?$('login').elements.password:accessEmail,
     register:$('register').elements.nombre,
     recover:$('recover').querySelector('button'),
     confirm:$('confirm-login')
@@ -187,8 +190,24 @@ function dismissAccess() {
 }
 $('close-access').onclick = dismissAccess;
 $('guest-access').onclick = dismissAccess;
-$('email-choice').onclick = () => accessStep('email');
+$('email-choice').onclick = () => accessStep('login');
 $('email-back').onclick = () => accessStep('start');
+$('login-other-methods').onclick = () => { $('login').elements.password.value='';resetPasswordVisibility();accessStep('start'); };
+function resetPasswordVisibility(){
+  $('login').elements.password.type='password';
+  $('toggle-login-password').setAttribute('aria-pressed','false');
+  $('toggle-login-password').setAttribute('aria-label','Mostrar contraseña');
+  $('password-eye-slash').style.display='';
+}
+$('toggle-login-password').onclick=()=>{
+  const input=$('login').elements.password,show=input.type==='password';
+  input.type=show?'text':'password';
+  $('toggle-login-password').setAttribute('aria-pressed',String(show));
+  $('toggle-login-password').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');
+  $('password-eye-slash').style.display=show?'none':'';
+};
+accessEmail.addEventListener('input',()=>{$('login-resend').hidden=true;});
+for(const id of ['register','recover'])$(id).elements.email.addEventListener('input',event=>{accessEmail.value=event.target.value;});
 access.oncancel = event => { event.preventDefault(); dismissAccess(); };
 function continueWithEmail(step,email=accessEmail.value) {
   $('login').elements.email.value = email.trim();
@@ -228,7 +247,7 @@ async function resendConfirmation(event) {
 }
 $('login-resend').onclick = resendConfirmation;
 $('confirm-resend').onclick = resendConfirmation;
-$('register-back').onclick = $('recover-back').onclick = () => accessStep('login');
+$('register-back').onclick = $('recover-back').onclick = () => { $('login').elements.password.value=''; accessStep('login'); };
 function populate(form, all) {
   const f = form.elements;
   setOptions(f.categoria,categories.filter(x=>x.activa).map(x=>x.nombre),all?'Todas':'Selecciona');
@@ -1137,7 +1156,7 @@ $('google-login').onclick = async () => {
 let lastMagicRequest=0;
 $('magic-login').onclick=async()=>{
   const button=$('magic-login'), email=accessEmail.value.trim();
-  if(!email||!accessEmail.checkValidity()){accessStep('email');return;}
+  if(!email||!accessEmail.checkValidity()){accessEmail.reportValidity();return;}
   if(Date.now()-lastMagicRequest<60000){notify('Espera al menos un minuto antes de solicitar otro enlace.');return;}
   button.disabled=true;lastMagicRequest=Date.now();
   const generic='Si existe una cuenta con ese correo, recibirás un enlace para iniciar sesión. Revisa también el correo no deseado.';
@@ -1172,10 +1191,14 @@ $('request-security-code').onclick=async()=>{
   }catch(e){feedback(e);}finally{button.disabled=false;}
 };
 submit($('login'),async f=>{
-  const data=await get(db.auth.signInWithPassword(f));session=data.session;await refreshAccount();
+  let data;
+  try {data=await get(db.auth.signInWithPassword({email:f.email.trim(),password:f.password}));}
+  catch(error){if(error?.code==='email_not_confirmed')$('login-resend').hidden=false;throw error;}
+  session=data.session;await refreshAccount();
   $('login').reset();finishAccess(next);notify('Sesión iniciada.');
 });
 submit($('register'),async f=>{
+  accessEmail.value=f.email.trim();
   rememberReturn();
   const data=await get(db.auth.signUp({email:f.email,password:f.password,options:{data:{nombre:f.nombre},emailRedirectTo:callback()}}));
   $('register').elements.password.value = '';
@@ -1190,7 +1213,7 @@ submit($('register'),async f=>{
   accessStep('confirm');
   access.scrollTop = 0;
 });
-submit($('recover'),async()=>{await get(db.auth.resetPasswordForEmail(accessEmail.value.trim(),{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});
+submit($('recover'),async f=>{accessEmail.value=f.email.trim();await get(db.auth.resetPasswordForEmail(accessEmail.value,{redirectTo:callback()}));notify('Si existe la cuenta, recibirás un enlace para cambiar tu contraseña.');});
 submit($('password'),async f=>{
   if(f.password!==f.confirmation)throw Error('Las contraseñas no coinciden.');
   if(!session)throw Error('Inicia sesión para continuar.');
