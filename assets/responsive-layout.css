@@ -20,7 +20,7 @@
  .mv-nav-ready nav>a[aria-current]{background:#fff8df;color:#171717}
  .muevete-home .home-header .home-nav a[aria-current]::after{display:none}
  .muevete-home .home-header.mv-nav-ready .home-header-actions>a.header-publish{display:none!important}
- .muevete-home .home-header.mv-nav-ready .home-nav>a.mv-mobile-publish{display:flex!important;background:#e9b330;margin-top:8px;justify-content:center;font-weight:700}
+ .muevete-home .home-header.mv-nav-ready .home-nav>a.mv-mobile-publish{display:flex!important;background:#F2C94C;margin-top:8px;justify-content:center;font-weight:700}
  .muevete-home .home-header.mv-nav-ready>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding-block:10px;min-height:0}
  .muevete-home .home-header.mv-nav-ready .home-logo .hoy-brand{font-size:clamp(1.25rem,5.2vw,1.8rem);white-space:nowrap;letter-spacing:-.065em}
  .muevete-home .home-header.mv-nav-ready .home-header-actions{grid-column:2;grid-row:1;gap:5px}

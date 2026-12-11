@@ -7,7 +7,7 @@
 .imp-editorial .imp-brand{color:white;font-size:clamp(1.35rem,2.4vw,2rem);font-weight:800;letter-spacing:-.06em;white-space:nowrap;text-decoration:none}.imp-editorial .imp-brand span,.imp-editorial .imp-brand em{color:#ff6b25;font-style:normal}
 .imp-editorial .imp-nav nav{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(.65rem,1.5vw,1.5rem)}
 .imp-editorial .imp-nav nav a{color:white;text-decoration:none;font-weight:600;font-size:.92rem;padding:.45rem 0}
-.imp-editorial .imp-nav nav a[aria-current]{color:#e9b330}
+.imp-editorial .imp-nav nav a[aria-current]{color:#F2C94C}
 .imp-editorial .imp-nav .imp-nav-publish,.imp-editorial .imp-nav .imp-nav-account{border:1px solid #fff9;border-radius:999px;padding:.65rem 1rem}
 .imp-editorial .imp-nav .imp-nav-account{background:#e94722;border-color:#e94722}
 .imp-editorial .imp-main{display:block;width:100%;max-width:none;margin:0;padding:0}
@@ -20,14 +20,14 @@
 .imp-editorial .imp-crumb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .imp-editorial .imp-kicker{display:inline-block;background:rgba(222,108,187,.23);border:1px solid rgba(255,255,255,.2);padding:.55rem .9rem;border-radius:999px;font-weight:600;font-size:.9rem;margin:0 0 1.1rem}
 .imp-editorial .imp-hero h1{font-size:clamp(2.45rem,5.25vw,5.25rem);font-weight:800;line-height:1.01;letter-spacing:-.055em;color:#fff;margin:0 0 1.35rem;max-width:13ch;overflow-wrap:normal}
-.imp-editorial .imp-hero h1 span{color:#e9b330}
+.imp-editorial .imp-hero h1 span{color:#F2C94C}
 .imp-editorial .imp-lead{font-size:clamp(1.05rem,1.6vw,1.4rem);line-height:1.5;max-width:47ch;color:#fff;margin:0 0 1.6rem}
 .imp-editorial .imp-hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
 .imp-editorial .imp-hero-actions a{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;padding:1rem 1.3rem;min-height:48px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;color:#fff;transition:background .18s ease,transform .18s ease}
 .imp-editorial .imp-primary{background:#dd3c0e;border:1px solid #dd3c0e}.imp-editorial .imp-secondary{background:rgba(39,20,38,.45);border:1px solid #fffd}
-.imp-editorial .imp-primary:hover{background:#bd2d08}.imp-editorial .imp-secondary:hover{background:#58394f}.imp-editorial a:focus-visible,.imp-editorial summary:focus-visible{outline:3px solid #e9b330;outline-offset:4px}
+.imp-editorial .imp-primary:hover{background:#bd2d08}.imp-editorial .imp-secondary:hover{background:#58394f}.imp-editorial a:focus-visible,.imp-editorial summary:focus-visible{outline:3px solid #F2C94C;outline-offset:4px}
 .imp-editorial .imp-benefits{display:flex;flex-wrap:wrap;gap:1.2rem 1.65rem;position:relative;max-width:100%;color:#fff;font-size:.95rem;font-weight:600}
-.imp-editorial .imp-benefits>div{display:flex;align-items:center;gap:.65rem}.imp-editorial .imp-benefits svg{width:24px;height:24px;flex:none;color:#e9b330}
+.imp-editorial .imp-benefits>div{display:flex;align-items:center;gap:.65rem}.imp-editorial .imp-benefits svg{width:24px;height:24px;flex:none;color:#F2C94C}
 .imp-editorial .imp-content{max-width:1120px;padding:clamp(1.5rem,5vw,4rem) clamp(1.15rem,4vw,3rem)}
 .imp-editorial .imp-content h2{font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.035em;color:#231e23;scroll-margin-top:1rem}
 .imp-editorial .imp-grid{gap:1rem}.imp-editorial .imp-grid details{border:1px solid #e8e2dc;padding:1.25rem;border-radius:16px;background:#fff;box-shadow:0 3px 14px #2b142808}
@@ -45,7 +45,7 @@
 .imp-editorial .imp-mountain{position:absolute;width:85px;height:15px;top:-2px;left:2.5rem;color:white}
 .imp-editorial .imp-nav nav{gap:clamp(.65rem,1.3vw,1.35rem)}
 .imp-editorial .imp-nav nav a{font-size:.88rem}
-.imp-editorial .imp-nav nav a[aria-current]{background:#e9b330;color:#251719;border-radius:999px;padding:.65rem 1rem}
+.imp-editorial .imp-nav nav a[aria-current]{background:#F2C94C;color:#251719;border-radius:999px;padding:.65rem 1rem}
 .imp-editorial .imp-hero{min-height:clamp(290px,25vw,390px);display:flex;flex-direction:column;justify-content:center;padding:clamp(1.4rem,3.5vw,3rem) clamp(1.4rem,7.5vw,8rem);gap:0;background:#310d24}
 .imp-editorial .imp-hero-photo{inset:0 0 0 40%}
 .imp-editorial .imp-hero::before{background:linear-gradient(90deg,#310d24 0%,#310d24f0 28%,#310d24b0 44%,#310d2420 80%),linear-gradient(0deg,#310d2433,transparent 55%)}
@@ -87,24 +87,24 @@
 .imp-editorial{background:#fff;color:#171717}
 .imp-editorial .imp-nav{background:#fff;color:#171717;border-bottom:1px solid #eee}
 .imp-editorial .imp-brand,.imp-editorial .imp-mountain,.imp-editorial .imp-nav nav a{color:#171717}
-.imp-editorial .imp-brand span,.imp-editorial .imp-brand em{color:#e9b330}
-.imp-editorial .imp-nav nav a[aria-current]{background:#e9b330;color:#171717}
+.imp-editorial .imp-brand span,.imp-editorial .imp-brand em{color:#F2C94C}
+.imp-editorial .imp-nav nav a[aria-current]{background:#F2C94C;color:#171717}
 .imp-editorial .imp-nav nav .imp-nav-publish{color:#171717;background:white;border-color:#171717}
-.imp-editorial .imp-nav nav .imp-nav-account{background:#e9b330;border-color:#e9b330;color:#171717}
+.imp-editorial .imp-nav nav .imp-nav-account{background:#F2C94C;border-color:#F2C94C;color:#171717}
 .imp-editorial .imp-hero{background:#171717}
 .imp-editorial .imp-hero-photo img{filter:saturate(1.15) brightness(1.15)}
 .imp-editorial .imp-hero::before{background:linear-gradient(90deg,#171717f2 0%,#171717b5 32%,#17171752 60%,#17171700 100%)}
 .imp-editorial .imp-hero h1,.imp-editorial .imp-lead{text-shadow:0 2px 6px #0009}
-.imp-editorial .imp-hero h1 span{color:#e9b330}
+.imp-editorial .imp-hero h1 span{color:#F2C94C}
 .imp-editorial .imp-kicker{background:#ffffff24;color:white;border:1px solid #ffffff50}
-.imp-editorial .imp-primary{background:#e9b330;border-color:#e9b330;color:#171717}
-.imp-editorial .imp-primary:hover{background:#e9b330;color:#171717}
+.imp-editorial .imp-primary{background:#F2C94C;border-color:#F2C94C;color:#171717}
+.imp-editorial .imp-primary:hover{background:#F2C94C;color:#171717}
 .imp-editorial .imp-benefits{background:white;color:#171717;border-color:#e8e8e8}
-.imp-editorial .imp-benefits svg{color:#a47700}
+.imp-editorial .imp-benefits svg{color:#F2C94C}
 .imp-editorial .imp-guide-head h2{color:#171717}
-.imp-editorial .imp-guide-head h2 span{color:#9e7400}
+.imp-editorial .imp-guide-head h2 span{color:#F2C94C}
 .imp-editorial .imp-guide-head .imp-intro{color:#555}
-.imp-editorial .imp-assistant-cta{color:#171717;background:#e9b330;border-color:#e9b330}
+.imp-editorial .imp-assistant-cta{color:#171717;background:#F2C94C;border-color:#F2C94C}
 .imp-editorial .imp-grid details{background:white;border-color:#e5e5e5;box-shadow:0 2px 6px #0000000a}
 .imp-editorial .imp-grid details:nth-child(n) .imp-tip-icon{background:#fff4cd;color:#171717}
 .imp-editorial .imp-footer{color:#444;background:white;border-color:#eee}

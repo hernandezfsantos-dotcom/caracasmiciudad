@@ -2,7 +2,7 @@
 .mv-currency{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;min-width:0;max-width:100%;font-family:Geist,Arial,sans-serif}
 .mv-currency-options{display:inline-flex;align-items:center;gap:1px;border-radius:999px;background:#f4f3f0;padding:2px}
 .mv-currency .mv-currency-options button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;width:auto;height:auto;padding:3px 8px;border:0;border-radius:999px;background:transparent;color:#444;font-size:12px;font-weight:650;line-height:1.15;box-shadow:none;cursor:pointer}
-.mv-currency .mv-currency-options button[aria-pressed=true]{background:#e9b330;color:#171717}
+.mv-currency .mv-currency-options button[aria-pressed=true]{background:#F2C94C;color:#171717}
 .mv-currency .mv-currency-options button:focus-visible{outline:2px solid #856100;outline-offset:2px}
 .mv-currency [data-mv-rate]{display:block;min-height:0;font-size:10px;font-weight:400;line-height:1.3;color:#666;text-align:right;text-decoration:none;overflow-wrap:anywhere;max-width:100%;white-space:normal}
 .muevete-home .home-discover-heading:not([hidden]){grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
