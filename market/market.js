@@ -788,6 +788,7 @@ function renderOrganizerEvents() {
     }));
     else {
       attachKit(card,event,db);
+      if(initialAuthQuery.get('kit')==='1'&&event.estado==='publicado'){const kit=card.querySelector('details.imp-panel');if(kit)kit.open=true;}
       if(event.estado==='publicado')card.append(link('Promocionar','?servicio=destacado&evento='+encodeURIComponent(event.id)+'#organizador/solicitudes','button secondary'));
       if (event.estado==='publicado') card.append(action('Pausar',async()=>{
         await get(db.from('anuncios').update({estado:'pausado'}).eq('id',event.id));
@@ -796,6 +797,7 @@ function renderOrganizerEvents() {
     }
   }
   empty(root,eventFilter?'No hay eventos con este estado.':'Todavía no tienes eventos. Crea uno para empezar.');
+  if(initialAuthQuery.get('kit')==='1'&&!organizerEvents.some(a=>a.estado==='publicado'))root.prepend(el('p','Tu kit de promoción estará disponible cuando tengas un evento publicado.'));
 }
 for (const button of eventFilters) button.onclick = () => {
   eventFilter = button.dataset.status;

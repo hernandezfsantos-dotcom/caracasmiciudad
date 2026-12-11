@@ -91,3 +91,22 @@ body:has(#organizador:not([hidden]))>main{width:100%;max-width:1530px;padding:12
 @media(max-width:1190px){#organizador .org-layout{grid-template-columns:190px minmax(0,1fr);gap:12px}#organizador .org-middle{grid-template-columns:1fr}#organizador .org-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#organizador .org-plans>h2,#organizador .org-plans>p,#organizador .org-plans>.org-button{grid-column:1/-1}#organizador .org-quick{padding:10px;gap:6px}#organizador .org-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){#organizador .org-layout{grid-template-columns:1fr}#organizador .org-sidebar{display:block}#organizador .org-side-card{padding:10px}#organizador .org-identity{border:0;padding:0 0 8px}#organizador .org-menu-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:#faf9f5;color:#171717;border:1px solid var(--org-line);border-radius:9px;min-height:44px;padding:8px 12px;font-weight:650}#organizador .org-menu-toggle[aria-expanded=false]+.org-navigation{display:none}#organizador .org-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}#organizador .org-support{display:none}#organizador .org-hero{min-height:210px}#organizador .org-bottom{grid-template-columns:1fr}}
 @media(max-width:540px){#organizador .org-hero{padding:20px 14px;min-height:240px}#organizador .org-hero>img{width:100%;mask-image:none;opacity:.5}#organizador .org-hero:before{background:linear-gradient(90deg,#171717ed,#1717175c)}#organizador .org-hero h1 br{display:none}#organizador .org-hero-benefits{gap:7px 10px;font-size:.72rem}#organizador .org-hero-benefits svg{width:18px;height:18px}#organizador .org-quick{min-height:112px;flex-wrap:wrap}#organizador .org-quick svg{width:23px;height:23px}#organizador .org-quick>div{flex:1;min-width:0}#organizador .org-quick strong{font-size:.82rem}#organizador .org-offer-grid,#organizador .org-plan-grid,#organizador .org-plans{grid-template-columns:1fr}#organizador .org-recent-row{grid-template-columns:55px minmax(0,1fr) auto}#organizador .org-kit{padding:14px}#organizador .org-kit-links{gap:10px}#organizador .org-navigation{grid-template-columns:1fr}}
+
+/* Organizer header mirrors the public brand without changing the existing header on other routes. */
+header .org-public-nav{display:none}
+body:has(#organizador:not([hidden]))>header{width:calc(100% - clamp(24px,4.8vw,72px));max-width:1530px;gap:12px}
+body:has(#organizador:not([hidden]))>header>nav:not(.org-public-nav){display:none}
+body:has(#organizador:not([hidden]))>header>.org-public-nav{display:flex;flex:1;justify-content:center;gap:7px 13px;flex-wrap:wrap;font-size:.81rem;font-weight:650;min-width:0}
+body:has(#organizador:not([hidden]))>header>.org-public-nav a{text-decoration:none;min-height:38px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+body:has(#organizador:not([hidden]))>header>.org-public-nav a[aria-current]{box-shadow:inset 0 -3px #F2C94C}
+body:has(#organizador:not([hidden]))>header .org-header-outline,body:has(#organizador:not([hidden]))>header .org-header-account{padding:6px 12px;border:1px solid #171717;border-radius:999px}
+body:has(#organizador:not([hidden]))>header .org-header-account{background:#F2C94C;border-color:#F2C94C}
+#organizador .org-kit{position:relative;overflow:hidden}
+#organizador .org-kit-copy{flex:1;min-width:210px}
+#organizador .org-kit-phone{width:110px;height:136px;flex:none;display:grid;place-items:center;transform:rotate(-8deg)}
+#organizador .org-phone-screen{border:6px solid #171717;border-radius:16px;background:linear-gradient(145deg,#fff,#F2C94C);width:93px;height:133px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;box-shadow:0 6px 12px #17171725}
+#organizador .org-phone-screen strong{font-size:.64rem;letter-spacing:-.05em}#organizador .org-phone-screen em{color:#D63D2E;font-style:normal}#organizador .org-phone-screen span{color:#9e7400}
+#organizador .org-phone-screen svg{width:44px;height:44px;background:white;padding:4px;border-radius:4px}
+#organizador .org-phone-screen small{font-size:.56rem}
+@media(max-width:850px){body:has(#organizador:not([hidden]))>header>.org-public-nav{order:3;flex:1 0 100%;justify-content:flex-start;gap:4px 12px}}
+@media(max-width:540px){#organizador .org-kit-phone{display:none}#organizador .org-kit-copy{min-width:0;flex-basis:100%}body:has(#organizador:not([hidden]))>header>.org-public-nav a{min-height:36px;font-size:.76rem}}
