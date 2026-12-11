@@ -82,7 +82,7 @@ export function attachPoster(form, apply) {
     context.fillStyle = 'white';
     lines.forEach((text,index) => context.fillText(text,64,height-208-(lines.length-1-index)*74,width-128));
     context.font = '40px sans-serif';
-    if (!Number.isNaN(+start)) {
+    if (start && !Number.isNaN(+start)) {
       const date = new Intl.DateTimeFormat('es-VE',{timeZone:'America/Caracas',dateStyle:'medium',timeStyle:'short'});
       context.fillText(date.format(start),64,height-128,width-128);
     }
@@ -93,7 +93,9 @@ export function attachPoster(form, apply) {
   }
   function paint() {
     if (!bitmap) return;
-    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start:new Date(form.elements.fecha.value+':00-04:00')});
+    const date = form.elements.fecha.value;
+    const start = date ? new Date(date+':00-04:00') : null;
+    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start});
     canvas.hidden = false;
     use.disabled = download.disabled = false;
     status.textContent = form.elements.fecha.value ? '' : 'La fecha se añadirá al cartel cuando completes el formulario.';
