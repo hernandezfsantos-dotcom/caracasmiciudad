@@ -742,12 +742,16 @@ function fillProfile(forListing=false) {
   if (forListing && (!person || person.tipo==='cliente')) profile.elements.tipo.value='particular';
   profile.elements.tipo.onchange();
 }
+function focusOrganizerProfile() {
+  const details = $('profile-details');
+  details.open = true;
+  profile.elements.nombre.focus();
+}
 function moveProfileToListing(required) {
   const slot = $('listing-profile-slot');
   (required ? slot : $('account-profile-slot')).append($('profile-details'));
   slot.hidden = !required;
-  $('listing-submit').disabled = required;
-  $('listing-draft').disabled = required;
+  $('listing-submit').textContent = required ? 'Completar perfil' : 'Enviar a revisión';
   $('listing-profile-required').hidden = !required;
 }
 profile.elements.tipo.onchange=()=>{
@@ -775,7 +779,7 @@ submit(profile,async (f,button)=>{
   profileTarget='';next='#cuenta';notify('Perfil actualizado.');
   if (savingForListing && location.hash.startsWith('#publicar') && person && person.tipo!=='cliente') {
     moveProfileToListing(false);
-    listing.elements.titulo.focus();
+    $('listing-progress-label').focus();
   } else if (target!=='#cuenta') location.hash=target;
   else await dashboard(routeVersion);
 });
@@ -790,6 +794,11 @@ const poster = attachPoster(listing,selection=>{
   updatePhotoRequirement();
 });
 const draftButton = $('listing-draft');
+function showListingDraftStatus(message) {
+  const status = $('listing-draft-status');
+  status.textContent = message;
+  status.hidden = !message;
+}
 function listingStepTo(index) {
   listingStep = index;
   listingSteps.forEach((section,position)=>section.hidden = position !== index);
@@ -805,7 +814,10 @@ function validateListingStep(index) {
   const badDate = index === 1 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
   if (!invalid && !badDate) return true;
   listingStepTo(index);
-  if (invalid) invalid.reportValidity();
+  if (invalid) {
+    invalid.focus();
+    invalid.reportValidity();
+  }
   else {
     start.focus();
     notify('Selecciona una fecha futura.');
@@ -855,10 +867,10 @@ draftButton.onclick = async () => {
         && !confirm('Ya tienes otro borrador en este dispositivo. ¿Quieres reemplazarlo?')) return;
     await saveDraft(user,draft);
     if (version !== routeVersion || session?.user.id !== user) return;
-    notify('Borrador guardado en este dispositivo.');
-    location.hash = '#organizador';
+    openedDraft = draft;
+    showListingDraftStatus('Borrador guardado en este dispositivo.');
   } catch {
-    notify('No pudimos guardar el borrador en este dispositivo.');
+    showListingDraftStatus('No pudimos guardar el borrador en este dispositivo. Mantén esta página abierta.');
   } finally { draftButton.disabled = false; }
 };
 function pricing() {
@@ -899,6 +911,7 @@ async function publish(id,version) {
   if(version!==routeVersion || session?.user.id!==user)return;
   if(id&&!result)throw Error('Anuncio no disponible.');
   listing.reset();populate(listing,false);edit=result;
+  showListingDraftStatus('');
   $('listing-title').textContent=edit?'Editar evento':'Publicar evento';
   listing.hidden=false;
   if(edit){
@@ -931,7 +944,11 @@ async function publish(id,version) {
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
 }
 submit(listing,async f=>{
-  if (!session || !person || person.tipo==='cliente') throw Error('Guarda tu perfil de organizador antes de enviar el anuncio.');
+  if (!session) return sign('#publicar');
+  if (!person || person.tipo === 'cliente') {
+    focusOrganizerProfile();
+    return;
+  }
   if (listingStep !== listingSteps.length-1 || !listingSteps.every((_,index)=>validateListingStep(index))) return;
   const user = session.user.id, version = routeVersion, old = edit, draft = openedDraft;
   const selectedPhotos = [...listing.elements.fotos.files,...stagedPhotos];
