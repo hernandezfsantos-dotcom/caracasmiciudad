@@ -1,3 +1,4 @@
+import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
@@ -251,7 +252,7 @@ $('confirm-resend').onclick = resendConfirmation;
 $('register-back').onclick = $('recover-back').onclick = () => { $('login').elements.password.value=''; accessStep('login'); };
 function populate(form, all) {
   const f = form.elements;
-  setOptions(f.categoria,categories.filter(x=>x.activa).map(x=>x.nombre),all?'Todas':'Selecciona');
+  setOptions(f.categoria,CATEGORY_NAMES.filter(name=>categories.some(x=>x.nombre===name&&x.activa)&&(name!=='Otros'||!all)),all?'Todas':'Selecciona');
   setOptions(f.municipio,[...new Set(zones.filter(x=>x.activa).map(x=>x.municipio))],all?'Todos':'Selecciona');
   const update = () => setOptions(f.zona,zones.filter(x=>x.activa && (!f.municipio.value || x.municipio===f.municipio.value)).map(x=>x.nombre).filter((x,i,a)=>a.indexOf(x)===i),all?'Todas':'Selecciona');
   f.municipio.onchange = update; update();
@@ -286,7 +287,7 @@ async function agendaEditorial(f) {
   const categorias = {Literatura:'Lectura',Exposición:'Artes y cultura',Teatro:'Artes y cultura',Feria:'Ferias y mercados',Mercado:'Ferias y mercados',Bazar:'Ferias y mercados','Visita guiada':'Turismo',Excursión:'Turismo'};
   return data.filter(a => {
     if ((f.precio === 'gratis' || f.max !== '') && !esEntradaLibre(a.etiqueta)) return false;
-    if (f.categoria && ![a.categoria,categorias[a.categoria]].includes(f.categoria)) return false;
+    if (!matchesCategory(f.categoria,a.categoria)) return false;
     const lugar = normalize(a.lugar);
     if ([f.zona,f.municipio].some(z => z && !lugar.includes(normalize(z)))) return false;
     if (f.dia && (f.dia < hoy || !a.dias.includes(f.dia))) return false;
@@ -318,7 +319,8 @@ async function search(reset = true) {
     const start = offset;
     const end = start + 47;
     let q = db.from('anuncios').select(searchFields).eq('estado','publicado').gt('fecha_inicio',new Date().toISOString()).order('fecha_inicio').order('id').range(start,end);
-    for (const key of ['categoria','municipio','zona']) if (f[key]) q = q.eq(key,f[key]);
+    for (const key of ['municipio','zona']) if (f[key]) q = q.eq(key,f[key]);
+    if(f.categoria)q=q.in('categoria',categoryValues(f.categoria));
     if (f.dia) {
       const lo = new Date(f.dia+'T00:00:00-04:00');
       q = q.gte('fecha_inicio',lo.toISOString()).lt('fecha_inicio',new Date(+lo+86400000).toISOString());
@@ -951,6 +953,7 @@ async function publish(id,version) {
   if(edit){
     for(const key of ['titulo','categoria','descripcion','municipio','direccion','precio','moneda','cupos','whatsapp','condiciones','instrucciones'])listing.elements[key].value=edit[key]??'';
     listing.elements.municipio.onchange();listing.elements.zona.value=edit.zona;listing.elements.fecha.value=localTime(edit.fecha_inicio);
+    listing.elements.categoria.value=canonicalCategory(edit.categoria);
     listing.elements.modalidad.value=Number(edit.precio)===0?'gratis':'pago';listing.elements.comision.checked=edit.comision_aceptada;
   }
   const matchingDraft = draft && draft.id === (edit?.id || null) ? draft : null;

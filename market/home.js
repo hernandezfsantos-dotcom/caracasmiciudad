@@ -1,3 +1,4 @@
+import {matchesCategory} from './categories.js?v=20261211-categories-8';
 import {cityAgendas} from './city-agendas.js';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
@@ -208,25 +209,7 @@ function editorialDate(start,end){
   return format(start,start.slice(0,7)!==end.slice(0,7))+' al '+format(end);
 }
 const limpio = texto => (texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const categoryGroups = {
-  teatro: ['artes escenicas', 'danza', 'musical', 'comedia'],
-  talleres: ['taller', 'cursos', 'formacion', 'tecnologia'],
-  deporte: ['deportes', 'fitness', 'bienestar', 'yoga'],
-  familia: ['familiar', 'infantil', 'juegos'],
-  cultura: ['artes y cultura', 'arte', 'exposicion', 'teatro', 'literatura', 'lectura', 'feria', 'cine', 'museos', 'exposiciones', 'mercados'],
-  'artes y cultura': ['cultura', 'arte', 'exposicion', 'teatro'],
-  gastronomia: ['cafe', 'restaurantes', 'comida', 'degustacion'],
-  musica: ['concierto', 'conciertos', 'festival musical'],
-  lectura: ['literatura'],
-  'aire libre': ['naturaleza', 'senderismo'],
-  'ferias y mercados': ['feria', 'ferias', 'mercado', 'mercados', 'bazar', 'bazares', 'artesania', 'feria artesanal', 'feria del libro'],
-  turismo: ['tour', 'tours', 'visita guiada', 'visitas guiadas', 'excursion', 'excursiones', 'paseo', 'paseos', 'turismo cultural']
-};
-function matchesCategory(selected, activity) {
-  const group = limpio(selected);
-  const category = limpio(activity);
-  return !group || category === group || categoryGroups[group]?.includes(category);
-}
+
 const localAgenda = cityAgendas.get(document.documentElement.dataset.mueveteCity);
 
 function editorialLocationMatches(selected, activity, zones) {
@@ -403,3 +386,18 @@ async function show(){
   await buscar();
 }
 show().catch(()=>{document.getElementById('resultado').textContent='No se pudo cargar la agenda. Intenta recargar la página.'});
+
+// The arrows are outside the filter track and do not trigger category selection.
+const categoryTrack=document.getElementById('mv-category-track');
+if(categoryTrack){
+ const previous=document.querySelector('[data-category-scroll="prev"]'), nextArrow=document.querySelector('[data-category-scroll="next"]');
+ function updateCategoryArrows(){
+  const max=categoryTrack.scrollWidth-categoryTrack.clientWidth, overflow=max>2;
+  for(const arrow of [previous,nextArrow])arrow.hidden=!overflow;
+  previous.disabled=categoryTrack.scrollLeft<=2;nextArrow.disabled=categoryTrack.scrollLeft>=max-2;
+ }
+ for(const [arrow,sign] of [[previous,-1],[nextArrow,1]])arrow.addEventListener('click',()=>categoryTrack.scrollBy({left:sign*Math.max(160,categoryTrack.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ categoryTrack.addEventListener('scroll',updateCategoryArrows,{passive:true});
+ window.addEventListener('resize',updateCategoryArrows);if(typeof ResizeObserver==='function')new ResizeObserver(updateCategoryArrows).observe(categoryTrack);
+ requestAnimationFrame(updateCategoryArrows);
+}
