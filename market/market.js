@@ -1,4 +1,4 @@
-import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261210-formato-capas';
+import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js';

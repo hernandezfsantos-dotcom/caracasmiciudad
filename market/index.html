@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
-<link rel="stylesheet" href="market.css?v=20261210-formato-capas">
+<link rel="stylesheet" href="market.css?v=20261211-portada-16-10">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -202,7 +202,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <section id="publicar" hidden>
 <a href="#organizador">‹ Mis eventos</a>
 <h1 id="listing-title">Publicar evento</h1>
-<p>Publicar es gratis</p>
+<p>Publicar es gratis. Cuando se apruebe, tu evento aparecerá en el catálogo y en los planes de Caracas que coincidan con los filtros de búsqueda.</p>
 <div id="listing-profile-slot" hidden></div>
 <form id="listing" novalidate>
 <div class="full"><p id="listing-progress-label" tabindex="-1"></p><progress id="listing-progress" max="3" value="1" aria-labelledby="listing-progress-label"></progress></div>
@@ -211,7 +211,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Categoría<select name="categoria" required></select></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
 <div id="listing-assistant" class="full"></div>
-<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera imagen se adapta automáticamente al formato horizontal de los eventos. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
+<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera imagen se adapta automáticamente al formato 16:10 de las tarjetas. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
 <div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
 </fieldset>
 <fieldset><legend>Fecha y lugar</legend>
@@ -269,6 +269,6 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261210-formato-capas"></script>
+<script type="module" src="market.js?v=20261211-portada-16-10"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

@@ -17,9 +17,10 @@ export const readDraft = key => draftStore(key, 'get');
 export const saveDraft = (key, value) => draftStore(key, 'put', value);
 export const deleteDraft = key => draftStore(key, 'delete');
 
-// The event cards are 3:2, with a centered 16:10 crop in marketplace results.
-const cardCover = {width:1200,height:800};
-const resultsSafeHeight = cardCover.width * 10 / 16;
+// The Caracas home cards and marketplace results use 16:10.
+const cardCover = {width:1200,height:750};
+// The shared 3:2 cards crop the sides of the same cover.
+const safeCoverWidth = cardCover.height * 3 / 2;
 function jpegFile(canvas, filename) {
   return new Promise((resolve,reject) => canvas.toBlob(blob => {
     if (!blob) reject(Error('No pudimos preparar la imagen.'));
@@ -40,7 +41,7 @@ export async function prepareUploadedCover(photo) {
     context.fillStyle = '#f0ece6';
     context.fillRect(0,0,width,height);
     // Keep uploaded text and logos inside both card crops without stretching.
-    const scale = Math.min(width/image.width,resultsSafeHeight/image.height);
+    const scale = Math.min(safeCoverWidth/image.width,height/image.height);
     const w = image.width*scale, h = image.height*scale;
     context.drawImage(image,(width-w)/2,(height-h)/2,w,h);
     return await jpegFile(canvas,'portada-muevete.jpg');
