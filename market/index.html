@@ -8,7 +8,7 @@
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
 <link rel="stylesheet" href="../assets/marketplace-navigation.css?v=1">
-<link rel="stylesheet" href="market.css?v=20261211-portada-16-10">
+<link rel="stylesheet" href="market.css?v=20261211-formulario-compacto">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
 html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
@@ -31,7 +31,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <label>Palabra clave<input name="q" type="search" placeholder="Teatro, pádel, café…"></label>
 <label>Municipio<select name="municipio"></select></label>
 <label>Tipo de precio<select name="precio"><option value="">Todos</option><option value="gratis">Gratis</option><option value="pago">De pago</option></select></label>
-<label>Moneda<select name="moneda"><option value="USD">USD</option><option value="VES">VES</option></select></label>
+<label data-paid-field>Moneda<select name="moneda"><option value="USD">USD</option><option value="VES">VES</option></select></label>
 <label>Precio máximo<input name="max" type="number" min="0" step=".01"></label>
 <label class="check"><input type="checkbox" name="libres"> Solo con cupos disponibles</label>
 </details>
@@ -217,40 +217,57 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <section id="publicar" hidden>
 <a href="#organizador">‹ Mis eventos</a>
 <h1 id="listing-title">Publicar evento</h1>
-<p>Publicar es gratis. Cuando se apruebe, tu evento aparecerá en el catálogo y en los planes de Caracas que coincidan con los filtros de búsqueda.</p>
+<p>Publicar es gratis.</p>
 <div id="listing-profile-slot" hidden></div>
 <form id="listing" novalidate>
-<div class="full"><p id="listing-progress-label" tabindex="-1"></p><progress id="listing-progress" max="4" value="1" aria-labelledby="listing-progress-label"></progress></div>
-<fieldset><legend>¿Qué quieres publicar?</legend>
-<label>Categoría<select name="categoria" required></select></label>
-</fieldset>
+<div class="full"><p id="listing-progress-label" class="listing-step-status" tabindex="-1"></p>
+<nav class="listing-steps" aria-label="Pasos para publicar">
+<button type="button" class="secondary" data-listing-step="0" aria-current="step">Datos</button>
+<button type="button" class="secondary" data-listing-step="1">Fotos</button>
+<button type="button" class="secondary" data-listing-step="2">Reservas</button>
+<button type="button" class="secondary" data-listing-step="3">Revisión</button>
+</nav></div>
 <fieldset><legend>Cuéntanos sobre tu actividad</legend>
-
-<label>Nombre del evento<input name="titulo" required maxlength="95"></label>
-<label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
+<label>Categoría<select name="categoria" required></select></label>
+<label>Nombre del evento<input name="titulo" placeholder="Ej. Caminata por El Ávila" required maxlength="95"></label>
+<label class="full">Descripción<textarea name="descripcion" placeholder="Cuéntanos de qué se trata y a quién va dirigida." required maxlength="3000" rows="3"></textarea></label>
 <div id="listing-assistant" class="full"></div>
-<label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera imagen se adapta automáticamente al formato 16:10 de las tarjetas. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
-<div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
+<details class="full listing-group"><summary>Fecha y lugar</summary><div class="listing-group-fields">
 <label>Municipio<select name="municipio" required></select></label><label>Zona<select name="zona" required></select></label>
 <label>Dirección o punto de encuentro<input name="direccion" required maxlength="180"></label>
 <label>Fecha y hora de Caracas<input name="fecha" type="datetime-local" required></label>
+</div></details>
+<details class="full listing-group"><summary>Contacto y condiciones</summary><div class="listing-group-fields">
 <label>WhatsApp con código de país<input name="whatsapp" type="tel" pattern="\+?[0-9]{8,15}" maxlength="16" required placeholder="+58412…"></label>
 <label>Condiciones de participación<textarea name="condiciones" maxlength="1200"></textarea></label>
+</div></details>
+</fieldset>
+<fieldset><legend>Foto de portada</legend>
+<div id="listing-photo-preview" class="full listing-photo-preview"><p>Añade una foto o crea un cartel.</p></div>
+<div class="full buttons listing-photo-actions">
+<label class="button secondary listing-photo-upload"><span>Subir foto</span><input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="listing-photo-help"></label>
+<button type="button" class="secondary" id="open-poster">Crear cartel</button>
+</div>
+<small class="full" id="listing-photo-help">Ajuste automático a 16:10. Hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small>
+<div class="full"><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
+<details class="full listing-group"><summary>Fotos adicionales</summary>
+<label>Añadir imágenes<input id="listing-extra-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<p id="listing-photo-count" role="status"></p></details>
 </fieldset>
 <fieldset><legend>¿Cómo quieres recibir clientes?</legend>
 <label>Modalidad<select name="modalidad"><option value="gratis">Actividad gratuita con reserva</option><option value="pago">De pago · Coordinación con el organizador</option></select></label>
-<label>Precio por persona<input name="precio" type="number" min=".01" max="100000000" step=".01" required></label>
-<label>Moneda<select name="moneda"><option>USD</option><option>VES</option></select></label>
+<label data-paid-field>Precio por persona<input name="precio" type="number" min=".01" max="100000000" step=".01" required></label>
+<label data-paid-field>Moneda<select name="moneda"><option>USD</option><option>VES</option></select></label>
 <label>Cupos totales<input name="cupos" type="number" min="1" max="5000" required></label>
-<label class="full">Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
+<label class="full" data-paid-field>Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
 <div id="listing-estimate" class="full"></div>
 <label class="check full" id="legacy-commission"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
 </fieldset>
 <fieldset><legend>Revisa y publica</legend>
 <div id="listing-card-preview" class="full" aria-live="polite"></div>
-<p class="full">Tu publicación no tiene costo. Revisaremos tu anuncio antes de mostrarlo en la agenda.</p>
-</fieldset><div class="full"><div class="buttons listing-actions">
-<button type="button" class="secondary" id="listing-back" hidden>Volver</button>
+<p class="full">Publicar es gratis. Revisaremos tu anuncio antes de mostrarlo en la agenda.</p>
+<button type="button" class="secondary full" id="listing-edit-details">Editar datos</button>
+</fieldset><div class="full listing-action-bar"><div class="buttons listing-actions">
 <button type="button" class="secondary" id="listing-draft">Guardar borrador</button>
 <button type="button" class="primary-yellow" id="listing-next">Continuar</button>
 <button type="submit" class="primary-yellow" id="listing-submit" hidden>Enviar a revisión</button>
@@ -298,7 +315,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
 <script src="vendor/qrcode-generator-1.4.4.js" defer></script>
-<script type="module" src="market.js?v=20261211-fundacion"></script>
+<script type="module" src="market.js?v=20261211-formulario-compacto"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script><nav class="market-mobile-nav" aria-label="Navegación móvil">
 <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a>
 <a href="#buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Explorar</span></a>

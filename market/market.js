@@ -910,7 +910,8 @@ submit(profile,async (f,button)=>{
   else await dashboard(routeVersion);
 });
 const listingSteps = [...listing.querySelectorAll(':scope > fieldset')];
-const stepNames = ['Qué publicar','Datos, fecha y lugar','Cómo recibir clientes','Revisa y publica'];
+const stepNames = ['Datos','Fotos','Reservas','Revisión'];
+const listingStepButtons = [...listing.querySelectorAll('[data-listing-step]')];
 let listingStep = 0;
 let stagedPhotos = [];
 let posterCover = null;
@@ -926,12 +927,15 @@ const draftButton = $('listing-draft');
 function listingStepTo(index) {
   listingStep = index;
   listingSteps.forEach((section,position)=>section.hidden = position !== index);
-  $('listing-progress').value = index+1;
+  listingStepButtons.forEach((button,position)=>{
+    if (position === index) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+  });
   $('listing-progress-label').textContent = (index+1)+' de '+listingSteps.length+' · '+stepNames[index];
-  $('listing-back').hidden = index === 0;
   $('listing-next').hidden = index === listingSteps.length-1;
   $('listing-submit').hidden = !$('listing-next').hidden;
   clearListingPreview();
+  if (index === 1) void renderListingPreview(true);
   if (index === listingSteps.length-1) void renderListingPreview();
 }
 function clearListingPreview() {
@@ -939,22 +943,29 @@ function clearListingPreview() {
   if (previewURL) URL.revokeObjectURL(previewURL);
   previewURL = null;
   $('listing-card-preview').replaceChildren();
+  $('listing-photo-preview').replaceChildren();
 }
-async function renderListingPreview() {
+async function renderListingPreview(photoOnly = false) {
   const turn = previewVersion;
   const fields = listing.elements;
   const title = fields.titulo.value.trim();
-  const start = new Date(fields.fecha.value+':00-04:00');
+  const start = fields.fecha.value ? new Date(fields.fecha.value+':00-04:00') : null;
   const source = fields.fotos.files[0] || stagedPhotos[0];
   const event = {
     titulo:title,categoria:fields.categoria.value,municipio:fields.municipio.value,zona:fields.zona.value,
-    direccion:fields.direccion.value,fecha_inicio:Number.isNaN(+start) ? null : start.toISOString(),
+    direccion:fields.direccion.value,fecha_inicio:!start || Number.isNaN(+start) ? null : start.toISOString(),
     precio:fields.modalidad.value === 'gratis' ? 0 : Number(fields.precio.value),
     moneda:fields.moneda.value,imagenes:posterCover || source ? [] : edit?.imagenes || []
   };
   const preview = eventCard(event,'#publicar');
   preview.querySelector('.agenda-action').remove();
-  $('listing-card-preview').replaceChildren(preview);
+  const cover = preview.querySelector('.agenda-cover');
+  const root = $(photoOnly ? 'listing-photo-preview' : 'listing-card-preview');
+  if (photoOnly && !posterCover && !source && !event.imagenes.length) {
+    root.replaceChildren(el('p','Sube una foto o crea un cartel para tu evento.'));
+    return;
+  }
+  root.replaceChildren(photoOnly ? cover : preview);
   try {
     const file = posterCover ? await poster.renderCover(posterCover,{title,start})
       : source ? await prepareUploadedCover(source) : null;
@@ -963,33 +974,49 @@ async function renderListingPreview() {
     const image = el('img');
     image.alt = '';
     image.src = previewURL;
-    preview.querySelector('.agenda-cover').prepend(image);
+    cover.prepend(image);
   } catch {
-    if (turn === previewVersion) $('listing-card-preview').append(el('p','No pudimos mostrar la imagen de portada.'));
+    if (turn === previewVersion) root.append(el('p','No pudimos mostrar la imagen de portada.'));
   }
 }
 function validateListingStep(index) {
   const invalid = [...listingSteps[index].querySelectorAll('input,select,textarea')].find(field=>!field.validity.valid);
   const start = listing.elements.fecha;
-  const badDate = index === 1 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
+  const badDate = index === 0 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
   if (!invalid && !badDate) return true;
   listingStepTo(index);
-  if (invalid) invalid.reportValidity();
-  else {
+  const field = invalid || start;
+  const group = field.closest('details');
+  if (group) group.open = true;
+  if (invalid) {
+    field.focus();
+    field.reportValidity();
+  } else {
     start.focus();
     notify('Selecciona una fecha futura.');
   }
   return false;
 }
-$('listing-next').onclick = () => {
-  if (!validateListingStep(listingStep)) return;
-  listingStepTo(listingStep+1);
+function goToListingStep(target) {
+  if (target > listingStep) {
+    for (let index = 0; index < target; index++) if (!validateListingStep(index)) return;
+  }
+  listingStepTo(target);
   $('listing-progress-label').focus();
-};
-$('listing-back').onclick = () => { listingStepTo(listingStep-1); $('listing-progress-label').focus(); };
+}
+$('listing-next').onclick = () => goToListingStep(listingStep+1);
+$('listing-edit-details').onclick = () => goToListingStep(0);
+for (const button of listingStepButtons) button.onclick = () => goToListingStep(Number(button.dataset.listingStep));
+const listingPhotos = () => [...listing.elements.fotos.files,...stagedPhotos];
 function updatePhotoRequirement() {
   listing.elements.fotos.required = !edit?.imagenes?.length && !posterCover && !stagedPhotos.length;
   $('remove-poster').hidden = !posterCover;
+  const count = listingPhotos().length + Number(!!posterCover);
+  $('listing-photo-count').textContent = count ? count+' de 5 imágenes seleccionadas' : 'Todavía no añadiste otras imágenes.';
+  if (listingStep === 1) {
+    clearListingPreview();
+    void renderListingPreview(true);
+  }
   $('poster-cover-message').textContent = posterCover ? 'El cartel se usará como portada.' :
     stagedPhotos.length ? 'Fotos recuperadas del borrador.' : '';
 }
@@ -1002,6 +1029,16 @@ listing.elements.fotos.addEventListener('change',()=>{
   if (listing.elements.fotos.files.length) stagedPhotos = [];
   updatePhotoRequirement();
 });
+$('listing-extra-photos').onchange = event => {
+  const files = [...event.target.files];
+  event.target.value = '';
+  if (listingPhotos().length + files.length + Number(!!posterCover) > 5) {
+    $('listing-photo-count').textContent = 'Puedes seleccionar hasta cinco imágenes, incluida la portada.';
+    return;
+  }
+  stagedPhotos.push(...files);
+  updatePhotoRequirement();
+};
 const sameDraft = (current, opened) => !!(current && opened && (
   current.revision ? current.revision === opened.revision
     : !opened.revision && current.id === opened.id && JSON.stringify(current.fields) === JSON.stringify(opened.fields)
@@ -1014,7 +1051,7 @@ draftButton.onclick = async () => {
   const draft = {
     id:edit?.id || null, revision:crypto.randomUUID(),
     fields:Object.fromEntries(draftFields.map(key=>[key,listing.elements[key].value])),
-    step:listingStep,workflow:4,photos:[...listing.elements.fotos.files,...stagedPhotos],cover:posterCover
+    step:listingStep,workflow:5,photos:listingPhotos(),cover:posterCover
   };
   draftButton.disabled = true;
   try {
@@ -1038,6 +1075,7 @@ function pricing() {
   clearTimeout(pricingTimer);
   const fields = listing.elements;
   const free = fields.modalidad.value === 'gratis';
+  for (const label of listing.querySelectorAll('[data-paid-field]')) label.hidden = free;
   fields.precio.disabled = free;
   fields.instrucciones.required = !free;
   const summary = $('listing-estimate');
@@ -1122,14 +1160,17 @@ async function publish(id,version) {
   });
   updatePhotoRequirement();
   pricing();
-  listingStepTo(matchingDraft?.workflow === 4 ? Math.min(matchingDraft.step,listingSteps.length-1) : 0);
+  for (const group of listing.querySelectorAll('.listing-group')) group.open = false;
+  const draftStep = matchingDraft?.workflow === 5 ? matchingDraft.step :
+    matchingDraft?.workflow === 4 && matchingDraft.step >= 2 ? matchingDraft.step : 0;
+  listingStepTo(Math.min(draftStep,listingSteps.length-1));
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
 }
 submit(listing,async f=>{
   if (!session || !person || person.tipo==='cliente') throw Error('Guarda tu perfil de organizador antes de enviar el anuncio.');
   if (listingStep !== listingSteps.length-1 || !listingSteps.every((_,index)=>validateListingStep(index))) return;
   const user = session.user.id, version = routeVersion, old = edit, draft = openedDraft;
-  const selectedPhotos = [...listing.elements.fotos.files,...stagedPhotos];
+  const selectedPhotos = listingPhotos();
   const selectedCover = posterCover;
   const starts = new Date(f.fecha+':00-04:00');
   if (selectedPhotos.length + Number(!!selectedCover) > 5 || selectedPhotos.some(file =>
