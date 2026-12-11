@@ -1,7 +1,8 @@
 import {cityAgendas} from './city-agendas.js';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js';
+import {eventCard} from './event-card.js?v=20261211-bcv-1';
+import {copyPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date} from './client.js';
 const form=document.getElementById('buscar-planes'),period=document.getElementById('periodo'),day=document.getElementById('dia');
@@ -133,7 +134,7 @@ function homeCard(card, id, description = '') {
     path.setAttribute('d',icons[key]);
     icon.append(path);
     const value = crear('div');
-    value.append(crear('strong',label),crear('span',item.textContent.trim()));
+    value.append(crear('strong',label),copyPrice(item,crear('span',item.textContent.trim())));
     row.append(icon,value);
     facts.append(row);
   }
@@ -156,8 +157,8 @@ function homeCard(card, id, description = '') {
     cover.append(button);
     if (price?.textContent.trim()) {
       const label = price.textContent.trim();
-      const tag = crear('span', label, 'home-price-tag');
-      tag.dataset.kind = /gratis|libre|gratuit/i.test(label) ? 'gratis' : /reserva|inscripci/i.test(label) ? 'reservar' : /pago|USD|VES|\$|\bBs\.?\s*\d/i.test(label) ? 'pago' : 'informacion';
+      const tag = copyPrice(price,crear('span', label, 'home-price-tag'));
+      tag.dataset.kind = price.dataset.mvPrice!=null ? 'pago' : /gratis|libre|gratuit/i.test(label) ? 'gratis' : /reserva|inscripci/i.test(label) ? 'reservar' : /pago|USD|VES|\$|\bBs\.?\s*\d/i.test(label) ? 'pago' : 'informacion';
       cover.append(tag);
     }
   }

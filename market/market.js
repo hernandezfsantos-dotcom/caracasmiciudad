@@ -2,7 +2,8 @@ import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
 import {direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js';
+import {eventCard} from './event-card.js?v=20261211-bcv-1';
+import {markPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date,localTime} from './client.js';
 
@@ -378,7 +379,7 @@ async function detail(id,version) {
   });
   root.replaceChildren(link('Volver a experiencias','#buscar',''),el('h1',a.titulo),photos,el('p',a.descripcion),
     el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
-    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),el('strong',quote(a)+' por persona'),el('p',n+' cupos disponibles'),
+    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona'),el('p',n+' cupos disponibles'),
     el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),save);
   if (Number(a.precio)>0 || a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
   if (!session) {

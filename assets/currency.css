@@ -1,0 +1,15 @@
+/* Compact currency switch, shared by the marketplace catalogues. */
+.mv-currency{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;min-width:0;max-width:100%;font-family:Geist,Arial,sans-serif}
+.mv-currency-options{display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:#f1f0ed;padding:3px}
+.mv-currency .mv-currency-options button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;width:auto;height:auto;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:#171717;font-size:13px;font-weight:650;line-height:1.2;box-shadow:none;cursor:pointer}
+.mv-currency .mv-currency-options button[aria-pressed=true]{background:#e9b330;color:#171717}
+.mv-currency .mv-currency-options button:focus-visible{outline:2px solid #856100;outline-offset:2px}
+.mv-currency [data-mv-rate]{font-size:11px;line-height:1.3;color:#565656;text-align:center;text-decoration:none;overflow-wrap:anywhere;max-width:100%;white-space:normal}
+.muevete-home .city-switcher-inner .mv-currency{margin-left:auto}
+html[data-home-auth-embed=true] .mv-currency{display:none!important}
+@media(max-width:600px){
+ .muevete-home .city-switcher-inner{flex-wrap:wrap}
+ .muevete-home .city-switcher-inner .mv-currency{flex:1 0 100%;flex-direction:row;justify-content:flex-end;gap:8px;margin-left:0}
+ .mv-currency .mv-currency-options button{min-height:40px}
+ .mv-currency [data-mv-rate]{text-align:left}
+}

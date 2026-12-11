@@ -1,4 +1,5 @@
 import {db,date,money} from './client.js';
+import {markPrice} from './currency.js?v=20261211-bcv-1';
 
 export function eventCard(event, href, available) {
   const node = (tag, cls, text) => {
@@ -26,7 +27,7 @@ export function eventCard(event, href, available) {
   link.setAttribute('aria-label','Ver detalles y reservar: '+event.titulo);
   body.append(node('p','agenda-date',date(event.fecha_inicio)),node('p','agenda-place',[event.direccion,event.zona,event.municipio && 'Municipio: '+event.municipio].filter(Boolean).join(' · ')),title);
   if (event.organizador) body.append(node('p','agenda-host',event.organizador));
-  body.append(node('strong','agenda-price',Number(event.precio)?money(event.precio,event.moneda):'Gratis'));
+  body.append(markPrice(node('strong','agenda-price',Number(event.precio)?money(event.precio,event.moneda):'Gratis'),event.precio,event.moneda));
   if (available != null) body.append(node('small','',available+' cupos disponibles'));
   body.append(link);
   card.append(cover,body);
