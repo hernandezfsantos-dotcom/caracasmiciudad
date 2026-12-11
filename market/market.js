@@ -1,3 +1,4 @@
+import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
 import {direccionEditorial} from './ubicacion.js';
@@ -331,11 +332,15 @@ async function detail(id,version) {
   if (version !== routeVersion) return;
   const n = available[0]?.libres ?? 0, photos = el('div',null,'photos');
   for (const path of a.imagenes) void photo(path,photos);
-  const save = action(favorite?'Quitar de favoritos':'Guardar en favoritos',async()=>{
+  const localFavoriteId = 'anuncio:'+id;
+  const localFavorite = readHomeFavorites().has(localFavoriteId);
+  const save = action(favorite || localFavorite?'Quitar de favoritos':'Guardar en favoritos',async()=>{
     if (!session) return sign(activity(id),'favorite');
     if (!person) return editProfileFor(activity(id));
-    if (favorite) await get(db.from('favoritos').delete().eq('usuario_id',session.user.id).eq('anuncio_id',id));
-    else await get(db.from('favoritos').insert({usuario_id:session.user.id,anuncio_id:id}));
+    if (favorite || localFavorite) {
+      if (favorite) await get(db.from('favoritos').delete().eq('usuario_id',session.user.id).eq('anuncio_id',id));
+      if (localFavorite) writeHomeFavorite(localFavoriteId,false);
+    } else await get(db.from('favoritos').insert({usuario_id:session.user.id,anuncio_id:id}));
     await detail(id,routeVersion);
   });
   root.replaceChildren(link('Volver a experiencias','#buscar',''),el('h1',a.titulo),photos,el('p',a.descripcion),
@@ -519,6 +524,89 @@ for (const button of document.querySelectorAll('[data-demo-receipt]')) {
     setTimeout(() => URL.revokeObjectURL(url),1000);
   };
 }
+const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+async function loadHomeFavorites(ids) {
+  const found = new Map();
+  async function loadRows(prefix, ids, query) {
+    for (let index = 0; index < ids.length; index += 40) {
+      const result = await query().in('id',ids.slice(index,index+40));
+      if (result.error) return;
+      for (const activity of result.data) found.set(prefix+activity.id,activity);
+    }
+  }
+  const sources = [
+    ['anuncio:',uuidPattern,()=>db.from('anuncios').select('id,titulo,zona,municipio,direccion,categoria,precio,moneda,fecha_inicio,estado,imagenes').eq('estado','publicado')],
+    ['editorial:',/^\d+$/,()=>db.from('agenda_editorial').select('id,titulo,lugar,horario,categoria,etiqueta,imagen,fuente').eq('publicada',true)],
+    ['externa:',/^(?:\d+|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i,()=>db.from('actividades_externas').select('id,titulo,lugar,horario,categoria,etiqueta,imagen,fuente').eq('activa',true)]
+  ];
+  await Promise.all(sources.map(([prefix,pattern,query])=>{
+    const values = ids.filter(id=>id.startsWith(prefix)).map(id=>id.slice(prefix.length)).filter(id=>pattern.test(id));
+    return values.length ? loadRows(prefix,values,query) : null;
+  }));
+  const unresolvedEditorial = ids.filter(id=>id.startsWith('editorial:') && !found.has(id));
+  if (unresolvedEditorial.length) {
+    const {cityAgendas} = await import('./city-agendas.js');
+    const unresolved = new Set(unresolvedEditorial);
+    for (const [city,activities] of cityAgendas) for (const activity of activities) {
+      const id = 'editorial:'+(activity.id ?? activity.imagen);
+      if (unresolved.has(id)) found.set(id,{...activity,city});
+    }
+  }
+  return found;
+}
+function savedActivityCard(activity) {
+  const root = el('article',null,'agenda-card');
+  const cover = el('div',null,'agenda-cover');
+  const body = el('div',null,'agenda-body');
+  if (activity.imagen) {
+    const src = new URL(activity.imagen,new URL('../',location.href));
+    if (src.protocol === 'https:' || src.origin === location.origin) {
+      const image = el('img');
+      image.src = src.href;
+      image.alt = '';
+      image.loading = 'lazy';
+      cover.append(image);
+    }
+  }
+  if (activity.categoria) cover.append(el('span',activity.categoria,'agenda-category'));
+  body.append(el('h3',activity.titulo));
+  if (activity.horario) body.append(el('p',activity.horario,'agenda-date'));
+  if (activity.lugar) body.append(el('p',activity.lugar,'agenda-place'));
+  if (activity.etiqueta) body.append(el('strong',activity.etiqueta,'agenda-price'));
+  try {
+    const source = new URL(activity.fuente);
+    if (source.protocol === 'https:' && !source.username && !source.password) body.append(link('Consultar la fuente',source.href,'agenda-action'));
+  } catch {}
+  root.append(cover,body);
+  return root;
+}
+async function renderFavorites(user, version, accountFavorites, localIds) {
+  const root = $('favorites');
+  const savedAccountIds = new Set(accountFavorites.map(f => 'anuncio:'+(f.anuncio_id || f.anuncio?.id)));
+  const homeOnly = [...localIds].filter(id=>!savedAccountIds.has(id));
+  const home = await loadHomeFavorites(homeOnly).catch(()=>new Map());
+  if (version !== routeVersion || session?.user.id !== user) return;
+  const items = accountFavorites.map(f=>['anuncio:'+(f.anuncio_id || f.anuncio?.id),f.anuncio,true]);
+  items.push(...homeOnly.map(id=>[id,home.get(id),false]));
+  root.replaceChildren();
+  for (const [id,event,inAccount] of items) {
+    const isListing = id.startsWith('anuncio:');
+    const box = event
+      ? isListing ? event.estado==='publicado' ? card(event) : el('article','Actividad fuera del catálogo','card') : savedActivityCard(event)
+      : el('article','Actividad guardada fuera del catálogo','card');
+    if (!event && !inAccount) {
+      const city = id.match(/^editorial:(valencia|maracaibo|lecheria|barquisimeto|maracay|margarita)(?:-|$)/)?.[1] || 'caracas';
+      box.append(el('p','Puedes revisar los favoritos disponibles en la agenda.'),link('Ver favoritos de la agenda','../?ciudad='+city+'&favoritos=1#eventos','button secondary'));
+    }
+    box.append(action('Quitar de favoritos', async()=>{
+      if (inAccount) await get(db.from('favoritos').delete().eq('usuario_id',user).eq('anuncio_id',id.slice(8)));
+      if (localIds.has(id)) writeHomeFavorite(id,false);
+      await dashboard(routeVersion);
+    }));
+    root.append(box);
+  }
+  empty(root,'Todavía no guardaste actividades.');
+}
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -526,20 +614,20 @@ async function dashboard(version) {
   $('account-email').textContent=session.user.email||'No disponible';
   fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
-  const [fav,bookings]=await Promise.all([
-    get(db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false})),
-    get(db.rpc('minhas_reservas'))
-  ]);
-  if(version!==routeVersion)return;
+  else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
+  const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
+  const localIds = readHomeFavorites();
+  $('favorites').replaceChildren(el('p','Cargando favoritos…'));
+  const showFavorites = (async()=>{
+    const result = await favorites;
+    await renderFavorites(user,version,result.data || [],localIds);
+    if (result.error && version === routeVersion && session?.user.id === user) {
+      $('favorites').prepend(el('p','No pudimos cargar los favoritos de tu cuenta. Inténtalo de nuevo.'));
+    }
+  })();
+  const [bookings] = await Promise.all([get(db.rpc('minhas_reservas')),showFavorites]);
   if(version!==routeVersion||session?.user.id!==user)return;
-  for(const key of ['favorites','upcoming','history','account-payments'])$(key).replaceChildren();
-  for(const f of fav){
-    const a=f.anuncio;
-    const box=a?.estado==='publicado'?card(a):el('article','Actividad fuera del catálogo','card');
-    const id=f.anuncio_id||a?.id;
-    if(id)box.append(action('Quitar de favoritos',async()=>{await get(db.from('favoritos').delete().eq('usuario_id',user).eq('anuncio_id',id));await dashboard(routeVersion)}));
-    $('favorites').append(box);
-  }
+  for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
       const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
@@ -558,7 +646,7 @@ async function dashboard(version) {
       }
     }
   }
-  for(const [key,txt] of [['favorites','Todavía no guardaste actividades.'],['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
+  for(const [key,txt] of [['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
 
   empty($('account-payments'),'Todavía no tienes pagos registrados.');
   const avisos=$('notificaciones');
