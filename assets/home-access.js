@@ -11,7 +11,8 @@
   function openDirect(){clearAccessTimer();location.assign(fallback.href);}
   function fit(){
     if(!overlay.open||!lastHeight)return;
-    const max=Math.max(100,window.innerHeight-(window.innerWidth<=600?16:24));
+    const viewport=window.visualViewport;
+    const max=Math.max(80,Math.floor(Math.min(window.innerHeight,viewport?.height||window.innerHeight)-(window.innerWidth<=600?16:24)));
     frame.style.height=Math.min(lastHeight,max)+'px';
   }
   function close(){if(overlay.open)overlay.close();}
@@ -25,7 +26,7 @@
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
-    src.searchParams.set('v','20261211-modal-1');
+    src.searchParams.set('v','20261211-modal-2');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
@@ -54,6 +55,7 @@
     trigger?.focus({preventScroll:true});trigger=null;
   });
   window.addEventListener('resize',fit);
+  window.visualViewport?.addEventListener('resize',fit);
   window.addEventListener('message',event=>{
     if(!overlay.open||event.origin!==location.origin||event.source!==frame.contentWindow)return;
     const data=event.data;
@@ -62,7 +64,20 @@
       if(!Number.isFinite(data.height)||data.height<100||data.height>10000)return;
       clearAccessTimer();
       lastHeight=data.height;loading.hidden=true;frame.hidden=false;frame.style.visibility='visible';fit();
-      if(data.type==='ready')frame.focus({preventScroll:true});
+      if(data.type==='ready'){
+        // Match the exact colors and typography of the actual header wordmark.
+        try{
+          const original=document.querySelector('.home-logo .hoy-brand');
+          const logo=frame.contentDocument?.querySelector('#acceso .hoy-brand');
+          if(original&&logo){
+            for(const [from,to] of [[original,logo],[original.querySelector('.hoy-dot'),logo.querySelector('.hoy-dot')],[original.querySelector('.hoy-red'),logo.querySelector('.hoy-red')]]){
+              if(!from||!to)continue;
+              const css=getComputedStyle(from);
+              for(const key of ['color','fontFamily','fontWeight','fontStyle','letterSpacing'])to.style[key]=css[key];
+            }
+          }
+        }catch{}
+      }
     }else if(data.type==='close')close();
     else if(data.type==='done'&&['#cuenta','#publicar'].includes(data.target)){
       location.assign(new URL(data.target,market).href);

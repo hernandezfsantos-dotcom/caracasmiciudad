@@ -161,7 +161,7 @@ function accessStep(step) {
   if (!access.open) return;
   const focus = {
     role:accessRoleButtons.find(button => button.dataset.accessMode === accessMode),
-    start:$('access-phone'),
+    start:window.matchMedia('(pointer:coarse)').matches?null:$('access-phone'),
     email:accessEmail,
     phone:$('phone-verify').elements.token,
     login:$('login').elements.password,
@@ -169,7 +169,7 @@ function accessStep(step) {
     recover:$('recover').querySelector('button'),
     confirm:$('confirm-login')
   };
-  focus[step]?.focus();
+  focus[step]?.focus({preventScroll:true});
 }
 function showAccess() {
   if (!access.open) {
@@ -178,7 +178,7 @@ function showAccess() {
     accessStep(step);
     if(embeddedAccess)access.show();else access.showModal();
     if (step === 'role') accessRoleButtons.find(button => button.dataset.accessMode === accessMode)?.focus();
-    else $('access-phone').focus();
+    else if(!embeddedAccess&&!window.matchMedia('(pointer:coarse)').matches)$('access-phone').focus({preventScroll:true});
   }
 }
 function dismissAccess() {
@@ -1074,8 +1074,8 @@ function finishAccess(target) {
   if (access.open) access.close();
   location.hash = validReturn(target) || ['#clave','#admin'].includes(target) ? target : '#cuenta';
 }
-// Enable only after configuring and testing Twilio Verify, including real Venezuelan delivery.
-const phoneDeliveryReady = false;
+// The public Auth settings determine availability; provider secrets stay on the server.
+let phoneDeliveryReady = false;
 let otpPhone = '', otpChannel = '', lastPhoneRequest = 0, requestingPhone = false;
 function venezuelanPhone(input) {
   let n=String(input).replace(/[\s()-]/g,'');
@@ -1092,7 +1092,7 @@ async function requestPhone(phone,channel) {
   if(Date.now()-lastPhoneRequest<60000)throw Error('Espera un minuto antes de solicitar otro código.');
   requestingPhone=true;lastPhoneRequest=Date.now();
   try{
-    await get(db.auth.signInWithOtp({phone,options:{channel,shouldCreateUser:true}}));
+    try{await get(db.auth.signInWithOtp({phone,options:{channel,shouldCreateUser:true}}));}catch(e){if(['sms_send_failed','phone_provider_disabled','otp_disabled','unexpected_failure'].includes(e?.code))throw Error('No pudimos enviar el código. Intenta otro método de acceso.');throw e;}
     otpPhone=phone;otpChannel=channel;
     $('phone-destination').textContent='Código enviado a '+phone+' por '+(channel==='whatsapp'?'WhatsApp':'SMS')+'.';
     $('phone-verify').reset();
@@ -1114,7 +1114,8 @@ async function enableGoogle() {
   if (!settings.ok) throw Error();
   const {external} = await settings.json();
   const phoneEnabled = external?.phone === true;
-  // Until the delivery provider and both channels are verified, keep phone access disabled.
+  phoneDeliveryReady = phoneEnabled;
+  // Enable phone controls only when the server exposes the phone provider.
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('phone-status').hidden = phoneEnabled && phoneDeliveryReady;
