@@ -607,6 +607,120 @@ async function renderFavorites(user, version, accountFavorites, localIds) {
   }
   empty(root,'Todavía no guardaste actividades.');
 }
+function renderTickets(result) {
+  const root = $('digital-tickets');
+  root.replaceChildren();
+  if (result.error) {
+    root.append(el('p','Las entradas digitales todavía no están disponibles en esta versión.'));
+    return;
+  }
+  for (const ticket of result.data) {
+    const card = row(root,ticket.evento,[date(ticket.fecha_inicio),ticket.lugar].filter(Boolean).join(' · '));
+    card.append(el('p','Entrada gratuita '+ticket.numero+' · '+ticket.titular+' · '+ticket.estado));
+    if (ticket.estado !== 'Válida') continue;
+    const details = el('details'), summary = el('summary','Mostrar código QR');
+    details.append(summary,el('p',ticket.codigo,'ticket-reference'));
+    card.append(details);
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.querySelector('img') || typeof globalThis.qrcode !== 'function') return;
+      const code = globalThis.qrcode(0,'M');
+      code.addData(ticket.codigo);
+      code.make();
+      const svg = code.createSvgTag({cellSize:6,margin:24,scalable:true});
+      const source = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      const image = el('img',null,'ticket-code');
+      image.src = source;
+      image.width = 192;
+      image.height = 192;
+      image.alt = 'Código QR de la entrada '+ticket.numero;
+      const download = link('Descargar código QR',source,'button secondary');
+      download.download = 'entrada-'+ticket.codigo+'.svg';
+      details.append(image,download);
+    });
+  }
+  empty(root,'Tus entradas aparecerán aquí al confirmar una reserva.');
+}
+const validation = $('ticket-validation');
+submit(validation, async ({evento,codigo}) => {
+  const status = $('validation-result');
+  status.textContent = '';
+  const token = codigo.trim().toLowerCase();
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(token)) {
+    status.textContent = 'Revisa el código de la entrada.';
+    return;
+  }
+  const {data,error} = await db.rpc('validar_entrada',{evento,codigo:token});
+  if (error) {
+    status.textContent = error.code === 'P0001' ? error.message : 'No se pudo validar la entrada. Inténtalo de nuevo.';
+    return;
+  }
+  validation.elements.codigo.value = '';
+  status.textContent = 'Entrada validada · '+date(data);
+});
+function setValidationEvents(listings) {
+  const select = validation.elements.evento;
+  const previous = select.value;
+  const active = listings.filter(event => event.estado === 'publicado');
+  select.replaceChildren(new Option('Selecciona un evento',''),...active.map(event => new Option(event.titulo,event.id)));
+  if (active.some(event => event.id === previous)) select.value = previous;
+  validation.querySelector('[type=submit]').disabled = active.length === 0;
+  $('scan-ticket').disabled = active.length === 0;
+  $('validation-result').textContent = active.length ? '' : 'Publica un evento para poder validar sus entradas.';
+}
+const camera = $('ticket-camera'), scanner = $('scan-ticket');
+let cameraStream;
+let scanning = 0;
+function stopTicketCamera() {
+  scanning++;
+  cameraStream?.getTracks().forEach(track=>track.stop());
+  cameraStream = null;
+  camera.srcObject = null;
+  camera.hidden = true;
+  scanner.textContent = 'Escanear código QR';
+}
+scanner.hidden = !(typeof BarcodeDetector === 'function' && navigator.mediaDevices?.getUserMedia);
+scanner.onclick = async () => {
+  if (cameraStream) { stopTicketCamera(); return; }
+  const turn = ++scanning;
+  scanner.disabled = true;
+  try {
+    const detector = new BarcodeDetector({formats:['qr_code']});
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if (turn !== scanning) { stream.getTracks().forEach(track=>track.stop()); return; }
+    cameraStream = stream;
+    camera.srcObject = stream;
+    camera.hidden = false;
+    scanner.textContent = 'Cerrar cámara';
+    await camera.play();
+    const scan = async () => {
+      if (turn !== scanning) return;
+      try {
+        const [code] = await detector.detect(camera);
+        if (turn !== scanning) return;
+        if (code && uuidPattern.test(code.rawValue)) {
+          validation.elements.codigo.value = code.rawValue;
+          stopTicketCamera();
+          validation.requestSubmit();
+          return;
+        }
+      } catch {
+        if (turn !== scanning) return;
+        stopTicketCamera();
+        $('validation-result').textContent = 'No se pudo leer el QR. Escribe el código de la entrada.';
+        return;
+      }
+      setTimeout(scan,180);
+    };
+    void scan();
+  } catch {
+    if (turn !== scanning) return;
+    stopTicketCamera();
+    $('validation-result').textContent = 'No pudimos acceder a la cámara. Escribe el código de la entrada.';
+  } finally { scanner.disabled = validation.querySelector('[type=submit]').disabled; }
+};
+$('ticket-validator').addEventListener('toggle',event=>{if (!event.target.open) stopTicketCamera();});
+window.addEventListener('pagehide',stopTicketCamera);
+
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
@@ -625,8 +739,9 @@ async function dashboard(version) {
       $('favorites').prepend(el('p','No pudimos cargar los favoritos de tu cuenta. Inténtalo de nuevo.'));
     }
   })();
-  const [bookings] = await Promise.all([get(db.rpc('minhas_reservas')),showFavorites]);
+  const [bookings,tickets] = await Promise.all([get(db.rpc('minhas_reservas')),db.rpc('mis_entradas'),showFavorites]);
   if(version!==routeVersion||session?.user.id!==user)return;
+  renderTickets(tickets);
   for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
@@ -716,18 +831,33 @@ async function organizerDashboard(view,version) {
     else nav.removeAttribute('aria-current');
   }
   for (const key of ['listings','incoming','imp-performance']) $(key).replaceChildren(el('p','Cargando…'));
-  const [listings,bookings,draft] = await Promise.all([
+  const [listings,bookings,draft,tickets] = await Promise.all([
     get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
     get(db.rpc('minhas_reservas')),
-    readDraft(user).catch(()=>null)
+    readDraft(user).catch(()=>null),
+    panel === 'reservas' ? db.rpc('mis_entradas') : null
   ]);
   if (version !== routeVersion || session?.user.id !== user) return;
   const ids = new Set(listings.map(event=>event.id));
   const incoming = bookings.filter(reservation=>ids.has(reservation.anuncio_id));
   organizerEvents = listings;
+  const submission = $('listing-submission');
+  submission.replaceChildren();
+  const submitted = lastSubmission?.user === user ? listings.find(event=>event.id===lastSubmission.id) : null;
+  submission.hidden = !submitted;
+  if (submitted) {
+    submission.append(el('p','Tu publicación no tiene costo. Si quieres llegar a más personas, puedes impulsarla de forma opcional.'));
+    const actions = el('div',null,'buttons');
+    actions.append(link(submitted.estado==='publicado'?'Ver mi anuncio':'Ver estado',
+      submitted.estado==='publicado'?activity(submitted.id):'#publicar/'+submitted.id,'button secondary'));
+    actions.append(link('Impulsar anuncio','../web/impulsa.html','button secondary'));
+    submission.append(actions);
+  }
   organizerDraft = draft ? {...draft.fields,id:draft.id,estado:'borrador'} : null;
   renderOrganizerEvents();
   $('incoming').replaceChildren();
+  $('ticket-validator').hidden = !tickets || !!tickets.error;
+  if (!$('ticket-validator').hidden) setValidationEvents(listings);
   for (const reservation of incoming) booking($('incoming'),reservation,true);
   empty($('incoming'),'Todavía no recibiste reservas.');
   renderPerformance($('imp-performance'),listings,incoming,user);
@@ -780,11 +910,14 @@ submit(profile,async (f,button)=>{
   else await dashboard(routeVersion);
 });
 const listingSteps = [...listing.querySelectorAll(':scope > fieldset')];
-const stepNames = ['Datos del evento','Fecha y lugar','Entradas y revisión'];
+const stepNames = ['Qué publicar','Datos, fecha y lugar','Cómo recibir clientes','Revisa y publica'];
 let listingStep = 0;
 let stagedPhotos = [];
 let posterCover = null;
 let openedDraft = null;
+let previewURL;
+let previewVersion = 0;
+let lastSubmission;
 const poster = attachPoster(listing,selection=>{
   posterCover = selection;
   updatePhotoRequirement();
@@ -794,10 +927,46 @@ function listingStepTo(index) {
   listingStep = index;
   listingSteps.forEach((section,position)=>section.hidden = position !== index);
   $('listing-progress').value = index+1;
-  $('listing-progress-label').textContent = (index+1)+' de 3 · '+stepNames[index];
+  $('listing-progress-label').textContent = (index+1)+' de '+listingSteps.length+' · '+stepNames[index];
   $('listing-back').hidden = index === 0;
   $('listing-next').hidden = index === listingSteps.length-1;
   $('listing-submit').hidden = !$('listing-next').hidden;
+  clearListingPreview();
+  if (index === listingSteps.length-1) void renderListingPreview();
+}
+function clearListingPreview() {
+  previewVersion++;
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  previewURL = null;
+  $('listing-card-preview').replaceChildren();
+}
+async function renderListingPreview() {
+  const turn = previewVersion;
+  const fields = listing.elements;
+  const title = fields.titulo.value.trim();
+  const start = new Date(fields.fecha.value+':00-04:00');
+  const source = fields.fotos.files[0] || stagedPhotos[0];
+  const event = {
+    titulo:title,categoria:fields.categoria.value,municipio:fields.municipio.value,zona:fields.zona.value,
+    direccion:fields.direccion.value,fecha_inicio:Number.isNaN(+start) ? null : start.toISOString(),
+    precio:fields.modalidad.value === 'gratis' ? 0 : Number(fields.precio.value),
+    moneda:fields.moneda.value,imagenes:posterCover || source ? [] : edit?.imagenes || []
+  };
+  const preview = eventCard(event,'#publicar');
+  preview.querySelector('.agenda-action').remove();
+  $('listing-card-preview').replaceChildren(preview);
+  try {
+    const file = posterCover ? await poster.renderCover(posterCover,{title,start})
+      : source ? await prepareUploadedCover(source) : null;
+    if (turn !== previewVersion || !file) return;
+    previewURL = URL.createObjectURL(file);
+    const image = el('img');
+    image.alt = '';
+    image.src = previewURL;
+    preview.querySelector('.agenda-cover').prepend(image);
+  } catch {
+    if (turn === previewVersion) $('listing-card-preview').append(el('p','No pudimos mostrar la imagen de portada.'));
+  }
 }
 function validateListingStep(index) {
   const invalid = [...listingSteps[index].querySelectorAll('input,select,textarea')].find(field=>!field.validity.valid);
@@ -845,7 +1014,7 @@ draftButton.onclick = async () => {
   const draft = {
     id:edit?.id || null, revision:crypto.randomUUID(),
     fields:Object.fromEntries(draftFields.map(key=>[key,listing.elements[key].value])),
-    step:listingStep,photos:[...listing.elements.fotos.files,...stagedPhotos],cover:posterCover
+    step:listingStep,workflow:4,photos:[...listing.elements.fotos.files,...stagedPhotos],cover:posterCover
   };
   draftButton.disabled = true;
   try {
@@ -861,23 +1030,49 @@ draftButton.onclick = async () => {
     notify('No pudimos guardar el borrador en este dispositivo.');
   } finally { draftButton.disabled = false; }
 };
+let pricingVersion = 0;
+let pricingTimer;
+let commercialPricingAvailable = false;
 function pricing() {
-  const f = listing.elements, free = f.modalidad.value === 'gratis';
-  f.precio.disabled = free;
-  f.instrucciones.required = !free;
+  const turn = ++pricingVersion;
+  clearTimeout(pricingTimer);
+  const fields = listing.elements;
+  const free = fields.modalidad.value === 'gratis';
+  fields.precio.disabled = free;
+  fields.instrucciones.required = !free;
   const summary = $('listing-estimate');
   summary.replaceChildren();
-  if (free) {
-    summary.append(el('p','Actividad gratuita. La reserva no tiene cargo.'));
-    return;
+  const price = free ? 0 : Number(fields.precio.value);
+  const setTerms = () => {
+    const required = !free || !commercialPricingAvailable;
+    $('legacy-commission').hidden = !required;
+    fields.comision.disabled = !required;
+    fields.comision.required = required;
+  };
+  setTerms();
+  if (free) summary.append(el('p','Actividad gratuita. La reserva no tiene cargo.'));
+  else if (price > 0 && fields.precio.validity.valid) {
+    const fee = Math.round(Math.round(price*100)*demoServiceFeePercent/100)/100;
+    renderEstimate(summary,fields.moneda.value,{importe_organizador:price,cargo_organizador:0,cargo_comprador:fee,total_comprador:price+fee,tasa_pb:demoServiceFeePercent*100});
   }
-  const price = Math.round((Number(f.precio.value)||0)*100);
-  if (!price) return;
-  const fee = Math.round(price*demoServiceFeePercent/100);
-  const items = [['Recibes por entrada',price],['Cargo al comprador ('+demoServiceFeePercent+' %)',fee],['Total del comprador',price+fee]];
+  if (!session || !Number.isFinite(price) || (!free && !fields.precio.validity.valid)) return;
+  pricingTimer = setTimeout(async()=>{
+    const {data,error} = await db.rpc('simular_desglose_comercial',{subtotal:price,moneda:fields.moneda.value});
+    if (turn !== pricingVersion || $('publicar').hidden || error || !data?.length) return;
+    commercialPricingAvailable = true;
+    setTerms();
+    if (!free && price > 0) renderEstimate(summary,fields.moneda.value,data[0]);
+  },250);
+}
+function renderEstimate(summary,currency,quote) {
+  const percentage = new Intl.NumberFormat('es-VE',{maximumFractionDigits:2}).format(quote.tasa_pb/100);
   const breakdown = el('dl');
-  for (const [label,amount] of items) breakdown.append(el('dt',label),el('dd',money(amount/100,f.moneda.value)));
-  summary.append(el('small','Simulación de venta interna. El pago en línea todavía no está disponible.'),breakdown);
+  const items = [['Importe del organizador',quote.importe_organizador]];
+  if (Number(quote.cargo_organizador) > 0) items.push(['Cargo al organizador',quote.cargo_organizador]);
+  if (Number(quote.cargo_comprador) > 0) items.push(['Cargo al comprador',quote.cargo_comprador]);
+  items.push(['Total del comprador',quote.total_comprador]);
+  for (const [label,amount] of items) breakdown.append(el('dt',label),el('dd',money(amount,currency)));
+  summary.replaceChildren(el('small','Simulación de venta interna · Tasa total '+percentage+' %. El pago en línea todavía no está disponible.'),breakdown);
 }
 for (const key of ['modalidad','precio','moneda']) listing.elements[key].oninput = pricing;
 async function publish(id,version) {
@@ -926,8 +1121,8 @@ async function publish(id,version) {
     return response.blob();
   });
   updatePhotoRequirement();
-  listingStepTo(matchingDraft?.step ?? 0);
   pricing();
+  listingStepTo(matchingDraft?.workflow === 4 ? Math.min(matchingDraft.step,listingSteps.length-1) : 0);
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
 }
 submit(listing,async f=>{
@@ -949,7 +1144,8 @@ submit(listing,async f=>{
   const uploaded = [];
   const sale={titulo:f.titulo.trim(),descripcion:f.descripcion.trim(),categoria:f.categoria,municipio:f.municipio,zona:f.zona,
     direccion:f.direccion.trim(),whatsapp:f.whatsapp.trim(),condiciones:f.condiciones.trim(),instrucciones:f.instrucciones.trim(),
-    precio:f.modalidad==='gratis'?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),comision_aceptada:!!f.comision,fecha_inicio:starts.toISOString(),estado:'pendiente'};
+    precio:f.modalidad==='gratis'?0:Number(f.precio),moneda:f.moneda,cupos:Number(f.cupos),comision_aceptada:!!f.comision || (f.modalidad==='gratis' && !!old?.comision_aceptada),fecha_inicio:starts.toISOString(),estado:'pendiente'};
+  let savedEvent;
   try{
     for(const file of photos){
       const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
@@ -958,14 +1154,15 @@ submit(listing,async f=>{
     }
     if (session?.user.id !== user) throw Error('Tu sesión ha caducado.');
     sale.imagenes=selectedPhotos.length?uploaded:[...uploaded,...(old?.imagenes||[])].slice(0,5);
-    if(old)await get(db.from('anuncios').update(sale).eq('anunciante_id',user).eq('id',old.id).select('id').single());
-    else await get(db.from('anuncios').insert({...sale,anunciante_id:user}).select('id').single());
+    if(old)savedEvent=await get(db.from('anuncios').update(sale).eq('anunciante_id',user).eq('id',old.id).select('id').single());
+    else savedEvent=await get(db.from('anuncios').insert({...sale,anunciante_id:user}).select('id').single());
   }catch(error){if(uploaded.length)await db.storage.from('anuncios').remove(uploaded);throw error}
   const unused = (old?.imagenes||[]).filter(image=>!sale.imagenes.includes(image));
   if (unused.length) await db.storage.from('anuncios').remove(unused);
   const saved = draft && await readDraft(user).catch(()=>null);
   if (sameDraft(saved,draft)) await deleteDraft(user).catch(()=>{});
   if (version === routeVersion && session?.user.id === user) {
+    lastSubmission = {user,id:savedEvent.id};
     eventFilters[0].click();
     location.hash = '#organizador';
     notify('Anuncio enviado a revisión.');
@@ -997,8 +1194,35 @@ function editorAgenda(root, evento = {}) {
   });
   root.append(panel);
 }
+const commercial = $('commercial-settings');
+function updateCommercialModel() {
+  const split = commercial.elements.modelo.value === 'repartido';
+  $('buyer-share-label').hidden = !split;
+  commercial.elements.parte.disabled = !split;
+  commercial.elements.parte.required = split;
+}
+commercial.elements.modelo.onchange = updateCommercialModel;
+async function loadCommercialSettings(version) {
+  const {data,error} = await db.rpc('ver_configuracion_comercial');
+  if (version !== routeVersion) return;
+  commercial.hidden = !!error;
+  $('commercial-status').textContent = error ? 'La configuración comercial todavía no está disponible en esta versión.' : '';
+  if (error) return;
+  commercial.elements.modelo.value = data.modelo;
+  commercial.elements.tasa.value = data.tasa_pb/100;
+  commercial.elements.parte.value = data.parte_comprador_pb/100;
+  updateCommercialModel();
+}
+submit(commercial,async fields=>{
+  const share = fields.modelo === 'comprador' ? 10000 : fields.modelo === 'organizador' ? 0 : Math.round(Number(fields.parte)*100);
+  await get(db.rpc('actualizar_configuracion_comercial',{
+    nuevo_modelo:fields.modelo,nueva_tasa_pb:Math.round(Number(fields.tasa)*100),nueva_parte_comprador_pb:share
+  }));
+  $('commercial-status').textContent = 'Configuración guardada. Los cobros siguen desactivados.';
+});
 async function administration(version) {
   if(!admin)throw Error('Acceso restringido.');
+  void loadCommercialSettings(version);
   const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
   if(version!==routeVersion)return;
   for(const key of ['moderation','users','admin-bookings','audit','taxonomy-list'])$(key).replaceChildren();
@@ -1144,6 +1368,8 @@ function defaults() {
 async function route() {
   const version=++routeVersion;
   const [name,id]=location.hash.slice(1).split('/');
+  if (name !== 'organizador' || id !== 'reservas') stopTicketCamera();
+  if (name!=='publicar') clearListingPreview();
   if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
     if (session) { finishAccess(next);return; }

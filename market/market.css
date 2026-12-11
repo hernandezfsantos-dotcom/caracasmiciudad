@@ -302,3 +302,9 @@ textarea{resize:vertical}
 .poster-formats {grid-template-columns:repeat(3,minmax(0,1fr))}
 .poster-formats button {padding-inline:.25rem}
 .poster-format-help {margin:.3rem 0}
+#listing-card-preview .agenda-card {max-width:28rem}
+#listing-card-preview .agenda-cover {aspect-ratio:16/10}
+#listing-submission {padding:1rem;margin:0 0 1rem;border:1px solid var(--line);border-radius:.7rem;background:#fff9e7}
+.ticket-code {display:block;width:min(100%,12rem);height:auto}
+.ticket-reference {overflow-wrap:anywhere}
+#ticket-camera {width:100%;max-height:40dvh;background:#171717;border-radius:.65rem}

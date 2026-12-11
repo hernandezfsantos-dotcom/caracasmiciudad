@@ -2,9 +2,12 @@
 <html lang="es-VE">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://hernandezfsantos-dotcom.github.io/caracasmiciudad/market/">
+<meta name="description" content="Busca actividades y eventos en Caracas, reserva experiencias y publica gratis en Muévete.hoy.">
 <title>Experiencias y reservas · Muévete.hoy</title>
 <link rel="stylesheet" href="../assets/geist.css">
+<link rel="stylesheet" href="../assets/marketplace-navigation.css?v=1">
 <link rel="stylesheet" href="market.css?v=20261211-portada-16-10">
 <link rel="stylesheet" href="event-card.css"><link rel="stylesheet" href="impulsa.css?v=1"><style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
@@ -128,6 +131,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
     </div>
   </div>
 </article>
+<details><summary>Mis entradas</summary><div id="digital-tickets"></div></details>
 <h2>Historial</h2><div id="history"></div>
 </section>
 <section class="account-panel" id="account-panel-pagos" role="tabpanel" aria-labelledby="account-tab-pagos" tabindex="0" hidden>
@@ -188,7 +192,7 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <a href="#organizador/ingresos" data-organizer-view="ingresos">Ingresos</a>
 </nav>
 <section id="organizer-eventos">
-<h1>Mis eventos</h1><a class="button primary-yellow create-event" href="#publicar/nuevo">+ Crear evento</a>
+<h1>Mis eventos</h1><aside id="listing-submission" aria-live="polite" hidden></aside><a class="button primary-yellow create-event" href="#publicar/nuevo">+ Crear evento</a>
 <div id="event-filters" aria-label="Filtrar eventos">
 <button type="button" class="secondary" data-status="" aria-pressed="true">Todos</button>
 <button type="button" class="secondary" data-status="publicado" aria-pressed="false">Publicados</button>
@@ -197,7 +201,17 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </div><div id="listings"></div>
 <div class="imp-panel"><a class="button secondary" href="../web/impulsa.html">Impulsa tu evento</a></div>
 </section>
-<section id="organizer-reservas" hidden><h1>Reservas</h1><div id="incoming"></div></section>
+<section id="organizer-reservas" hidden><h1>Reservas</h1>
+<details id="ticket-validator" hidden><summary>Validar entradas</summary>
+<form id="ticket-validation" class="compact">
+<label>Evento<select name="evento" required></select></label>
+<label>Código de entrada<input name="codigo" required minlength="36" maxlength="36" autocomplete="off" spellcheck="false"></label>
+<button type="submit">Validar entrada</button>
+<button type="button" class="secondary" id="scan-ticket" hidden>Escanear código QR</button>
+<video id="ticket-camera" playsinline muted hidden></video>
+</form>
+<p id="validation-result" role="status"></p></details>
+<div id="incoming"></div></section>
 <section id="organizer-ingresos" hidden><h1>Ingresos</h1><div id="imp-performance"></div></section>
 </section>
 <section id="publicar" hidden>
@@ -206,30 +220,35 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 <p>Publicar es gratis. Cuando se apruebe, tu evento aparecerá en el catálogo y en los planes de Caracas que coincidan con los filtros de búsqueda.</p>
 <div id="listing-profile-slot" hidden></div>
 <form id="listing" novalidate>
-<div class="full"><p id="listing-progress-label" tabindex="-1"></p><progress id="listing-progress" max="3" value="1" aria-labelledby="listing-progress-label"></progress></div>
-<fieldset><legend>Información del evento</legend>
-<label>Nombre del evento<input name="titulo" required maxlength="95"></label>
+<div class="full"><p id="listing-progress-label" tabindex="-1"></p><progress id="listing-progress" max="4" value="1" aria-labelledby="listing-progress-label"></progress></div>
+<fieldset><legend>¿Qué quieres publicar?</legend>
 <label>Categoría<select name="categoria" required></select></label>
+</fieldset>
+<fieldset><legend>Cuéntanos sobre tu actividad</legend>
+
+<label>Nombre del evento<input name="titulo" required maxlength="95"></label>
 <label class="full">Descripción<textarea name="descripcion" required maxlength="3000" rows="4"></textarea></label>
 <div id="listing-assistant" class="full"></div>
 <label class="full">Foto principal y fotos adicionales<input name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp"><small>La primera imagen se adapta automáticamente al formato 16:10 de las tarjetas. Puedes añadir hasta cinco imágenes JPG, PNG o WebP de 5 MB cada una. Si subes fotos al editar, reemplazarán las anteriores.</small></label>
 <div class="full"><button type="button" class="secondary" id="open-poster">Crear imagen promocional</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar cartel de portada</button><small id="poster-cover-message" class="cover-message" role="status"></small></div>
-</fieldset>
-<fieldset><legend>Fecha y lugar</legend>
 <label>Municipio<select name="municipio" required></select></label><label>Zona<select name="zona" required></select></label>
 <label>Dirección o punto de encuentro<input name="direccion" required maxlength="180"></label>
 <label>Fecha y hora de Caracas<input name="fecha" type="datetime-local" required></label>
 <label>WhatsApp con código de país<input name="whatsapp" type="tel" pattern="\+?[0-9]{8,15}" maxlength="16" required placeholder="+58412…"></label>
 <label>Condiciones de participación<textarea name="condiciones" maxlength="1200"></textarea></label>
 </fieldset>
-<fieldset><legend>Entradas y pago</legend>
-<label>Modalidad<select name="modalidad"><option value="gratis">Actividad gratuita con reserva</option><option value="pago">De pago · Venta interna</option></select></label>
+<fieldset><legend>¿Cómo quieres recibir clientes?</legend>
+<label>Modalidad<select name="modalidad"><option value="gratis">Actividad gratuita con reserva</option><option value="pago">De pago · Coordinación con el organizador</option></select></label>
 <label>Precio por persona<input name="precio" type="number" min=".01" max="100000000" step=".01" required></label>
 <label>Moneda<select name="moneda"><option>USD</option><option>VES</option></select></label>
 <label>Cupos totales<input name="cupos" type="number" min="1" max="5000" required></label>
 <label class="full">Información para coordinar el pago<textarea name="instrucciones" maxlength="1200" required></textarea><small>Explica el método y el plazo. Comparte los datos privados de pago directamente con el cliente.</small></label>
 <div id="listing-estimate" class="full"></div>
-<label class="check full"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
+<label class="check full" id="legacy-commission"><input name="comision" type="checkbox" required> Acepto la comisión del 15 % de Muévete.hoy por cada venta confirmada.</label>
+</fieldset>
+<fieldset><legend>Revisa y publica</legend>
+<div id="listing-card-preview" class="full" aria-live="polite"></div>
+<p class="full">Tu publicación no tiene costo. Revisaremos tu anuncio antes de mostrarlo en la agenda.</p>
 </fieldset><div class="full"><div class="buttons listing-actions">
 <button type="button" class="secondary" id="listing-back" hidden>Volver</button>
 <button type="button" class="secondary" id="listing-draft">Guardar borrador</button>
@@ -262,6 +281,14 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </section>
 <section id="admin" hidden>
 <h1>Administración</h1><p id="stats"></p>
+<details><summary>Comisiones y tasas</summary>
+<form id="commercial-settings" class="compact" hidden>
+<label>Modelo<select name="modelo"><option value="organizador">Comisión al organizador</option><option value="comprador">Cargo al comprador</option><option value="repartido">Repartido</option></select></label>
+<label>Tasa total (%)<input type="number" name="tasa" min="0" max="100" step="0.01" required></label>
+<label id="buyer-share-label" hidden>Parte de la tasa que paga el comprador (%)<input type="number" name="parte" min="0.01" max="99.99" step="0.01"></label>
+<p>Configuración para simulaciones. El cobro en línea aún no está disponible.</p>
+<button type="submit">Guardar configuración</button>
+</form><p id="commercial-status" role="status"></p></details>
 <h2>Anuncios y moderación</h2><div id="moderation"></div>
 <details><summary>Personas registradas</summary><div id="users"></div></details>
 <details><summary>Reservas</summary><div id="admin-bookings"></div></details>
@@ -270,6 +297,13 @@ html[data-home-auth-embed="true"] #access-notice:empty{display:none}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261211-favoritos"></script>
-<script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
+<script src="vendor/qrcode-generator-1.4.4.js" defer></script>
+<script type="module" src="market.js?v=20261211-fundacion"></script>
+<script src="../assets/responsive-menu.js?v=20261208-1"></script><nav class="market-mobile-nav" aria-label="Navegación móvil">
+<a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a>
+<a href="#buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Explorar</span></a>
+<a class="market-mobile-publish" href="./#publicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Publicar</span></a>
+<a href="?favoritos=1#cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Favoritos</span></a>
+<a href="./#cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg><span>Mi cuenta</span></a>
+</nav></body>
 </html>

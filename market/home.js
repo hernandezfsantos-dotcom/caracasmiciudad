@@ -174,11 +174,13 @@ function homeCard(card, id, description = '') {
 const categorySelect = document.getElementById('tipo');
 const categoryShortcuts = document.querySelectorAll('.quick-categories button');
 const freeFilter = document.getElementById('planes-gratis-filtro');
+const paidFilter = document.getElementById('planes-pago-filtro');
+const searchText = document.getElementById('home-search-text');
 const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
   for (const button of quickPeriods) button.setAttribute('aria-pressed', String(button.dataset.period === period.value));
   const all = document.getElementById('ver-todos-eventos');
-  const hasFilters = Boolean(document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
+  const hasFilters = Boolean(searchText.value.trim() || paidFilter.getAttribute('aria-pressed') === 'true' || document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
   all?.setAttribute('aria-pressed', String(!hasFilters));
 };
 const startDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -273,8 +275,14 @@ async function buscar(desplazar=false){
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
+  const soloPago = paidFilter.getAttribute('aria-pressed') === 'true';
+  const terms = limpio(searchText.value).split(/\s+/).filter(Boolean);
+  const matchesText = activity => {
+    const words = limpio([activity.titulo,activity.categoria,activity.descripcion,activity.organizador,activity.municipio,activity.zona,activity.lugar,activity.direccion].filter(Boolean).join(' '));
+    return terms.every(term=>words.includes(term));
+  };
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
-  const filtrado=!!(zona||categoria||period.value||soloGratis||soloFavoritos);
+  const filtrado=!!(zona||categoria||period.value||soloGratis||soloPago||terms.length||soloFavoritos);
 
   const fechas=[];
   if(period.value==='hoy')fechas.push(startDate);
@@ -299,16 +307,19 @@ async function buscar(desplazar=false){
       const id = 'editorial:' + (a.id ?? a.imagen);
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && !esEntradaLibre(a.etiqueta)) continue;
-      if (!matchesCategory(categoria, a.categoria)) continue;
+      if (soloPago && (esEntradaLibre(a.etiqueta) || !/\b(de pago|usd|ves|boleteria)\b|\$/.test(limpio(a.etiqueta)))) continue;
+      if (!matchesText(a) || !matchesCategory(categoria, a.categoria)) continue;
       if (!editorialLocationMatches(zona,a,zonasActivas)) continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
-      if((localAgenda||fechas.length)&&!dias.length)continue;
+      if((localAgenda||fechas.length||a.dias.length)&&!dias.length)continue;
       planes.push({id,category:a.categoria,free:esEntradaLibre(a.etiqueta),dates:dias,fecha:dias[0]||a.desde,permanent:!!a.permanente,card:homeCard(ficha({...a, horario: /\b(?:ene|feb|marz?|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\b/i.test(a.horario || "") ? a.horario : [editorialDate(dias[0] || a.desde), a.horario].filter(Boolean).join(" · ")},referenceCards.get(a.imagen)), id)});
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
       if (soloFavoritos && !favoriteIds.has(id)) continue;
-      if (soloGratis && Number(a.precio) !== 0) continue;
+      if (soloGratis && (a.precio == null || Number(a.precio) !== 0)) continue;
+      if (soloPago && !(Number(a.precio) > 0)) continue;
+      if (!matchesText(a)) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
       planes.push({id,category:a.categoria,free:a.precio!=null&&Number(a.precio)===0,fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id, a.descripcion)});
@@ -317,7 +328,8 @@ async function buscar(desplazar=false){
       const id='externa:'+a.id;
       if(soloFavoritos&&!favoriteIds.has(id))continue;
       if(soloGratis&&a.modalidad!=='gratis')continue;
-      if(!matchesCategory(categoria,a.categoria))continue;
+      if(soloPago&&a.modalidad!=='externa')continue;
+      if(!matchesText(a)||!matchesCategory(categoria,a.categoria))continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona&&![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
       if(fechas.length&&!fechas.some(d=>d>=a.desde&&d<=a.hasta))continue;
@@ -368,7 +380,7 @@ favoriteToggle.addEventListener('click', () => {
 form.onsubmit=e=>{e.preventDefault();buscar(true)};
 document.getElementById('ver-todos-eventos')?.addEventListener('click',()=>{
   form.reset(); document.getElementById('dia-label').hidden=true; day.required=false; day.value=startDate;
-  favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); buscar(true);
+  favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); paidFilter.setAttribute('aria-pressed','false'); buscar(true);
 });
 form.addEventListener('change',()=>buscar());
 for (const button of quickPeriods) {
@@ -377,8 +389,10 @@ for (const button of quickPeriods) {
     period.dispatchEvent(new Event('change', {bubbles:true}));
   });
 }
-freeFilter.addEventListener('click', () => {
-  freeFilter.setAttribute('aria-pressed', String(freeFilter.getAttribute('aria-pressed') !== 'true'));
+for (const [button,other] of [[freeFilter,paidFilter],[paidFilter,freeFilter]]) button.addEventListener('click', () => {
+  const active = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed',String(active));
+  if (active) other.setAttribute('aria-pressed','false');
   buscar();
 });
 for (const button of categoryShortcuts) {
