@@ -1,15 +1,18 @@
-/* Compact currency switch, shared by the marketplace catalogues. */
-.mv-currency{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;min-width:0;max-width:100%;font-family:Geist,Arial,sans-serif}
-.mv-currency-options{display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:#f1f0ed;padding:3px}
-.mv-currency .mv-currency-options button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;width:auto;height:auto;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:#171717;font-size:13px;font-weight:650;line-height:1.2;box-shadow:none;cursor:pointer}
+/* Compact display-only currency controls. Keep the main city strip and navigation unchanged. */
+.mv-currency{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;min-width:0;max-width:100%;font-family:Geist,Arial,sans-serif}
+.mv-currency-options{display:inline-flex;align-items:center;gap:1px;border-radius:999px;background:#f4f3f0;padding:2px}
+.mv-currency .mv-currency-options button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;width:auto;height:auto;padding:3px 8px;border:0;border-radius:999px;background:transparent;color:#444;font-size:12px;font-weight:650;line-height:1.15;box-shadow:none;cursor:pointer}
 .mv-currency .mv-currency-options button[aria-pressed=true]{background:#e9b330;color:#171717}
 .mv-currency .mv-currency-options button:focus-visible{outline:2px solid #856100;outline-offset:2px}
-.mv-currency [data-mv-rate]{font-size:11px;line-height:1.3;color:#565656;text-align:center;text-decoration:none;overflow-wrap:anywhere;max-width:100%;white-space:normal}
-.muevete-home .city-switcher-inner .mv-currency{margin-left:auto}
+.mv-currency [data-mv-rate]{display:block;min-height:0;font-size:10px;font-weight:400;line-height:1.3;color:#666;text-align:right;text-decoration:none;overflow-wrap:anywhere;max-width:100%;white-space:normal}
+.muevete-home .home-discover-heading:not([hidden]){grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.muevete-home .home-discover-heading h2{grid-column:1;grid-row:1}
+.muevete-home .home-discover-heading .mv-currency{grid-column:2;grid-row:1;justify-self:end;max-width:180px}
+.muevete-home .home-discover-heading .discover-actions:not([hidden]){grid-column:1/-1;grid-row:2}
+.muevete-home .home-discover-heading .mv-currency [data-mv-rate]{display:block;min-height:0;font-size:10px;font-weight:400;line-height:1.3;white-space:normal;text-align:right;color:#666}
 html[data-home-auth-embed=true] .mv-currency{display:none!important}
 @media(max-width:600px){
- .muevete-home .city-switcher-inner{flex-wrap:wrap}
- .muevete-home .city-switcher-inner .mv-currency{flex:1 0 100%;flex-direction:row;justify-content:flex-end;gap:8px;margin-left:0}
- .mv-currency .mv-currency-options button{min-height:40px}
- .mv-currency [data-mv-rate]{text-align:left}
+ .muevete-home .home-discover-heading:not([hidden]){column-gap:8px;align-items:start}
+ .muevete-home .home-discover-heading .mv-currency{max-width:108px}
+ .mv-currency .mv-currency-options button{min-width:34px;min-height:36px;padding:3px 7px}
 }
