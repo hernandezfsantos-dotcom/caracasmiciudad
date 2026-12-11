@@ -51,7 +51,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 #acceso #login #login-resend,#acceso #login #login-other-methods{font-size:12px;font-weight:500;min-height:44px;justify-self:center;padding:4px 0}
 #acceso #login #login-other-methods{color:#565656;text-decoration:none}
 @media(max-width:360px){#acceso #login{gap:7px}#acceso #login #magic-login{font-size:12px}}
-</style><link rel="stylesheet" href="../assets/currency.css?v=20261211-yellow-6"></head>
+</style><link rel="stylesheet" href="../assets/currency.css?v=20261211-yellow-6"><link rel="stylesheet" href="../assets/commercial.css?v=20261211-commerce-10"></head>
 <body>
 <header><a class="brand" href="../">Muévete<span>.</span><em>hoy</em></a><nav aria-label="Principal"><a href="#buscar">Experiencias</a><a href="#publicar">Publicar</a><a href="#cuenta">Mi cuenta</a><a id="admin-link" hidden href="#admin">Administración</a></nav><div class="mv-currency" data-mv-selector role="group" aria-label="Moneda de visualización"><div class="mv-currency-options"><button type="button" data-mv-select="USD" aria-label="Ver precios en dólares estadounidenses" aria-pressed="true">$</button><button type="button" data-mv-select="VES" aria-label="Ver precios en bolívares" aria-pressed="false">Bs.</button></div><a href="https://www.bcv.org.ve/" target="_blank" rel="noopener noreferrer" data-mv-rate aria-live="polite">Consultando tasa BCV…</a></div></header>
 <main>
@@ -160,7 +160,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 <section id="clave" hidden><h1>Cambiar contraseña</h1><form id="password" class="compact"><label>Nueva contraseña<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input name="confirmation" type="password" required minlength="8" autocomplete="new-password"></label><small>Usa al menos 8 caracteres.</small><div class="full" id="security-code" hidden><label>Código de verificación<input name="nonce" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}"></label><small>Revisa tu correo y escribe el código recibido.</small></div><button type="button" class="secondary" id="request-security-code">Solicitar código de seguridad</button><button>Guardar contraseña</button></form></section>
 <section id="cuenta" hidden>
 <div class="customer-heading"><h1>Mi cuenta</h1><a class="button customer-discover" href="#buscar">Descubrir actividades</a></div>
-<div class="account-tabs" role="tablist" aria-label="Mi cuenta">
+<section class="mv-request" id="commercial-request" hidden aria-labelledby="commercial-request-title"><h2 id="commercial-request-title">Solicitudes comerciales</h2><p>Registra tu interés sin compromiso. Esta solicitud no implica ningún pago ni activa el servicio.</p><form id="commercial-form"><label>Servicio<select name="servicio" required><option value="">Selecciona un servicio</option><option value="impulso">Impulso rápido</option><option value="destacado">Evento destacado</option><option value="maxima">Máxima visibilidad</option><option value="pro">PRO</option><option value="business">Business</option><option value="publicidad">Publicidad de marca</option><option value="vitrina">Vitrina profesional</option><option value="newsletter">Newsletter patrocinada</option><option value="kit">Kit personalizado</option></select></label><label>Evento (opcional)<select name="evento_id"><option value="">Consulta general</option></select></label><button class="mv-btn" type="submit">Enviar solicitud</button></form><p id="commercial-status" class="mv-request-status" role="status"></p><div id="commercial-history" class="mv-request-list"></div><a href="../web/impulsa.html#promociones">Ver soluciones para organizadores →</a></section><div class="account-tabs" role="tablist" aria-label="Mi cuenta">
   <button type="button" role="tab" id="account-tab-reservas" aria-controls="account-panel-reservas" aria-selected="true">Mis reservas</button>
   <button type="button" role="tab" id="account-tab-pagos" aria-controls="account-panel-pagos" aria-selected="false" tabindex="-1">Mis pagos</button>
   <button type="button" role="tab" id="account-tab-favoritos" aria-controls="account-panel-favoritos" aria-selected="false" tabindex="-1">Favoritos</button>
@@ -257,7 +257,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 <button type="button" class="secondary" data-status="pendiente" aria-pressed="false">En revisión</button>
 <button type="button" class="secondary" data-status="borrador" aria-pressed="false">Borradores</button>
 </div><div id="listings"></div>
-<div class="imp-panel"><a class="button secondary" href="../web/impulsa.html">Impulsa tu evento</a></div>
+<div class="imp-panel"><a class="button secondary" href="../web/impulsa.html#promociones">Impulsa tu evento</a> <a class="button secondary" href="?servicio=ver#cuenta">Mis solicitudes comerciales</a></div>
 </section>
 <section id="organizer-reservas" hidden><h1>Reservas</h1><div id="incoming"></div></section>
 <section id="organizer-ingresos" hidden><h1>Ingresos</h1><div id="imp-performance"></div></section>
@@ -323,7 +323,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 </dialog>
 </section>
 <section id="admin" hidden>
-<h1>Administración</h1><p id="stats"></p>
+<h1>Administración</h1><p id="stats"></p><details><summary>Solicitudes comerciales</summary><div id="admin-commercial" class="mv-request-list"></div></details>
 <h2>Anuncios y moderación</h2><div id="moderation"></div>
 <details><summary>Personas registradas</summary><div id="users"></div></details>
 <details><summary>Reservas</summary><div id="admin-bookings"></div></details>
@@ -332,6 +332,6 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261211-categories-8"></script>
+<script type="module" src="market.js?v=20261211-commerce-10"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

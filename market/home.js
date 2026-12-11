@@ -228,7 +228,15 @@ const referenceCards = new Map(
   [...document.getElementById('agenda-referencias').content.querySelectorAll('.free-plan')]
     .map(card => [card.querySelector('img')?.getAttribute('src'), card])
 );
-function renderResults(plans) {
+let showAllPlans=false;
+const featuredSection=document.getElementById("mv-featured"), featuredTrack=document.getElementById("mv-featured-track");
+function clearFeatured(){featuredSection.hidden=true;featuredTrack.replaceChildren();}
+document.getElementById("mv-view-all").addEventListener("click",()=>{showAllPlans=true;document.getElementById("ver-todos-eventos").click();});
+function renderResults(plans, filtrado=false) {
+  clearFeatured();
+  if(!filtrado&&!showAllPlans&&plans.length>=5){
+    const featured=plans.splice(0,4);const featuredGrid=crear("div",null,"market-shelf-track");featuredGrid.tabIndex=0;featuredGrid.setAttribute("role","region");featuredGrid.setAttribute("aria-label","Eventos destacados");featuredGrid.style.setProperty("--columns",featured.length);featuredGrid.append(...featured.map(p=>p.card));featuredTrack.append(featuredGrid);featuredSection.hidden=false;
+  }
   if (!plans.length) { eventTrack.replaceChildren(); return; }
   const grid = crear('div', null, 'market-shelf-track');
   grid.tabIndex = 0;
@@ -252,7 +260,7 @@ async function buscar(desplazar=false){
     return;
   }
   const version=++consulta, salida=document.getElementById('planes-reales'), estado=document.getElementById('resultado');
-  salida.replaceChildren();estado.textContent='Buscando planes…';
+  clearFeatured();salida.replaceChildren();estado.textContent='Buscando planes…';
   const zona=limpio(document.getElementById('zona').value),categoria=categorySelect.value;
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
@@ -339,7 +347,7 @@ async function buscar(desplazar=false){
       }catch{}
     }
     planes.sort((a,b)=>a.permanent===b.permanent?a.fecha.localeCompare(b.fecha):a.permanent?1:-1);
-    renderResults(planes);
+    renderResults(planes,filtrado);
     estado.textContent = planes.length ? (filtrado ? planes.length + (planes.length === 1 ? ' plan encontrado.' : ' planes encontrados.') : '') : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
 
     if(desplazar)(planes.length ? salida : estado).scrollIntoView({block:'start'});

@@ -643,11 +643,70 @@ async function renderFavorites(user, version, accountFavorites, localIds) {
   }
   empty(root,'Todavía no guardaste actividades.');
 }
+// Commercial requests are opt-in inquiries only; no purchases or promotion activation.
+const commercialServices=Object.freeze({"impulso":"Impulso rápido","destacado":"Evento destacado","maxima":"Máxima visibilidad","pro":"PRO","business":"Business","publicidad":"Publicidad de marca","vitrina":"Vitrina profesional","newsletter":"Newsletter patrocinada","kit":"Kit personalizado"});
+const commercialStates={pendiente:'Pendiente',revisada:'Revisada',rechazada:'Rechazada'};
+const commercialKey='mv-commercial-intent-v1';
+const requestedCommercial=new URLSearchParams(location.search);
+const validCommercial=value=>value==='ver'||Object.hasOwn(commercialServices,value);
+let commercialIntent=requestedCommercial.get('servicio');
+let commercialEvent=requestedCommercial.get('evento');
+try{
+ if(validCommercial(commercialIntent))sessionStorage.setItem(commercialKey,JSON.stringify({service:commercialIntent,event:commercialEvent}));
+ else if(!commercialIntent&&authReturnType){const saved=JSON.parse(sessionStorage.getItem(commercialKey)||'null');if(saved&&validCommercial(saved.service)){commercialIntent=saved.service;commercialEvent=saved.event;}}
+}catch{}
+const commercialForm=$('commercial-form');
+async function loadCommercial(version){
+ const panel=$('commercial-request');
+ if(!validCommercial(commercialIntent)||!session){panel.hidden=true;return;}
+ const user=session.user.id;panel.hidden=false;
+ const status=$('commercial-status');
+ const history=$('commercial-history');
+ try{
+  const [requests,events]=await Promise.all([get(db.from('solicitudes_comerciales').select('id,servicio,evento_id,estado,creado').eq('usuario_id',user).order('creado',{ascending:false}).limit(50)),get(db.from('anuncios').select('id,titulo').eq('anunciante_id',user).order('creado',{ascending:false}))]);
+  if(version!==routeVersion||session?.user.id!==user)return;
+  const eventSelect=commercialForm.elements.evento_id,serviceSelect=commercialForm.elements.servicio;
+  const old=eventSelect.value;eventSelect.replaceChildren(new Option('Consulta general',''),...events.map(e=>new Option(e.titulo,e.id)));
+  if(events.some(e=>e.id===commercialEvent))eventSelect.value=commercialEvent;else if(events.some(e=>e.id===old))eventSelect.value=old;
+  if(Object.hasOwn(commercialServices,commercialIntent)&&!serviceSelect.value)serviceSelect.value=commercialIntent;
+  history.replaceChildren(el('h3','Mis solicitudes'));
+  if(!requests.length)history.append(el('p','Todavía no tienes solicitudes.'));
+  for(const request of requests){const line=el('div');line.append(el('strong',commercialServices[request.servicio]||request.servicio),el('p',[commercialStates[request.estado]||request.estado,request.evento_id?events.find(e=>e.id===request.evento_id)?.titulo||'Evento':'Consulta general',date(request.creado)].join(' · ')));history.append(line);}
+ }catch{if(version===routeVersion&&session?.user.id===user)status.textContent='No pudimos cargar tus solicitudes. Recarga la página para volver a intentarlo.';}
+}
+commercialForm.onsubmit=async event=>{
+ event.preventDefault();if(!session)return;
+ const user=session.user.id,version=routeVersion,button=event.submitter,status=$('commercial-status');
+ const service=commercialForm.elements.servicio.value,eventId=commercialForm.elements.evento_id.value;
+ if(!Object.hasOwn(commercialServices,service)||!commercialForm.reportValidity())return;
+ if(button)button.disabled=true;status.textContent='Enviando solicitud…';
+ try{
+  const result=await db.from('solicitudes_comerciales').insert({usuario_id:user,servicio:service,evento_id:eventId||null});
+  if(version!==routeVersion||session?.user.id!==user)return;
+  if(result.error){status.textContent=result.error.code==='23505'?'Ya tienes una solicitud pendiente para esta opción.':'No se pudo enviar la solicitud. Inténtalo de nuevo.';return;}
+  status.textContent='Solicitud registrada. No se ha realizado ningún cargo.';
+  await loadCommercial(version);
+ }catch{if(version===routeVersion)status.textContent='No se pudo enviar la solicitud. Inténtalo de nuevo.';}finally{if(button)button.disabled=false;}
+};
+async function loadAdminCommercial(version){
+ const root=$('admin-commercial');root.replaceChildren(el('p','Cargando solicitudes…'));
+ try{
+  const requests=await get(db.from('solicitudes_comerciales').select('*').order('creado',{ascending:false}).limit(100));
+  if(version!==routeVersion||!admin)return;
+  root.replaceChildren();
+  for(const r of requests){const line=row(root,commercialServices[r.servicio]||r.servicio,[commercialStates[r.estado],date(r.creado),'Usuario: '+r.usuario_id,r.evento_id?'Evento: '+r.evento_id:'Consulta general'].join(' · '));
+   if(r.estado==='pendiente'){const buttons=el('div',null,'buttons');for(const [label,state] of [['Marcar revisada','revisada'],['Rechazar solicitud','rechazada']])buttons.append(action(label,async()=>{await get(db.from('solicitudes_comerciales').update({estado:state}).eq('id',r.id).select('id').single());await loadAdminCommercial(routeVersion);}));line.append(buttons);}
+  }
+  if(!requests.length)root.append(el('p','Todavía no hay solicitudes.'));
+ }catch{if(version===routeVersion)root.replaceChildren(el('p','No pudimos cargar las solicitudes comerciales.'));}
+}
+
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
   $('organizer-link').hidden = !person || person.tipo === 'cliente';
   $('account-email').textContent=session.user.email||'No disponible';
+  void loadCommercial(version);
   fillProfile();
   if (profileTarget) selectAccountTab($('account-tab-perfil'));
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
@@ -726,6 +785,7 @@ function renderOrganizerEvents() {
     }));
     else {
       attachKit(card,event,db);
+      if(event.estado==='publicado')card.append(link('Promocionar','?servicio=destacado&evento='+encodeURIComponent(event.id)+'#cuenta','button secondary'));
       if (event.estado==='publicado') card.append(action('Pausar',async()=>{
         await get(db.from('anuncios').update({estado:'pausado'}).eq('id',event.id));
         await organizerDashboard('eventos',routeVersion);
@@ -1053,6 +1113,7 @@ function editorAgenda(root, evento = {}) {
 }
 async function administration(version) {
   if(!admin)throw Error('Acceso restringido.');
+  void loadAdminCommercial(version);
   const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
   if(version!==routeVersion)return;
   for(const key of ['moderation','users','admin-bookings','audit','taxonomy-list'])$(key).replaceChildren();
