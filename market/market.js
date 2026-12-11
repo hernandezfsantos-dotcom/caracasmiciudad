@@ -126,16 +126,22 @@ function accessTitle() {
     : 'Entra en Muévete.hoy';
 }
 function accessStep(step) {
-  const start = step === 'start', choose = step === 'role';
+  const start = ['start','email','phone'].includes(step), choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
+  $('access-choices').hidden = step !== 'start';
+  $('access-email-entry').hidden = step !== 'email';
+  $('phone-verify').hidden = step !== 'phone';
   $('access-email-summary').hidden = start || choose;
   $('access-email-value').textContent = accessEmail.value.trim();
   for (const id of accessForms) $(id).hidden = id !== step;
   $('access-title').textContent = ({
     role:'¡Bienvenido!',
+    start:'¡Bienvenido!',
+    email:'Ingresa con tu correo',
+    phone:'Verifica tu número',
     login:'Inicia sesión',
     register:'Crea tu cuenta gratis',
     confirm:'Revisa tu correo',
@@ -143,6 +149,9 @@ function accessStep(step) {
   })[step] || accessTitle();
   $('access-description').textContent = ({
     role:'¿Qué te gustaría hacer en Muévete.hoy?',
+    start:'Ingresa o crea tu cuenta para continuar.',
+    email:'Entra o crea tu cuenta gratis.',
+    phone:'Ingresa el código que recibiste.',
     login:'Ingresa tu contraseña para continuar.',
     register:accessMode === 'organizador' ? 'Crea tu cuenta gratis. Después completa tu perfil de organizador para publicar.' : 'Crea tu cuenta gratis para guardar tus planes y reservar actividades.',
     confirm:'Si necesitas activar tu cuenta, recibirás un enlace de confirmación. Revisa también el correo no deseado. Si ya confirmaste tu cuenta, inicia sesión o recupera tu contraseña.',
@@ -152,7 +161,9 @@ function accessStep(step) {
   if (!access.open) return;
   const focus = {
     role:accessRoleButtons.find(button => button.dataset.accessMode === accessMode),
-    start:accessEmail,
+    start:$('access-phone'),
+    email:accessEmail,
+    phone:$('phone-verify').elements.token,
     login:$('login').elements.password,
     register:$('register').elements.nombre,
     recover:$('recover').querySelector('button'),
@@ -163,11 +174,11 @@ function accessStep(step) {
 function showAccess() {
   if (!access.open) {
     for (const id of accessForms) $(id).reset();
-    const step = accessChoiceAllowed ? 'role' : 'start';
+    const step = 'start';
     accessStep(step);
     if(embeddedAccess)access.show();else access.showModal();
     if (step === 'role') accessRoleButtons.find(button => button.dataset.accessMode === accessMode)?.focus();
-    else accessEmail.focus();
+    else $('access-phone').focus();
   }
 }
 function dismissAccess() {
@@ -175,6 +186,9 @@ function dismissAccess() {
   location.hash = publicView;
 }
 $('close-access').onclick = dismissAccess;
+$('guest-access').onclick = dismissAccess;
+$('email-choice').onclick = () => accessStep('email');
+$('email-back').onclick = () => accessStep('start');
 access.oncancel = event => { event.preventDefault(); dismissAccess(); };
 function continueWithEmail(step,email=accessEmail.value) {
   $('login').elements.email.value = email.trim();
@@ -188,7 +202,7 @@ $('access-create').onclick = () => {
 $('change-email').onclick = () => {
   $('login').elements.password.value = '';
   $('register').elements.password.value = '';
-  accessStep('start');
+  accessStep('email');
 };
 $('show-register').onclick = () => accessStep('register');
 $('show-recover').onclick = () => accessStep('recover');
@@ -198,7 +212,7 @@ let lastConfirmationRequest = 0;
 async function resendConfirmation(event) {
   const button = event.currentTarget;
   const email = accessEmail.value.trim();
-  if (!email || !accessEmail.checkValidity()) { accessStep('start'); return; }
+  if (!email || !accessEmail.checkValidity()) { accessStep('email'); return; }
   if (Date.now() - lastConfirmationRequest < 60000) { notify('Espera al menos un minuto antes de solicitar otro correo.'); return; }
   button.disabled = true;
   lastConfirmationRequest = Date.now();
@@ -1060,15 +1074,56 @@ function finishAccess(target) {
   if (access.open) access.close();
   location.hash = validReturn(target) || ['#clave','#admin'].includes(target) ? target : '#cuenta';
 }
+// Enable only after configuring and testing Twilio Verify, including real Venezuelan delivery.
+const phoneDeliveryReady = false;
+let otpPhone = '', otpChannel = '', lastPhoneRequest = 0, requestingPhone = false;
+function venezuelanPhone(input) {
+  let n=String(input).replace(/[\s()-]/g,'');
+  if(n.startsWith('+58'))n=n.slice(3);
+  else if(n.startsWith('58')&&n.length===12)n=n.slice(2);
+  if(n.startsWith('0'))n=n.slice(1);
+  if(!/^4\d{9}$/.test(n))throw Error('Ingresa un número móvil venezolano válido, por ejemplo 412 123 4567.');
+  return '+58'+n;
+}
+async function requestPhone(phone,channel) {
+  if(!phoneDeliveryReady)throw Error('El acceso por teléfono aún no está disponible.');
+  if(!['sms','whatsapp'].includes(channel))throw Error('Selecciona un método de envío.');
+  if(requestingPhone)return;
+  if(Date.now()-lastPhoneRequest<60000)throw Error('Espera un minuto antes de solicitar otro código.');
+  requestingPhone=true;lastPhoneRequest=Date.now();
+  try{
+    await get(db.auth.signInWithOtp({phone,options:{channel,shouldCreateUser:true}}));
+    otpPhone=phone;otpChannel=channel;
+    $('phone-destination').textContent='Código enviado a '+phone+' por '+(channel==='whatsapp'?'WhatsApp':'SMS')+'.';
+    $('phone-verify').reset();
+    accessStep('phone');
+  }finally{requestingPhone=false;}
+}
+submit($('phone-access'),async(f,b)=>requestPhone(venezuelanPhone(f.phone),b?.value));
+$('phone-change').onclick=()=>{otpPhone='';otpChannel='';$('phone-verify').reset();accessStep('start');};
+$('phone-resend').onclick=async()=>{if(!otpPhone)return;const b=$('phone-resend');b.disabled=true;try{await requestPhone(otpPhone,otpChannel);notify('Código solicitado nuevamente.');}catch(e){feedback(e);}finally{b.disabled=false;}};
+submit($('phone-verify'),async f=>{
+  if(!otpPhone||!/^\d{6}$/.test(f.token))throw Error('Ingresa el código de seis dígitos.');
+  const data=await get(db.auth.verifyOtp({phone:otpPhone,token:f.token,type:'sms'}));
+  if(!data.session)throw Error('No se pudo iniciar sesión. Inténtalo nuevamente.');
+  session=data.session;otpPhone='';otpChannel='';$('phone-verify').reset();
+  await refreshAccount();finishAccess(next);notify('Sesión iniciada.');
+});
 async function enableGoogle() {
   const settings = await fetch(db.supabaseUrl+'/auth/v1/settings',{headers:{apikey:db.supabaseKey}});
   if (!settings.ok) throw Error();
   const {external} = await settings.json();
+  const phoneEnabled = external?.phone === true;
+  // Until the delivery provider and both channels are verified, keep phone access disabled.
+  $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
+  $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
+  $('phone-status').hidden = phoneEnabled && phoneDeliveryReady;
+  $('phone-status').textContent = 'El acceso por teléfono aún no está disponible. Puedes entrar con Google o correo.';
   $('google-login').disabled = !external?.google;
   $('google-status').hidden = !!external?.google;
   $('google-status').textContent = 'El acceso con Google estará disponible próximamente.';
 }
-enableGoogle().catch(()=>{$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
+enableGoogle().catch(()=>{$('phone-status').textContent='No pudimos comprobar el acceso por teléfono. Continúa con tu correo.';$('access-phone').disabled=true;$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
 $('google-login').onclick = async () => {
   const button = $('google-login');
   button.disabled = true;
@@ -1081,7 +1136,7 @@ $('google-login').onclick = async () => {
 let lastMagicRequest=0;
 $('magic-login').onclick=async()=>{
   const button=$('magic-login'), email=accessEmail.value.trim();
-  if(!email||!accessEmail.checkValidity()){accessStep('start');return;}
+  if(!email||!accessEmail.checkValidity()){accessStep('email');return;}
   if(Date.now()-lastMagicRequest<60000){notify('Espera al menos un minuto antes de solicitar otro enlace.');return;}
   button.disabled=true;lastMagicRequest=Date.now();
   const generic='Si existe una cuenta con ese correo, recibirás un enlace para iniciar sesión. Revisa también el correo no deseado.';
