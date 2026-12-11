@@ -653,7 +653,7 @@ let commercialIntent=requestedCommercial.get('servicio');
 let commercialEvent=requestedCommercial.get('evento');
 try{
  if(validCommercial(commercialIntent))sessionStorage.setItem(commercialKey,JSON.stringify({service:commercialIntent,event:commercialEvent}));
- else if(!commercialIntent&&authReturnType){const saved=JSON.parse(sessionStorage.getItem(commercialKey)||'null');if(saved&&validCommercial(saved.service)){commercialIntent=saved.service;commercialEvent=saved.event;}}
+ else if(!commercialIntent&&(authReturnType||initialAuthQuery.has('code')||initialAuthHash.has('access_token'))){const saved=JSON.parse(sessionStorage.getItem(commercialKey)||'null');if(saved&&validCommercial(saved.service)){commercialIntent=saved.service;commercialEvent=saved.event;}}
 }catch{}
 const commercialForm=$('commercial-form');
 async function loadCommercial(version){
