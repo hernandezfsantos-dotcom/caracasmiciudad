@@ -109,3 +109,18 @@
 .imp-editorial .imp-grid details:nth-child(n) .imp-tip-icon{background:#fff4cd;color:#171717}
 .imp-editorial .imp-footer{color:#444;background:white;border-color:#eee}
 @media(max-width:600px){.imp-editorial .imp-hero::before{background:#171717}}
+
+/* Seamless black-to-photo transition, without changing the hero layout. */
+@media(min-width:601px){
+ .imp-editorial .imp-hero-photo{inset:0 0 0 28%;overflow:hidden}
+ .imp-editorial .imp-hero-photo img{-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 38%);mask-image:linear-gradient(to right,transparent 0%,#000 38%)}
+ .imp-editorial .imp-hero::before{background:linear-gradient(90deg,#171717 0%,#171717 28%,rgba(23,23,23,.84) 38%,rgba(23,23,23,.43) 54%,rgba(23,23,23,.08) 76%,transparent 100%)}
+}
+@media(min-width:601px) and (max-width:850px){
+ .imp-editorial .imp-hero-photo{inset:0 0 0 15%}
+ .imp-editorial .imp-hero::before{background:linear-gradient(90deg,#171717 0%,#171717 15%,rgba(23,23,23,.8) 35%,rgba(23,23,23,.42) 65%,rgba(23,23,23,.16) 100%)}
+}
+@media(max-width:600px){
+ .imp-editorial .imp-hero-photo img{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 28%);mask-image:linear-gradient(to bottom,transparent 0%,#000 28%)}
+ .imp-editorial .imp-hero::before{display:none}
+}
