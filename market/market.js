@@ -23,7 +23,7 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador(?:\/(?:reservas|ingresos))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -656,6 +656,8 @@ try{
  else if(!commercialIntent&&(authReturnType||initialAuthQuery.has('code')||initialAuthHash.has('access_token'))){const saved=JSON.parse(sessionStorage.getItem(commercialKey)||'null');if(saved&&validCommercial(saved.service)){commercialIntent=saved.service;commercialEvent=saved.event;}}
 }catch{}
 const commercialForm=$('commercial-form');
+const commercialAccountSlot=$('commercial-request').parentElement;
+const commercialAccountNext=$('commercial-request').nextElementSibling;
 async function loadCommercial(version){
  const panel=$('commercial-request');
  if(!validCommercial(commercialIntent)||!session){panel.hidden=true;return;}
@@ -706,9 +708,10 @@ async function dashboard(version) {
   const user=session.user.id;
   $('organizer-link').hidden = !person || person.tipo === 'cliente';
   $('account-email').textContent=session.user.email||'No disponible';
+  if($('commercial-request').parentElement!==commercialAccountSlot)commercialAccountSlot.insertBefore($('commercial-request'),commercialAccountNext);
   void loadCommercial(version);
   fillProfile();
-  if (profileTarget) selectAccountTab($('account-tab-perfil'));
+  if (profileTarget || initialAuthQuery.get('perfil')==='1') {selectAccountTab($('account-tab-perfil'));if(initialAuthQuery.get('perfil')==='1')$('profile-details').open=true;}
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
   const localIds = readHomeFavorites();
@@ -758,7 +761,7 @@ async function dashboard(version) {
   empty(avisos,'Todavía no tienes notificaciones.');
 
 }
-const organizerViews = ['eventos','reservas','ingresos'];
+const organizerViews = ['resumen','eventos','reservas','ingresos','estadisticas','promociones','planes','publicidad','solicitudes'];
 const eventFilters = [...$('event-filters').querySelectorAll('button')];
 let organizerEvents = [];
 let organizerDraft;
@@ -785,7 +788,7 @@ function renderOrganizerEvents() {
     }));
     else {
       attachKit(card,event,db);
-      if(event.estado==='publicado')card.append(link('Promocionar','?servicio=destacado&evento='+encodeURIComponent(event.id)+'#cuenta','button secondary'));
+      if(event.estado==='publicado')card.append(link('Promocionar','?servicio=destacado&evento='+encodeURIComponent(event.id)+'#organizador/solicitudes','button secondary'));
       if (event.estado==='publicado') card.append(action('Pausar',async()=>{
         await get(db.from('anuncios').update({estado:'pausado'}).eq('id',event.id));
         await organizerDashboard('eventos',routeVersion);
@@ -799,19 +802,61 @@ for (const button of eventFilters) button.onclick = () => {
   for (const filter of eventFilters) filter.setAttribute('aria-pressed',String(filter === button));
   renderOrganizerEvents();
 };
+const orgMenu=$('org-menu-toggle');
+orgMenu.addEventListener('click',()=>orgMenu.setAttribute('aria-expanded',String(orgMenu.getAttribute('aria-expanded')!=='true')));
+$('org-navigation').addEventListener('click',event=>{if(event.target.closest('a'))orgMenu.setAttribute('aria-expanded','false');});
+$('org-logout').addEventListener('click',()=>$('logout').click());
+function renderOrganizerSummary(listings,bookings,user){
+ $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
+ const recent=$('org-recent-list');recent.replaceChildren();
+ const items=listings.slice(0,4);
+ if(!items.length){recent.append(el('p','Todavía no tienes eventos.'),link('Publicar mi primera actividad','#publicar/nuevo','org-button')); }
+ for(const event of items){
+  const card=el('div',null,'org-recent-row'),thumb=el('div',null,'org-thumb'),description=el('div');
+  thumb.setAttribute('aria-hidden','true');
+  if(event.imagenes?.[0])void photo(event.imagenes[0],thumb).catch(()=>{});
+  description.append(el('strong',event.titulo||'Evento sin título'),el('small',[event.municipio,event.fecha_inicio&&date(event.fecha_inicio)].filter(Boolean).join(' · ')));
+  const state=el('span',eventStates[event.estado]||event.estado,'event-status');state.dataset.status=event.estado;description.append(state);
+  card.append(thumb,description,link('Gestionar','#publicar/'+event.id,''));recent.append(card);
+ }
+ const month=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas',year:'numeric',month:'2-digit'}).format(new Date());
+ const inMonth=value=>{const time=Date.parse(value||'');return Number.isFinite(time)&&new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas',year:'numeric',month:'2-digit'}).format(new Date(time))===month;};
+ const relevant=bookings.filter(r=>r.cliente_id!==user);
+ const dated=relevant.filter(r=>inMonth(r.creado||r.creada));
+ const confirmed=dated.filter(r=>['confirmada','completada'].includes(r.estado));
+ $('org-count-events').textContent=String(listings.filter(a=>inMonth(a.creado)).length);
+ $('org-count-bookings').textContent=String(dated.length);
+ $('org-count-attendees').textContent=String(confirmed.reduce((n,r)=>n+Number(r.cantidad||0),0));
+ $('org-metrics-note').textContent='Registros de este mes (hora de Venezuela). No incluye registros sin fecha. Las vistas aún no se miden.';
+}
+function renderOrganizerIncome(root,bookings,user){
+ const totals={};for(const r of bookings){if(r.cliente_id===user||!r.pagada||!['confirmada','completada'].includes(r.estado)||Number(r.total)<=0)continue;const cents=Math.round(Number(r.total)*100),fee=Math.round(cents*.15);const item=totals[r.moneda]||{gross:0,fee:0};item.gross+=cents;item.fee+=fee;totals[r.moneda]=item;}
+ const card=el('section',null,'org-income');card.append(el('h2','Pagos registrados y comisión'));
+ if(!Object.keys(totals).length)card.append(el('p','Todavía no hay pagos registrados.'));
+ for(const [currency,t] of Object.entries(totals)){const line=el('div',null,'row');line.append(el('h3',currency),el('p','Ingresos brutos: '+money(t.gross/100,currency)),el('p','Comisión del 15 %: '+money(t.fee/100,currency)),el('p','Importe estimado para el organizador: '+money((t.gross-t.fee)/100,currency)));card.append(line);}
+ card.append(el('p','Importes calculados a partir de pagos registrados. No constituyen una liquidación bancaria ni un saldo disponible para retirar.'));root.append(card);
+}
+
 async function organizerDashboard(view,version) {
   if (!person || person.tipo === 'cliente') {
     location.hash = '#publicar';
     return;
   }
   const user = session.user.id;
-  const panel = organizerViews.includes(view) ? view : 'eventos';
+  const panel = organizerViews.includes(view) ? view : 'resumen';
   for (const name of organizerViews) $('organizer-'+name).hidden = name !== panel;
   for (const nav of $('organizador').querySelectorAll('[data-organizer-view]')) {
     if (nav.dataset.organizerView === panel) nav.setAttribute('aria-current','page');
     else nav.removeAttribute('aria-current');
   }
-  for (const key of ['listings','incoming','imp-performance']) $(key).replaceChildren(el('p','Cargando…'));
+  for (const key of ['listings','incoming','imp-performance','org-statistics','org-recent-list']) $(key).replaceChildren(el('p','Cargando…'));
+  $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
+  if(panel==='solicitudes'){
+    if(!validCommercial(commercialIntent))commercialIntent='ver';
+    $('org-commercial-slot').append($('commercial-request'));
+    await loadCommercial(version);
+    if(version!==routeVersion)return;
+  }
   const [listings,bookings,draft] = await Promise.all([
     get(db.from('anuncios').select('*').eq('anunciante_id',user).order('creado',{ascending:false})),
     get(db.rpc('minhas_reservas')),
@@ -827,6 +872,9 @@ async function organizerDashboard(view,version) {
   for (const reservation of incoming) booking($('incoming'),reservation,true);
   empty($('incoming'),'Todavía no recibiste reservas.');
   renderPerformance($('imp-performance'),listings,incoming,user);
+  renderOrganizerIncome($('imp-performance'),incoming,user);
+  renderPerformance($('org-statistics'),listings,incoming,user);
+  renderOrganizerSummary(listings,incoming,user);
 }
 function fillProfile(forListing=false) {
   for (const key of ['nombre','tipo','empresa','telefono','zona']) profile.elements[key].value=person?.[key]||'';
@@ -1317,6 +1365,7 @@ async function route() {
   }
   if (access.open) access.close();
   const view=ui.includes(name)?name:'buscar';
+  if(view!=='organizador'&&$('commercial-request').parentElement!==commercialAccountSlot)commercialAccountSlot.insertBefore($('commercial-request'),commercialAccountNext);
   if(view!=='cuenta' && view!=='publicar') profileTarget='';
   if(view!=='clave'){$('password').reset();$('security-code').hidden=true;$('password').elements.nonce.required=false;}
   if (view==='buscar'||view==='actividad') publicView=location.hash||'#buscar';
