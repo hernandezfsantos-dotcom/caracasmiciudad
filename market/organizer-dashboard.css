@@ -254,3 +254,5 @@ body:has(#organizador:not([hidden]))>header .org-header-workspace[aria-current="
  body:has(#organizador:not([hidden]))>header.mv-nav-ready>.brand{font-size:1.05rem}
 }
 @media(prefers-reduced-motion:reduce){#organizador *,#organizador *:before,#organizador *:after{scroll-behavior:auto!important;transition:none!important}}
+
+@media(max-width:540px){#organizador .org-kit-phone{display:grid;width:76px;height:104px;margin:0 auto;transform:rotate(-6deg)}#organizador .org-phone-screen{width:70px;height:100px;border-width:4px;gap:4px}#organizador .org-phone-screen svg{width:32px;height:32px}#organizador .org-phone-screen strong{font-size:.52rem}#organizador .org-phone-screen small{font-size:.48rem}#organizador .org-kit-copy{flex-basis:100%}}
