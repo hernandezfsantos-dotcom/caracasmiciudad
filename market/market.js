@@ -116,12 +116,36 @@ for (const button of accessRoleButtons) button.onclick = () => {
 $('access-role-continue').onclick = () => {
   if (!accessChoiceAllowed) return;
   next = accessMode === 'organizador' ? '#organizador' : '#cuenta';
-  if(session){finishAccess(next);return;}
   accessStep('start');
 };
 $('access-change-mode').onclick = () => {
   if (accessChoiceAllowed) { $('login').elements.password.value=''; accessStep('role'); }
 };
+
+function renderExistingSession(){
+ $('access-existing-session').hidden=!session;
+}
+$('access-continue-session').onclick=async()=>{
+ const button=$('access-continue-session');button.disabled=true;
+ try{
+  const result=await db.auth.getSession();
+  if(result.error)throw result.error;
+  session=result.data.session;
+  renderExistingSession();
+  if(!session){notify('Tu sesión ha caducado. Inicia sesión de nuevo.');return;}
+  finishAccess(next);
+ }catch(error){feedback(error);}finally{button.disabled=false;}
+};
+$('access-other-account').onclick=async()=>{
+ const button=$('access-other-account');button.disabled=true;
+ try{
+  await get(db.auth.signOut({scope:'local'}));
+  session=null;person=null;admin=false;clearReturn();await refreshAccount();
+  accessStep('start');
+  notify('Puedes iniciar sesión o crear una cuenta.');
+ }catch(error){feedback(error);}finally{button.disabled=false;}
+};
+
 function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
@@ -141,6 +165,7 @@ function accessStep(step) {
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-choices').hidden = step !== 'start';
+  renderExistingSession();
   $('access-email-entry').hidden = step !== 'email';
   $('phone-verify').hidden = step !== 'phone';
   $('access-email-summary').hidden = step !== 'confirm';
@@ -1498,7 +1523,6 @@ db.auth.onAuthStateChange((event,current)=>{
     next=intent==='publicar'?'#publicar':intent==='organizador'?'#organizador':'#cuenta';
     accessChoiceAllowed=next==='#cuenta';
     accessMode=accessChoiceAllowed?'cliente':'organizador';
-    if(session&&!accessChoiceAllowed){finishAccess(next);return;}
     showAccess();
     const measure=()=>Math.ceil(Math.max(access.scrollHeight,access.getBoundingClientRect().height));
     const report=()=>homeAuthMessage('resize',{height:measure()});

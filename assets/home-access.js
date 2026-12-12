@@ -24,12 +24,12 @@
     clearAccessTimer();
     const direct=new URL('access.html',market);
     direct.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
-    direct.searchParams.set('v','20261212-usuario-19');
+    direct.searchParams.set('v','20261212-access-20');
     fallback.href=direct.href;
     const src=new URL(direct);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
-    src.searchParams.set('v','20261212-usuario-19');
+    src.searchParams.set('v','20261212-access-20');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
