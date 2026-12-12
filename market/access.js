@@ -71,30 +71,6 @@ $('access-change-mode').onclick = () => {
   if (accessChoiceAllowed) { $('login').elements.password.value=''; accessStep('role'); }
 };
 
-function renderExistingSession(){
- $('access-existing-session').hidden=!session;
-}
-$('access-continue-session').onclick=async()=>{
- const button=$('access-continue-session');button.disabled=true;
- try{
-  const result=await db.auth.getSession();
-  if(result.error)throw result.error;
-  session=result.data.session;
-  renderExistingSession();
-  if(!session){notify('Tu sesión ha caducado. Inicia sesión de nuevo.');return;}
-  finishAccess(next);
- }catch(error){feedback(error);}finally{button.disabled=false;}
-};
-$('access-other-account').onclick=async()=>{
- const button=$('access-other-account');button.disabled=true;
- try{
-  await get(db.auth.signOut({scope:'local'}));
-  session=null;clearReturn();
-  accessStep('start');
-  notify('Puedes iniciar sesión o crear una cuenta.');
- }catch(error){feedback(error);}finally{button.disabled=false;}
-};
-
 function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
@@ -115,7 +91,6 @@ function accessStep(step) {
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-choices').hidden = step !== 'start';
-  renderExistingSession();
   $('access-email-entry').hidden = step !== 'email';
   $('phone-verify').hidden = step !== 'phone';
   $('access-email-summary').hidden = step !== 'confirm';
@@ -361,4 +336,4 @@ homeAuthMessage('ready',{height:Math.max(100,measure())});
 if(typeof ResizeObserver==='function')new ResizeObserver(report).observe(access);
 window.addEventListener('resize',report);
 window.addEventListener('keydown',event=>{if(embeddedAccess&&event.key==='Escape'){event.preventDefault();dismissAccess();}});
-db.auth.getSession().then(result=>{if(result.error){notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.');return;}session=result.data.session;renderExistingSession();}).catch(()=>notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.'));
+db.auth.getSession().then(result=>{if(result.error){notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.');return;}session=result.data.session;}).catch(()=>notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.'));
