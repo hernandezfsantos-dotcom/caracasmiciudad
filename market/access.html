@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="market.css?v=20261211-yellow-6">
 <style>
 html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{margin:0;padding:0;background:#fff;min-height:0}
-html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso){display:none!important}
+html[data-home-auth-embed="true"] body>header,html[data-home-auth-embed="true"] body>footer,html[data-home-auth-embed="true"] main>:not(#acceso):not(#access-boot){display:none!important}
 html[data-home-auth-embed="true"] body>main{width:100%;max-width:none;min-height:0;padding:0;margin:0}
 html[data-home-auth-embed="true"] #acceso{position:relative;inset:auto;display:block;width:100%;max-width:none;max-height:none;height:auto;margin:0;box-shadow:none;border-radius:0;overflow:visible;padding:clamp(20px,6vw,36px);box-sizing:border-box}
 html[data-home-auth-embed="true"] #acceso:not([open]){display:none}
@@ -153,4 +153,4 @@ html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{overflo
 <div class="access-methods"><button type="button" id="confirm-resend" class="secondary">Reenviar correo de confirmación</button><button type="button" id="confirm-login" class="access-primary">Iniciar sesión</button><button type="button" id="confirm-recover" class="secondary">Recuperar mi contraseña</button></div>
 </div>
 <p id="access-notice" role="status" aria-live="polite"></p>
-</dialog></main><script type="module">const boot=document.getElementById('access-boot');try{await import('./access.js?v=20261212-access-17');boot.hidden=true;}catch(error){console.error(error);boot.hidden=false;document.getElementById('access-boot-status').textContent='No pudimos cargar el acceso. Comprueba tu conexión e inténtalo de nuevo.';if(window.parent!==window)window.parent.postMessage({channel:'muevete-home-auth',type:'ready',height:Math.max(180,boot.scrollHeight+24)},location.origin);}</script></body></html>
+</dialog></main><script type="module">const boot=document.getElementById('access-boot');const timer=setTimeout(()=>{if(!boot.hidden)document.getElementById('access-boot-status').textContent='La conexión está tardando más de lo esperado. Puedes volver a intentar.';},8000);try{await import('./access.js?v=20261212-access-17');boot.hidden=true;clearTimeout(timer);}catch(error){clearTimeout(timer);console.error(error);const access=document.getElementById('acceso');if(access.open)access.close();boot.hidden=false;document.getElementById('access-boot-status').textContent='No pudimos cargar el acceso. Comprueba tu conexión e inténtalo de nuevo.';if(window.parent!==window)window.parent.postMessage({channel:'muevete-home-auth',type:'ready',height:Math.max(180,boot.scrollHeight+24)},location.origin);}</script></body></html>
