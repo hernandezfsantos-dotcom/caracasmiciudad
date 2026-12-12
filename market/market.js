@@ -275,6 +275,7 @@ async function refreshAccount() {
   ]) : [null,false];
   $('admin-link').hidden = !admin;
   $('org-admin-link').hidden = !admin;
+  $('cust-admin-link').hidden = !admin;
 }
 async function photo(path, where) {
   if (!path) return;
@@ -718,14 +719,27 @@ async function loadAdminCommercial(version){
 
 
 // Customer workspace: every shortcut opens an existing real account function.
+const custMenu=$('cust-menu-toggle'), custNavigation=$('cust-navigation');
+function setCustomerMenu(open,restoreFocus=false){
+ custMenu.setAttribute('aria-expanded',String(open));
+ custMenu.setAttribute('aria-label',open?'Cerrar menú de usuario':'Abrir menú de usuario');
+ custNavigation.hidden=!open;
+ if(restoreFocus)custMenu.focus({preventScroll:true});
+}
+custMenu.addEventListener('click',()=>setCustomerMenu($('cuenta').hidden?false:custMenu.getAttribute('aria-expanded')!=='true'));
+custNavigation.addEventListener('click',event=>{if(event.target.closest('a,button'))setCustomerMenu(false);});
+document.addEventListener('click',event=>{if(!custNavigation.hidden&&!custMenu.contains(event.target)&&!custNavigation.contains(event.target))setCustomerMenu(false);});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!custNavigation.hidden){event.preventDefault();setCustomerMenu(false,true);}});
+$('cust-menu-logout').addEventListener('click',()=>{setCustomerMenu(false);$('logout').click();});
 function customerTarget(target){
- const special={entradas:'reservas',historial:'reservas',alertas:'perfil'};
+ const special={entradas:'reservas',historial:'reservas',alertas:'perfil',seguridad:'perfil'};
  const tab=special[target]||target;
  const selected=$('account-tab-'+tab);if(!selected)return;
  selectAccountTab(selected);
  if(target==='perfil')$('profile-details').open=true;
  if(target==='alertas')$('cust-notification-details').open=true;
- const focus=target==='historial'?$('cust-history-heading'):target==='alertas'?$('cust-notification-details'):$('account-panel-'+tab);
+ if(target==='seguridad')$('email-details').open=true;
+ const focus=target==='historial'?$('cust-history-heading'):target==='alertas'?$('cust-notification-details'):target==='seguridad'?$('email-details'):$('account-panel-'+tab);
  if(target==='entradas'){for(const details of $('upcoming').querySelectorAll('details.booking-details'))details.open=true;}
  requestAnimationFrame(()=>{focus?.scrollIntoView({block:'start',behavior:'auto'});if(focus?.tabIndex>=-1)focus.focus({preventScroll:true});});
 }
@@ -1450,6 +1464,7 @@ async function route() {
   const menuToggle=document.querySelector('header .mv-menu-toggle[aria-expanded="true"]');
   if(menuToggle)menuToggle.click();
   setOrgMenu(false);
+  setCustomerMenu(false);
   const [name,id]=location.hash.slice(1).split('/');
   if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
@@ -1488,7 +1503,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;$('org-admin-link').hidden=true;setOrganizerHeader(false);if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;$('org-admin-link').hidden=true;$('cust-admin-link').hidden=true;setCustomerMenu(false);setOrganizerHeader(false);if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
