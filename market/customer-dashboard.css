@@ -184,3 +184,9 @@ body:has(#cuenta:not([hidden]))>header #cust-menu-toggle{display:inline-flex!imp
  body:has(#cuenta:not([hidden])):not([data-organizer-workspace="true"])>header>.mv-currency{grid-column:2;grid-row:1}
  body:has(#cuenta:not([hidden])):not([data-organizer-workspace="true"])>header>.cust-header-actions{grid-column:1/-1;grid-row:2;justify-content:flex-end}
 }
+
+/* Prevent the compact header's icon-button sizing from affecting menu rows. */
+body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item{width:100%;height:auto;min-height:44px;padding:8px 10px}
+body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item>svg{width:20px;height:20px}
+body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item>.cust-menu-chevron{width:14px;height:14px}
+#cust-navigation .cust-menu-item[hidden]{display:none!important}
