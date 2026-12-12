@@ -56,3 +56,24 @@
  body:not(.muevete-home) footer{overflow-wrap:anywhere}
 }
 @media(max-width:360px){.muevete-home .home-header.mv-nav-ready .home-logo .hoy-brand{font-size:1.17rem}.muevete-home .home-header.mv-nav-ready .home-header-actions{gap:3px}}
+
+/* Shared brand and responsive accessibility baseline: December 2026. */
+:root{--mv-brand-yellow:#F2C94C;--mv-brand-ink:#171717;--mv-brand-red:#D63D2E;--mv-brand-cream:#FCF5E1;--mv-brand-lilac:#EEE9F8;--mv-brand-blue:#E5F1FB;--mv-brand-green:#E7F5E9;--mv-brand-line:#E9E6E1;--mv-brand-focus:#856100}
+html{scroll-padding-top:12px}
+body{min-width:0}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--mv-brand-focus);outline-offset:3px}
+:where(button,a.button,a.purchase,.mv-menu-toggle){touch-action:manipulation}
+:where(main,header,footer,form,fieldset,article,section){min-width:0}
+:where(main,dialog) :where(img,video,canvas,iframe){max-width:100%}
+:where(main,dialog) :where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%}
+:where(main,dialog) :where(button,.button,.purchase){white-space:normal;overflow-wrap:anywhere}
+:where(main,dialog) :where(h1,h2,h3,p,label){overflow-wrap:break-word}
+[hidden]{display:none!important}
+@media(max-width:900px){.mv-nav-ready nav>a[aria-current]{background:#FFF5D6}.mv-nav-ready nav>a:focus-visible{outline-color:var(--mv-brand-focus)}}
+@media(max-width:700px){:where(main,dialog) :where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}
+:where(main,dialog) :where(button,.button,.purchase){min-height:44px}
+:where(main,dialog) :where(pre){overflow:auto;max-width:100%}
+:where(main,dialog) :where(table){max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:360px){.muevete-home .home-header.mv-nav-ready .home-logo .hoy-brand{font-size:clamp(1rem,5.2vw,1.17rem)}.muevete-home .home-header.mv-nav-ready .home-header-actions{gap:2px}.muevete-home .home-header.mv-nav-ready>div{column-gap:4px;padding-inline:8px}.muevete-home .city-switcher-inner{gap:6px}.muevete-home .city-switcher select{min-width:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}

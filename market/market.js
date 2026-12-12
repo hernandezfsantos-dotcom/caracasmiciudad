@@ -934,7 +934,7 @@ function setOrganizerHeader(active){
  document.body.dataset.organizerWorkspace=String(active);
 }
 function renderOrganizerSummary(listings,bookings,user){
- $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
+ $('org-name').textContent=person?.empresa||person?.nombre||'Tu perfil';
  const recent=$('org-recent-list');recent.replaceChildren();
  const items=listings.slice(0,4);
  if(!items.length){recent.append(el('p','Todavía no tienes eventos.'),link('Publicar mi primera actividad','#publicar/nuevo','org-button')); }
@@ -1276,7 +1276,7 @@ async function publish(id,version) {
     return response.blob();
   });
   updatePhotoRequirement();
-  listingStepTo(matchingDraft?.step ?? 0);
+  listingStepTo(Number.isInteger(matchingDraft?.step)&&matchingDraft.step>=0&&matchingDraft.step<listingSteps.length?matchingDraft.step:0);
   pricing();
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
   refreshListingPreview();
@@ -1635,4 +1635,4 @@ db.auth.onAuthStateChange((event,current)=>{
   else if(session&&inviteReturn)notify('¡Bienvenido a Muévete.hoy! Elige tu contraseña para completar el acceso.');
   else if(session&&emailChangeReturn)notify('Revisa tu correo actual en Mi espacio. Si falta una confirmación, completa el enlace restante.');
   else if(session&&magicReturn)notify('Sesión iniciada correctamente.');
-})().catch(error=>{console.error(error);feedback(error);if(!initialized&&!access.open){const notice=$('notice');notice.hidden=false;notice.style.display='block';const retry=link('Abrir acceso','./access.html?intent='+((location.hash.startsWith('#organizador'))?'organizador':(location.hash.startsWith('#publicar'))?'publicar':'cuenta'));notice.append(document.createTextNode(' '),retry);}});
+})().catch(error=>{console.error(error);feedback(error);if(!initialized&&!access.open){const notice=$('notice');notice.hidden=false;notice.style.display='block';const retry=link('Abrir acceso','./access-24.html?intent='+((location.hash.startsWith('#organizador'))?'organizador':(location.hash.startsWith('#publicar'))?'publicar':'cuenta'));notice.append(document.createTextNode(' '),retry);}});
