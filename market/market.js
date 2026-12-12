@@ -1,7 +1,7 @@
 import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-create-28';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-reference-31';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js?v=20261211-bcv-1';
 import {markPrice} from './currency.js?v=20261211-bcv-1';
@@ -1056,7 +1056,7 @@ submit(profile,async (f,button)=>{
   else await dashboard(routeVersion);
 });
 const listingSteps = [...listing.querySelectorAll(':scope > fieldset')];
-const stepNames = ['Datos del evento','Fecha y lugar','Entradas y revisión'];
+const stepNames = ['Datos del evento','Ubicación y contacto','Entradas y revisión'];
 let listingStep = 0;
 let stagedPhotos = [];
 let posterCover = null;
@@ -1072,6 +1072,7 @@ let previewUrl='',previewKey=null,previewTitle='',previewDate='',previewVersion=
 function previewText(){
   if(!listingPreview)return;
   const f=listing.elements;
+  $('listing-description-count').textContent=f.descripcion.value.length+' / '+f.descripcion.maxLength;
   $('listing-preview-title').textContent=f.titulo.value.trim()||'Nombre de tu evento';
   $('listing-preview-category').textContent=f.categoria.value||'Categoría';
   let when='Fecha y hora';
@@ -1122,6 +1123,7 @@ function previewPhoto(){
 function refreshListingPreview(){previewText();previewPhoto();}
 if(listingPreview){
   $('listing-upload-preview').addEventListener('click',()=>listing.elements.fotos.click());
+  $('listing-create-image').addEventListener('click',()=>$('open-poster').click());
   listing.addEventListener('input',refreshListingPreview);
   listing.addEventListener('change',refreshListingPreview);
 }
@@ -1137,7 +1139,8 @@ function listingStepTo(index) {
   listing.dataset.step=String(index+1);
   listingSteps.forEach((section,position)=>section.hidden = position !== index);
   $('listing-progress').value = index+1;
-  $('listing-progress-label').textContent = (index+1)+' de 3 · '+stepNames[index];
+  $('listing-progress-label').textContent = 'Paso '+(index+1)+' de 3';
+  $('listing-progress-label').setAttribute('aria-label','Paso '+(index+1)+' de 3: '+stepNames[index]);
   $('listing-back').hidden = index === 0;
   $('listing-next').hidden = index === listingSteps.length-1;
   $('listing-submit').hidden = !$('listing-next').hidden;
@@ -1146,7 +1149,7 @@ function listingStepTo(index) {
 function validateListingStep(index) {
   const invalid = [...listingSteps[index].querySelectorAll('input,select,textarea')].find(field=>!field.validity.valid);
   const start = listing.elements.fecha;
-  const badDate = index === 1 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
+  const badDate = index === 0 && start.value && !(Date.parse(start.value+':00-04:00') > Date.now());
   if (!invalid && !badDate) return true;
   listingStepTo(index);
   if (invalid) {
@@ -1276,9 +1279,11 @@ async function publish(id,version) {
     return response.blob();
   });
   updatePhotoRequirement();
-  listingStepTo(Number.isInteger(matchingDraft?.step)&&matchingDraft.step>=0&&matchingDraft.step<listingSteps.length?matchingDraft.step:0);
+  const savedStep=Number.isInteger(matchingDraft?.step)&&matchingDraft.step>=0&&matchingDraft.step<listingSteps.length?matchingDraft.step:0;
+  listingStepTo(savedStep>0&&(!listing.elements.fecha.value||!listing.elements.direccion.value)?0:savedStep);
   pricing();
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
+  $('listing-guide-status').hidden=true;$('listing-guide-status').textContent='';
   refreshListingPreview();
 }
 submit(listing,async f=>{
