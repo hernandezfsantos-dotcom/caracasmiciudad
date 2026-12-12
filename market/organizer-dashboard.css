@@ -256,3 +256,11 @@ body:has(#organizador:not([hidden]))>header .org-header-workspace[aria-current="
 @media(prefers-reduced-motion:reduce){#organizador *,#organizador *:before,#organizador *:after{scroll-behavior:auto!important;transition:none!important}}
 
 @media(max-width:540px){#organizador .org-kit-phone{display:grid;width:76px;height:104px;margin:0 auto;transform:rotate(-6deg)}#organizador .org-phone-screen{width:70px;height:100px;border-width:4px;gap:4px}#organizador .org-phone-screen svg{width:32px;height:32px}#organizador .org-phone-screen strong{font-size:.52rem}#organizador .org-phone-screen small{font-size:.48rem}#organizador .org-kit-copy{flex-basis:100%}}
+
+/* Onboarding is optional while exploring; publishing keeps its existing profile gate. */
+#organizador .org-onboarding{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff9e8;border:1px solid #eadfbd;border-radius:12px;padding:12px 14px;margin:0 0 16px}
+#organizador .org-onboarding strong{font-size:.92rem;line-height:1.3}
+#organizador .org-onboarding p{font-size:.8rem;margin:4px 0 0;color:#555}
+#organizador .org-onboarding>.org-button{flex:none}
+#publicar .org-back-workspace{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:.92rem;font-weight:650;color:#171717}
+@media(max-width:600px){#organizador .org-onboarding{flex-direction:column;align-items:stretch;gap:8px}#organizador .org-onboarding>.org-button{width:100%}}

@@ -115,7 +115,7 @@ for (const button of accessRoleButtons) button.onclick = () => {
 };
 $('access-role-continue').onclick = () => {
   if (!accessChoiceAllowed) return;
-  next = accessMode === 'organizador' ? '#publicar' : '#cuenta';
+  next = accessMode === 'organizador' ? '#organizador' : '#cuenta';
   accessStep('start');
 };
 $('access-change-mode').onclick = () => {
@@ -124,6 +124,7 @@ $('access-change-mode').onclick = () => {
 function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
     : accessIntent === 'favorite' ? 'Entra para guardar tu favorito'
+    : next.startsWith('#organizador') ? 'Entra en tu espacio organizador'
     : next.startsWith('#publicar') ? 'Entra para publicar tu experiencia'
     : 'Entra en Muévete.hoy';
 }
@@ -706,12 +707,16 @@ async function loadAdminCommercial(version){
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
-  $('organizer-link').hidden = !person || person.tipo === 'cliente';
+  $('organizer-link').hidden = false;
   $('account-email').textContent=session.user.email||'No disponible';
   if($('commercial-request').parentElement!==commercialAccountSlot)commercialAccountSlot.insertBefore($('commercial-request'),commercialAccountNext);
   void loadCommercial(version);
   fillProfile();
-  if (profileTarget || initialAuthQuery.get('perfil')==='1') {selectAccountTab($('account-tab-perfil'));if(initialAuthQuery.get('perfil')==='1')$('profile-details').open=true;}
+  if (profileTarget || initialAuthQuery.get('perfil')==='1' || initialAuthQuery.get('perfil')==='organizador') {
+    selectAccountTab($('account-tab-perfil'));
+    if(initialAuthQuery.get('perfil')==='1'||initialAuthQuery.get('perfil')==='organizador')$('profile-details').open=true;
+    if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
+  }
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
   const localIds = readHomeFavorites();
@@ -841,10 +846,8 @@ function renderOrganizerIncome(root,bookings,user){
 }
 
 async function organizerDashboard(view,version) {
-  if (!person || person.tipo === 'cliente') {
-    location.hash = '#publicar';
-    return;
-  }
+  if(!session)return sign('#organizador');
+  // Every signed-in user may explore their own organizer workspace. Publishing still requires an organizer profile.
   const user = session.user.id;
   const panel = organizerViews.includes(view) ? view : 'resumen';
   for (const name of organizerViews) $('organizer-'+name).hidden = name !== panel;
@@ -854,6 +857,9 @@ async function organizerDashboard(view,version) {
   }
   for (const key of ['listings','incoming','imp-performance','org-statistics','org-recent-list']) $(key).replaceChildren(el('p','Cargando…'));
   $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
+  const needsProfile=!person||person.tipo==='cliente';
+  $('org-onboarding').hidden=!needsProfile;
+  $('org-plan-label').textContent=needsProfile?'Cuenta gratuita':'Publicación gratuita';
   if(panel==='solicitudes'){
     if(!validCommercial(commercialIntent))commercialIntent='ver';
     $('org-commercial-slot').append($('commercial-request'));
@@ -919,7 +925,7 @@ profile.elements.tipo.onchange=()=>{
 };
 submit(profile,async (f,button)=>{
   const savingForListing = !$('listing-profile-slot').hidden;
-  const target=profileTarget || (savingForListing || button?.id==='profile-publish'?'#publicar':'#cuenta');
+  const target=profileTarget || (savingForListing || button?.id==='profile-publish'?'#publicar':initialAuthQuery.get('perfil')==='organizador'?'#organizador':'#cuenta');
   if(target.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
   await get(db.from('perfiles').upsert({id:session.user.id,nombre:f.nombre.trim(),tipo:f.tipo,empresa:f.tipo==='empresa'?f.empresa.trim():null,telefono:f.telefono.trim(),zona:f.zona.trim()}));
   await refreshAccount();
@@ -1202,7 +1208,7 @@ function finishAccess(target) {
   if(embeddedAccess){
     // Direct login already has an explicit, validated destination.
     clearReturn();
-    homeAuthMessage('done',{target:target==='#publicar'?'#publicar':'#cuenta'});
+    homeAuthMessage('done',{target:['#publicar','#organizador','#cuenta'].includes(target)?target:'#cuenta'});
     return;
   }
   clearReturn();
@@ -1415,7 +1421,8 @@ db.auth.onAuthStateChange((event,current)=>{
     else if(signupReturn||magicReturn||emailChangeReturn||authReturnType==='invite')finishAccess('#cuenta');
   }
   if(embeddedAccess){
-    next=initialAuthQuery.get('intent')==='publicar'?'#publicar':'#cuenta';
+    const intent=initialAuthQuery.get('intent');
+    next=intent==='publicar'?'#publicar':intent==='organizador'?'#organizador':'#cuenta';
     accessChoiceAllowed=next==='#cuenta';
     accessMode=accessChoiceAllowed?'cliente':'organizador';
     if(session){finishAccess(next);return;}

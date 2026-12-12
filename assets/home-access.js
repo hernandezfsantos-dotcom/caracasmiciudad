@@ -25,8 +25,8 @@
     fallback.href=new URL(target,market).href;
     const src=new URL(market);
     src.searchParams.set('embed','1');
-    src.searchParams.set('intent',target==='#publicar'?'publicar':'cuenta');
-    src.searchParams.set('v','20261211-yellow-6');
+    src.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
+    src.searchParams.set('v','20261212-organizer-14');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
@@ -39,7 +39,7 @@
     const anchor=event.target.closest?.('a[href]');
     if(!anchor||anchor===fallback||overlay.contains(anchor)||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
     const url=new URL(anchor.href,location.href);
-    if(url.origin!==market.origin||url.pathname!==market.pathname||!['#cuenta','#publicar'].includes(url.hash))return;
+    if(url.origin!==market.origin||url.pathname!==market.pathname||!['#cuenta','#publicar','#organizador'].includes(url.hash))return;
     event.preventDefault();open(url.hash,anchor);
   });
   document.getElementById('home-auth-close').onclick=close;
@@ -79,7 +79,7 @@
         }catch{}
       }
     }else if(data.type==='close')close();
-    else if(data.type==='done'&&['#cuenta','#publicar'].includes(data.target)){
+    else if(data.type==='done'&&['#cuenta','#publicar','#organizador'].includes(data.target)){
       location.assign(new URL(data.target,market).href);
     }else if(data.type==='oauth'&&typeof data.url==='string'){
       try{
