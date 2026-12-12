@@ -207,16 +207,25 @@ html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{overflo
 }
 @media(max-width:350px){#publicar .listing-heading #listing-title{font-size:1.3rem}#listing .listing-assistant-copy h2{font-size:1.12rem}#listing .listing-mascot{width:72px}#listing .listing-assistant-buttons button{font-size:.68rem}}
 </style>
-<style id="mv-narrow-workspaces-30">
-/* Keep touch targets accessible rather than shrinking controls to fit. */
-body:has(#cuenta:not([hidden]))>header .cust-header-actions>button:not(#cust-menu-toggle),body[data-organizer-workspace=true]>header .org-header-actions>.org-alert-link{min-width:44px;width:44px;min-height:44px}
-body[data-organizer-workspace=true]>header .org-header-toggle{background:#F2C94C;color:#171717}
-@media(max-width:420px){
-body:has(#cuenta:not([hidden])):not([data-organizer-workspace=true])>header,body[data-organizer-workspace=true]>header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:4px 8px;padding:8px 0}
-body:has(#cuenta:not([hidden])):not([data-organizer-workspace=true])>header>.brand,body[data-organizer-workspace=true]>header>.brand{grid-column:1;grid-row:1;font-size:clamp(1.05rem,4.7vw,1.35rem)}
-body:has(#cuenta:not([hidden])):not([data-organizer-workspace=true])>header>.cust-header-actions,body[data-organizer-workspace=true]>header>.org-header-actions{grid-column:2;grid-row:1;justify-self:end;justify-content:flex-end;gap:2px}
-body:has(#cuenta:not([hidden])):not([data-organizer-workspace=true])>header>.mv-currency,body[data-organizer-workspace=true]>header>.mv-currency{grid-column:1/-1;grid-row:2;justify-self:end;max-width:100%;flex-direction:row;align-items:center;gap:6px}
-body:has(#cuenta:not([hidden])):not([data-organizer-workspace=true])>header>.mv-currency [data-mv-rate],body[data-organizer-workspace=true]>header>.mv-currency [data-mv-rate]{max-width:140px;text-align:right;font-size:10px;line-height:1.25}
+<style id="mv-narrow-workspaces-32">
+/* Explicit, non-overlapping header tracks for both signed-in workspaces.
+   Overrides older mobile rules that assigned currency and profile to the same cell. */
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header{display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content!important;grid-template-rows:auto!important;align-items:center;justify-content:normal;gap:8px 14px;padding:12px 0;position:relative}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.brand{grid-area:1/1/2/2!important;justify-self:start;margin:0!important;min-width:0;white-space:nowrap}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency{grid-area:1/2/2/3!important;display:flex;flex-direction:column;align-items:center;justify-self:end;width:max-content;max-width:none!important;min-width:0;margin:0!important;gap:3px}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency>.mv-currency-options{flex:none;display:inline-flex;flex-wrap:nowrap;position:static}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency .mv-currency-options button{flex:none;min-width:44px;min-height:44px;padding:3px 7px;line-height:1.2}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency [data-mv-rate]{width:auto;max-width:180px!important;min-width:0;text-align:center;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:10px;line-height:1.3}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>:is(.org-header-actions,.cust-header-actions){grid-area:1/3/2/4!important;justify-self:end;align-items:center;justify-content:flex-end;flex:none;gap:4px;position:static;min-width:max-content;margin:0}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.cust-header-actions>button:not(#cust-menu-toggle),body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.org-header-actions>.org-alert-link{flex:none;width:44px;min-width:44px;min-height:44px}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header :is(#cust-menu-toggle,#org-menu-toggle){flex:none;width:auto;min-width:44px;min-height:44px;gap:2px;padding:0 6px;background:#F2C94C;color:#171717}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header :is(#org-navigation,#cust-navigation){position:absolute;inset:auto 0 auto auto;top:calc(100% + 6px);max-width:100%;width:min(330px,100%);z-index:40}
+@media(max-width:480px){
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header{grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto!important;gap:4px 8px;padding:8px 0;width:calc(100% - 24px)}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.brand{grid-area:1/1/2/2!important;font-size:clamp(1.05rem,4.7vw,1.35rem)}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>:is(.org-header-actions,.cust-header-actions){grid-area:1/2/2/3!important;gap:2px}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency{grid-area:2/1/3/3!important;flex-direction:row;justify-content:flex-end;align-items:center;justify-self:stretch;width:100%;max-width:100%!important;gap:8px}
+body:is([data-organizer-workspace="true"],:has(#cuenta:not([hidden])))>header>.mv-currency [data-mv-rate]{flex:0 1 auto;max-width:180px!important;text-align:right;font-size:10px;line-height:1.25}
 }
 #listing .listing-help-panel .imp-actions button{min-width:0}
 #listing .listing-preview-meta,#listing .listing-photo-buttons{min-width:0}
