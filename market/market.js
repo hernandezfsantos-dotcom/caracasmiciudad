@@ -1454,4 +1454,4 @@ db.auth.onAuthStateChange((event,current)=>{
   else if(session&&inviteReturn)notify('¡Bienvenido a Muévete.hoy! Elige tu contraseña para completar el acceso.');
   else if(session&&emailChangeReturn)notify('Revisa tu correo actual en Mi cuenta. Si falta una confirmación, completa el enlace restante.');
   else if(session&&magicReturn)notify('Sesión iniciada correctamente.');
-})().catch(feedback);
+})().catch(error=>{console.error(error);feedback(error);if(!initialized&&!access.open){const notice=$('notice');notice.hidden=false;notice.style.display='block';const retry=link('Abrir acceso','./access.html?intent='+((location.hash.startsWith('#organizador'))?'organizador':(location.hash.startsWith('#publicar'))?'publicar':'cuenta'));notice.append(document.createTextNode(' '),retry);}});

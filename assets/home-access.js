@@ -19,20 +19,23 @@
   function open(target,link){
     if(overlay.open)return;
     trigger=link;priorOverflow=document.documentElement.style.overflow;
-    lastHeight=0;loading.hidden=false;frame.hidden=false;
+    lastHeight=0;loading.hidden=false;loading.querySelector('p').textContent='Conectando con el acceso seguro…';frame.hidden=false;
     frame.style.visibility='hidden';frame.style.height='1px';
     clearAccessTimer();
-    fallback.href=new URL(target==='#cuenta'?'#acceso':target,market).href;
-    const src=new URL(market);
+    const direct=new URL('access.html',market);
+    direct.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
+    direct.searchParams.set('v','20261212-access-17');
+    fallback.href=direct.href;
+    const src=new URL(direct);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
-    src.searchParams.set('v','20261212-account-choice-16');
+    src.searchParams.set('v','20261212-access-17');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
     frame.src=src.href;
     // Never leave visitors waiting for an embedded page that cannot initialize.
-    accessTimer=window.setTimeout(()=>{if(overlay.open&&!lastHeight)openDirect();},4500);
+    accessTimer=window.setTimeout(()=>{if(overlay.open&&!lastHeight){loading.querySelector('p').textContent='No pudimos cargar el acceso aquí. Puedes abrirlo directamente.';frame.hidden=true;}},8000);
   }
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -45,7 +48,7 @@
   document.getElementById('home-auth-close').onclick=close;
   fallback.textContent='Continuar al acceso';
   fallback.addEventListener('click',event=>{event.preventDefault();openDirect();});
-  frame.addEventListener('error',()=>{if(overlay.open&&!lastHeight)openDirect();});
+  frame.addEventListener('error',()=>{if(overlay.open&&!lastHeight){clearAccessTimer();loading.querySelector('p').textContent='No pudimos cargar el acceso aquí.';frame.hidden=true;}});
   overlay.addEventListener('cancel',event=>{event.preventDefault();close();});
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
   overlay.addEventListener('close',()=>{
