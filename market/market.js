@@ -1354,6 +1354,9 @@ function defaults() {
 }
 async function route() {
   const version=++routeVersion;
+  const menuToggle=document.querySelector('header .mv-menu-toggle[aria-expanded="true"]');
+  if(menuToggle)menuToggle.click();
+  orgMenu.setAttribute('aria-expanded','false');
   const [name,id]=location.hash.slice(1).split('/');
   if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
