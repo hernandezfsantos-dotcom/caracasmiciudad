@@ -298,6 +298,7 @@ async function refreshAccount() {
     get(db.from('perfiles').select('*').eq('id',session.user.id).maybeSingle()),get(db.rpc('es_admin'))
   ]) : [null,false];
   $('admin-link').hidden = !admin;
+  $('org-admin-link').hidden = !admin;
 }
 async function photo(path, where) {
   if (!path) return;
@@ -808,6 +809,7 @@ async function dashboard(version) {
     if(initialAuthQuery.get('perfil')==='1'||initialAuthQuery.get('perfil')==='organizador')$('profile-details').open=true;
     if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
   }
+  else if (initialAuthQuery.get('notificaciones') === '1') customerTarget('alertas');
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   if(!$('cuenta').dataset.customerTab)selectAccountTab($('account-tab-resumen'));
   const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
@@ -905,11 +907,23 @@ for (const button of eventFilters) button.onclick = () => {
   for (const filter of eventFilters) filter.setAttribute('aria-pressed',String(filter === button));
   renderOrganizerEvents();
 };
-const orgMenu=$('org-menu-toggle');
-orgMenu.addEventListener('click',()=>orgMenu.setAttribute('aria-expanded',String(orgMenu.getAttribute('aria-expanded')!=='true')));
-$('org-navigation').addEventListener('click',event=>{if(event.target.closest('a'))orgMenu.setAttribute('aria-expanded','false');});
-$('organizador').addEventListener('keydown',event=>{if(event.key==='Escape'&&orgMenu.getAttribute('aria-expanded')==='true'){orgMenu.setAttribute('aria-expanded','false');orgMenu.focus({preventScroll:true});}});
-$('org-logout').addEventListener('click',()=>$('logout').click());
+const orgMenu=$('org-menu-toggle'), orgNavigation=$('org-navigation'), orgHeader=$('org-header-actions');
+function setOrgMenu(open,restoreFocus=false){
+ orgMenu.setAttribute('aria-expanded',String(open));
+ orgMenu.setAttribute('aria-label',open?'Cerrar menú del organizador':'Abrir menú del organizador');
+ orgNavigation.hidden=!open;
+ if(restoreFocus)orgMenu.focus({preventScroll:true});
+}
+orgMenu.addEventListener('click',()=>setOrgMenu(orgMenu.getAttribute('aria-expanded')!=='true'));
+orgNavigation.addEventListener('click',event=>{if(event.target.closest('a'))setOrgMenu(false);});
+document.addEventListener('click',event=>{if(!orgNavigation.hidden&&!orgHeader.contains(event.target))setOrgMenu(false);});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!orgNavigation.hidden){event.preventDefault();setOrgMenu(false,true);}});
+$('org-logout').addEventListener('click',()=>{setOrgMenu(false);$('logout').click();});
+function setOrganizerHeader(active){
+ setOrgMenu(false);
+ orgHeader.hidden=!active;
+ document.body.dataset.organizerWorkspace=String(active);
+}
 function renderOrganizerSummary(listings,bookings,user){
  $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
  const recent=$('org-recent-list');recent.replaceChildren();
@@ -947,7 +961,7 @@ async function organizerDashboard(view,version) {
   const user = session.user.id;
   const panel = organizerViews.includes(view) ? view : 'resumen';
   for (const name of organizerViews) $('organizer-'+name).hidden = name !== panel;
-  for (const nav of $('organizador').querySelectorAll('[data-organizer-view]')) {
+  for (const nav of orgNavigation.querySelectorAll('[data-organizer-view]')) {
     if (nav.dataset.organizerView === panel) nav.setAttribute('aria-current','page');
     else nav.removeAttribute('aria-current');
   }
@@ -1459,10 +1473,11 @@ async function route() {
   const version=++routeVersion;
   const menuToggle=document.querySelector('header .mv-menu-toggle[aria-expanded="true"]');
   if(menuToggle)menuToggle.click();
-  orgMenu.setAttribute('aria-expanded','false');
+  setOrgMenu(false);
   const [name,id]=location.hash.slice(1).split('/');
   if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
+    setOrganizerHeader(false);
     if (session && !accessChoiceAllowed) { finishAccess(next);return; }
     if (session && accessChoiceAllowed) { showAccess();return; }
     if (!['buscar','actividad'].some(page=>!$(page).hidden)) {
@@ -1481,6 +1496,7 @@ async function route() {
   if(!session&&['cuenta','organizador','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
   for(const page of ui)$(page).hidden=page!==view;
+  setOrganizerHeader(view==='organizador'||view==='publicar');
   if(view==='cuenta')selectAccountTab($('account-tab-resumen'));
   const workspaceLink=document.querySelector('header .org-header-workspace');
   if(view==='organizador')workspaceLink?.setAttribute('aria-current','page');else workspaceLink?.removeAttribute('aria-current');
@@ -1496,7 +1512,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;$('org-admin-link').hidden=true;setOrganizerHeader(false);if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
