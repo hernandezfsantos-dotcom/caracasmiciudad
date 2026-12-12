@@ -418,6 +418,7 @@ function row(root,title,description) {
 function empty(root,text) {if(!root.children.length) root.append(el('p',text));}
 function booking(root,r,host) {
   const a=r.anuncio, box=row(root,a?.titulo||'Actividad',date(a?.fecha_inicio)+' · '+r.cantidad+' plaza(s) · '+r.estado);
+  if(!host&&r.id)box.id='customer-reservation-'+r.id;
   if(r.total!==null)box.append(el('p',(Number(r.total)===0?'Gratis':money(r.total,r.moneda))+' · '+(r.pagada?'Pago recibido':Number(r.total)===0?'Sin cobro':'Pago por coordinar')));
   if(host && r.contacto) box.append(el('p','Correo del cliente: '+r.contacto));
   if(!host&&a?.whatsapp&&r.estado==='confirmada')box.append(el('p',a.instrucciones),link('Contactar por WhatsApp','https://wa.me/'+a.whatsapp.replace('+','')));
@@ -443,6 +444,8 @@ function booking(root,r,host) {
 }
 const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
 function selectAccountTab(selected) {
+  if(!selected)return;
+  $('cuenta').dataset.customerTab=selected.id.replace('account-tab-','');
   for (const tab of accountTabs) {
     const active = tab === selected;
     tab.setAttribute('aria-selected', String(active));
@@ -631,6 +634,7 @@ async function renderFavorites(user, version, accountFavorites, localIds) {
   if (version !== routeVersion || session?.user.id !== user) return;
   const items = accountFavorites.map(f=>['anuncio:'+(f.anuncio_id || f.anuncio?.id),f.anuncio,true]);
   items.push(...homeOnly.map(id=>[id,home.get(id),false]));
+  $('cust-count-favoritos').textContent=String(new Set(items.map(item=>item[0])).size);
   root.replaceChildren();
   for (const [id,event,inAccount] of items) {
     const isListing = id.startsWith('anuncio:');
@@ -710,9 +714,48 @@ async function loadAdminCommercial(version){
  }catch{if(version===routeVersion)root.replaceChildren(el('p','No pudimos cargar las solicitudes comerciales.'));}
 }
 
+
+// Customer workspace: every shortcut opens an existing real account function.
+function customerTarget(target){
+ const special={entradas:'reservas',historial:'reservas',alertas:'perfil'};
+ const tab=special[target]||target;
+ const selected=$('account-tab-'+tab);if(!selected)return;
+ selectAccountTab(selected);
+ if(target==='perfil')$('profile-details').open=true;
+ if(target==='alertas')$('cust-notification-details').open=true;
+ const focus=target==='historial'?$('cust-history-heading'):target==='alertas'?$('cust-notification-details'):$('account-panel-'+tab);
+ if(target==='entradas'){for(const details of $('upcoming').querySelectorAll('details.booking-details'))details.open=true;}
+ requestAnimationFrame(()=>{focus?.scrollIntoView({block:'start',behavior:'auto'});if(focus?.tabIndex>=-1)focus.focus({preventScroll:true});});
+}
+document.addEventListener('click',event=>{const target=event.target.closest('[data-cust-target]');if(!target||$('cuenta').hidden)return;customerTarget(target.dataset.custTarget);});
+function customerIdentity(){
+ const metadata=session?.user?.user_metadata||{};
+ $('cust-name').textContent=person?.nombre||metadata.nombre||metadata.full_name||'Tu cuenta';
+ const avatar=$('cust-avatar-photo');avatar.hidden=true;avatar.removeAttribute('src');
+ try{const source=new URL(metadata.avatar_url||metadata.picture||'');if(source.protocol==='https:'){avatar.onload=()=>{avatar.hidden=false;};avatar.onerror=()=>{avatar.hidden=true;};avatar.src=source.href;}}catch{}
+}
+function renderCustomerOverview(bookings,user){
+ const own=bookings.filter(r=>r.cliente_id===user);
+ const upcoming=own.filter(r=>['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now())).sort((a,b)=>(Date.parse(a.anuncio?.fecha_inicio)||Infinity)-(Date.parse(b.anuncio?.fecha_inicio)||Infinity));
+ $('cust-count-reservas').textContent=String(own.filter(r=>!['cancelada','rechazada'].includes(r.estado)).length);
+ $('cust-count-pendientes').textContent=String(upcoming.filter(r=>r.estado==='pendiente').length);
+ const root=$('cust-recent-list');root.replaceChildren();
+ if(!upcoming.length){const emptyCard=el('div',null,'cust-empty');emptyCard.append(el('strong','Todavía no tienes reservas próximas.'),el('p','Descubre actividades y empieza a crear tus planes.'),link('Explorar actividades →','../#eventos','cust-outline'));root.append(emptyCard);return;}
+ for(const r of upcoming.slice(0,3)){
+  const a=r.anuncio||{},card=el('article',null,'cust-reservation'),thumb=el('div',null,'cust-reservation-thumb'),copy=el('div',null,'cust-reservation-copy'),actions=el('div',null,'cust-reservation-actions');
+  thumb.setAttribute('aria-hidden','true');thumb.innerHTML="<svg class=\"\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zm10 0v2m0 3v2m0 3v2\"/></svg>";
+  if(a.imagenes?.[0])void photo(a.imagenes[0],thumb).catch(()=>{});
+  copy.append(el('strong',a.titulo||'Actividad'),el('small',date(a.fecha_inicio)),el('small',[a.zona,a.municipio].filter(Boolean).join(' · ')||'Ubicación en la reserva'));
+  const status=el('span',r.estado==='confirmada'?'Confirmada':'Pendiente','cust-status');status.dataset.state=r.estado;
+  const open=action(r.estado==='confirmada'?'Ver entradas':'Ver reserva',()=>{customerTarget('reservas');const detail=document.getElementById('customer-reservation-'+r.id);if(detail){const entry=detail.querySelector('details.booking-details');if(entry)entry.open=true;requestAnimationFrame(()=>detail.scrollIntoView({block:'center',behavior:'auto'}));}});open.className='cust-outline';
+  actions.append(status,open);card.append(thumb,copy,actions);root.append(card);
+ }
+}
+
 async function dashboard(version) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
+  customerIdentity();
   $('organizer-link').hidden = false;
   $('account-email').textContent=session.user.email||'No disponible';
   if($('commercial-request').parentElement!==commercialAccountSlot)commercialAccountSlot.insertBefore($('commercial-request'),commercialAccountNext);
@@ -724,6 +767,7 @@ async function dashboard(version) {
     if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
   }
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
+  if(!$('cuenta').dataset.customerTab)selectAccountTab($('account-tab-resumen'));
   const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
   const localIds = readHomeFavorites();
   $('favorites').replaceChildren(el('p','Cargando favoritos…'));
@@ -731,11 +775,13 @@ async function dashboard(version) {
     const result = await favorites;
     await renderFavorites(user,version,result.data || [],localIds);
     if (result.error && version === routeVersion && session?.user.id === user) {
+      $('cust-count-favoritos').textContent='—';
       $('favorites').prepend(el('p','No pudimos cargar los favoritos de tu cuenta. Inténtalo de nuevo.'));
     }
   })();
   const [bookings] = await Promise.all([get(db.rpc('minhas_reservas')),showFavorites]);
   if(version!==routeVersion||session?.user.id!==user)return;
+  renderCustomerOverview(bookings,user);
   for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
@@ -761,6 +807,7 @@ async function dashboard(version) {
   const avisos=$('notificaciones');
   const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));
   if(version!==routeVersion||session?.user.id!==user)return;
+  $('cust-alert-dot').hidden=!mensajes.some(aviso=>!aviso.leida);
   avisos.replaceChildren();
   for(const aviso of mensajes){
     const bloque=row(avisos,aviso.mensaje,date(aviso.creada));
@@ -1391,6 +1438,7 @@ async function route() {
   if(!session&&['cuenta','organizador','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
   for(const page of ui)$(page).hidden=page!==view;
+  if(view==='cuenta')selectAccountTab($('account-tab-resumen'));
   const workspaceLink=document.querySelector('header .org-header-workspace');
   if(view==='organizador')workspaceLink?.setAttribute('aria-current','page');else workspaceLink?.removeAttribute('aria-current');
   if(view==='buscar')await search();
@@ -1405,7 +1453,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Tu cuenta';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
