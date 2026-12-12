@@ -105,8 +105,9 @@ const accessRoleButtons = [...document.querySelectorAll('#access-role [data-acce
 function renderAccessMode() {
   for (const button of accessRoleButtons) button.setAttribute('aria-pressed', String(button.dataset.accessMode === accessMode));
   $('access-role-continue').textContent = 'Continuar como ' + accessMode;
-  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Modo organizador' : 'Modo cliente';
+  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso cliente';
   $('access-change-mode').hidden = !accessChoiceAllowed;
+  $('access-context-visible').hidden = !accessChoiceAllowed;
 }
 for (const button of accessRoleButtons) button.onclick = () => {
   if (!accessChoiceAllowed) return;
@@ -116,6 +117,7 @@ for (const button of accessRoleButtons) button.onclick = () => {
 $('access-role-continue').onclick = () => {
   if (!accessChoiceAllowed) return;
   next = accessMode === 'organizador' ? '#organizador' : '#cuenta';
+  if(session){finishAccess(next);return;}
   accessStep('start');
 };
 $('access-change-mode').onclick = () => {
@@ -135,6 +137,7 @@ function accessStep(step) {
   const start = ['start','email','phone'].includes(step), choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
+  $('access-context-visible').hidden = !accessChoiceAllowed || step!=='start';
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-choices').hidden = step !== 'start';
@@ -154,7 +157,7 @@ function accessStep(step) {
     recover:'Recupera tu contraseña'
   })[step] || accessTitle();
   $('access-description').textContent = ({
-    role:'¿Qué te gustaría hacer en Muévete.hoy?',
+    role:'Elige cómo quieres usar Muévete.hoy.',
     start:'Ingresa o crea tu cuenta para continuar.',
     email:'Entra o crea tu cuenta gratis.',
     phone:'Ingresa el código que recibiste.',
@@ -180,7 +183,7 @@ function accessStep(step) {
 function showAccess() {
   if (!access.open) {
     for (const id of accessForms) $(id).reset();
-    const step = 'start';
+    const step = accessChoiceAllowed ? 'role' : 'start';
     accessStep(step);
     if(embeddedAccess)access.show();else access.showModal();
     if (step === 'role') accessRoleButtons.find(button => button.dataset.accessMode === accessMode)?.focus();
@@ -193,6 +196,7 @@ function dismissAccess() {
 }
 $('close-access').onclick = dismissAccess;
 $('guest-access').onclick = dismissAccess;
+$('role-guest-access').onclick = dismissAccess;
 $('email-choice').onclick = () => accessStep('login');
 $('email-back').onclick = () => accessStep('start');
 $('login-other-methods').onclick = () => { $('login').elements.password.value='';resetPasswordVisibility();accessStep('start'); };
@@ -1425,7 +1429,7 @@ db.auth.onAuthStateChange((event,current)=>{
     next=intent==='publicar'?'#publicar':intent==='organizador'?'#organizador':'#cuenta';
     accessChoiceAllowed=next==='#cuenta';
     accessMode=accessChoiceAllowed?'cliente':'organizador';
-    if(session){finishAccess(next);return;}
+    if(session&&!accessChoiceAllowed){finishAccess(next);return;}
     showAccess();
     const measure=()=>Math.ceil(access.getBoundingClientRect().height);
     const report=()=>homeAuthMessage('resize',{height:measure()});

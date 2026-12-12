@@ -26,7 +26,7 @@
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
-    src.searchParams.set('v','20261212-organizer-14');
+    src.searchParams.set('v','20261212-account-choice-15');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';
