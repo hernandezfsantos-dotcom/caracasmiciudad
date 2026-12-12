@@ -190,3 +190,30 @@ body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item{width:10
 body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item>svg{width:20px;height:20px}
 body:has(#cuenta:not([hidden]))>header #cust-navigation .cust-menu-item>.cust-menu-chevron{width:14px;height:14px}
 #cust-navigation .cust-menu-item[hidden]{display:none!important}
+
+/* Single navigation for Mi espacio; the old tabs remain hidden as internal view controls. */
+#cuenta>.account-tabs{display:none!important}
+#cuenta .cust-subpage-heading{margin:4px 0 18px;display:grid;justify-items:start;gap:8px}
+#cuenta .cust-back-home{border:0;background:transparent;color:#565656;padding:0;min-height:44px;font-size:.86rem;font-weight:600}
+#cuenta .cust-subpage-heading h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;letter-spacing:-.04em;margin:0;color:#171717}
+#cuenta .cust-subpage-heading h1:focus{outline:none}
+#cuenta .account-panel:not(.cust-overview)>h2,#cuenta #cust-history-section>h2{font-size:1.12rem;line-height:1.3;margin:0 0 12px}
+#cuenta[data-customer-view=reservas] #cust-history-section,
+#cuenta[data-customer-view=entradas] #cust-history-section,
+#cuenta[data-customer-view=entradas] #cust-reservation-demo,
+#cuenta[data-customer-view=entradas] #cust-upcoming-heading,
+#cuenta[data-customer-view=entradas] #upcoming>:not(:has(details.booking-details)),
+#cuenta[data-customer-view=historial] #cust-upcoming-heading,
+#cuenta[data-customer-view=historial] #upcoming,
+#cuenta[data-customer-view=historial] #cust-reservation-demo,
+#cuenta[data-customer-view=perfil] #cust-notification-details,
+#cuenta[data-customer-view=perfil] #cust-password-actions,
+#cuenta[data-customer-view=perfil] #email-details,
+#cuenta[data-customer-view=alertas] #cust-password-actions,
+#cuenta[data-customer-view=alertas] #email-details,
+#cuenta[data-customer-view=alertas] #account-profile-slot,
+#cuenta[data-customer-view=alertas] .account-more-actions,
+#cuenta[data-customer-view=seguridad] #cust-notification-details,
+#cuenta[data-customer-view=seguridad] #account-profile-slot,
+#cuenta[data-customer-view=seguridad] .account-more-actions{display:none!important}
+#cust-navigation .cust-menu-item[aria-current=page]{background:#fff5d6;font-weight:750}

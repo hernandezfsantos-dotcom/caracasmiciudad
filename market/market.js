@@ -446,15 +446,31 @@ function booking(root,r,host) {
   if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
 }
 const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
-function selectAccountTab(selected) {
+const customerTitles={reservas:'Mis reservas',entradas:'Mis entradas',historial:'Historial',pagos:'Mis pagos',favoritos:'Favoritos',perfil:'Mi perfil',alertas:'Notificaciones',seguridad:'Seguridad'};
+function selectAccountTab(selected, subview) {
   if(!selected)return;
-  $('cuenta').dataset.customerTab=selected.id.replace('account-tab-','');
+  const tabName=selected.id.replace('account-tab-','');
+  const target=subview||tabName;
+  $('cuenta').dataset.customerTab=tabName;
+  $('cuenta').dataset.customerView=target;
+  $('cust-subpage-heading').hidden=target==='resumen';
+  $('cust-subpage-title').textContent=customerTitles[target]||'';
   for (const tab of accountTabs) {
     const active = tab === selected;
     tab.setAttribute('aria-selected', String(active));
     tab.tabIndex = active ? 0 : -1;
     $(tab.getAttribute('aria-controls')).hidden = !active;
   }
+  for(const item of $('cust-navigation').querySelectorAll('[data-cust-target]')){
+    if(item.dataset.custTarget===target)item.setAttribute('aria-current','page');
+    else item.removeAttribute('aria-current');
+  }
+  updateCustomerEntries();
+}
+function updateCustomerEntries(){
+  const entries=[...$('upcoming').querySelectorAll('details.booking-details')];
+  $('cust-no-entries').hidden=$('cuenta').dataset.customerView!=='entradas'||entries.length>0;
+  if($('cuenta').dataset.customerView==='entradas')for(const entry of entries)entry.open=true;
 }
 for (const [index, tab] of accountTabs.entries()) {
   tab.addEventListener('click', () => selectAccountTab(tab));
@@ -735,13 +751,14 @@ function customerTarget(target){
  const special={entradas:'reservas',historial:'reservas',alertas:'perfil',seguridad:'perfil'};
  const tab=special[target]||target;
  const selected=$('account-tab-'+tab);if(!selected)return;
- selectAccountTab(selected);
+ selectAccountTab(selected,target);
  if(target==='perfil')$('profile-details').open=true;
  if(target==='alertas')$('cust-notification-details').open=true;
  if(target==='seguridad')$('email-details').open=true;
- const focus=target==='historial'?$('cust-history-heading'):target==='alertas'?$('cust-notification-details'):target==='seguridad'?$('email-details'):$('account-panel-'+tab);
- if(target==='entradas'){for(const details of $('upcoming').querySelectorAll('details.booking-details'))details.open=true;}
- requestAnimationFrame(()=>{focus?.scrollIntoView({block:'start',behavior:'auto'});if(focus?.tabIndex>=-1)focus.focus({preventScroll:true});});
+ requestAnimationFrame(()=>{
+   window.scrollTo({top:0,behavior:'auto'});
+   if(target!=='resumen')$('cust-subpage-title').focus({preventScroll:true});
+ });
 }
 document.addEventListener('click',event=>{const target=event.target.closest('[data-cust-target]');if(!target||$('cuenta').hidden)return;customerTarget(target.dataset.custTarget);});
 function customerIdentity(){
@@ -796,6 +813,7 @@ async function dashboard(version) {
   fillProfile();
   if (profileTarget || initialAuthQuery.get('perfil')==='1' || initialAuthQuery.get('perfil')==='organizador') {
     selectAccountTab($('account-tab-perfil'));
+    $('profile-details').open=true;
     if(initialAuthQuery.get('perfil')==='1'||initialAuthQuery.get('perfil')==='organizador')$('profile-details').open=true;
     if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
   }
@@ -837,6 +855,7 @@ async function dashboard(version) {
     }
   }
   for(const [key,txt] of [['upcoming','Todavía no tienes reservas próximas.'],['history','Todavía no hay reservas en el historial.']]) empty($(key),txt);
+  updateCustomerEntries();
 
   empty($('account-payments'),'Todavía no tienes pagos registrados.');
   const avisos=$('notificaciones');
