@@ -104,8 +104,8 @@ function sign(view,intent='') {
 const accessRoleButtons = [...document.querySelectorAll('#access-role [data-access-mode]')];
 function renderAccessMode() {
   for (const button of accessRoleButtons) button.setAttribute('aria-pressed', String(button.dataset.accessMode === accessMode));
-  $('access-role-continue').textContent = 'Continuar como ' + accessMode;
-  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso cliente';
+  $('access-role-continue').textContent = accessMode === 'organizador' ? 'Continuar como organizador' : 'Continuar →';
+  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso usuario';
   $('access-change-mode').hidden = !accessChoiceAllowed;
 }
 for (const button of accessRoleButtons) button.onclick = () => {
@@ -404,7 +404,7 @@ async function detail(id,version) {
     if (!session) return sign(activity(id),'reserve');
     if (!person) return editProfileFor(activity(id));
     await get(db.rpc('pedir_reserva',{actividad:id,plazas:Number(count)}));
-    location.hash='#cuenta';notify('Consulta tu reserva en Mi cuenta.');
+    location.hash='#cuenta';notify('Consulta tu reserva en Mi espacio.');
   });
 }
 function editProfileFor(target) {
@@ -730,7 +730,7 @@ function customerTarget(target){
 document.addEventListener('click',event=>{const target=event.target.closest('[data-cust-target]');if(!target||$('cuenta').hidden)return;customerTarget(target.dataset.custTarget);});
 function customerIdentity(){
  const metadata=session?.user?.user_metadata||{};
- $('cust-name').textContent=person?.nombre||metadata.nombre||metadata.full_name||'Tu cuenta';
+ $('cust-name').textContent=person?.nombre||metadata.nombre||metadata.full_name||'Mi espacio';
  const avatar=$('cust-avatar-photo');avatar.hidden=true;avatar.removeAttribute('src');
  try{const source=new URL(metadata.avatar_url||metadata.picture||'');if(source.protocol==='https:'){avatar.onload=()=>{avatar.hidden=false;};avatar.onerror=()=>{avatar.hidden=true;};avatar.src=source.href;}}catch{}
 }
@@ -1471,7 +1471,7 @@ let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
   if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Tu cuenta';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
+  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
@@ -1518,6 +1518,6 @@ db.auth.onAuthStateChange((event,current)=>{
   else if(sessionError)notify(sessionError);
   else if(session?.user?.email_confirmed_at && signupReturn)notify('¡Bienvenido a Muévete.hoy! Tu correo está confirmado.');
   else if(session&&inviteReturn)notify('¡Bienvenido a Muévete.hoy! Elige tu contraseña para completar el acceso.');
-  else if(session&&emailChangeReturn)notify('Revisa tu correo actual en Mi cuenta. Si falta una confirmación, completa el enlace restante.');
+  else if(session&&emailChangeReturn)notify('Revisa tu correo actual en Mi espacio. Si falta una confirmación, completa el enlace restante.');
   else if(session&&magicReturn)notify('Sesión iniciada correctamente.');
 })().catch(error=>{console.error(error);feedback(error);if(!initialized&&!access.open){const notice=$('notice');notice.hidden=false;notice.style.display='block';const retry=link('Abrir acceso','./access.html?intent='+((location.hash.startsWith('#organizador'))?'organizador':(location.hash.startsWith('#publicar'))?'publicar':'cuenta'));notice.append(document.createTextNode(' '),retry);}});

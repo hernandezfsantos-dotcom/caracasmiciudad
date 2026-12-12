@@ -53,8 +53,8 @@ function sign(view,intent='') {
 const accessRoleButtons = [...document.querySelectorAll('#access-role [data-access-mode]')];
 function renderAccessMode() {
   for (const button of accessRoleButtons) button.setAttribute('aria-pressed', String(button.dataset.accessMode === accessMode));
-  $('access-role-continue').textContent = 'Continuar como ' + accessMode;
-  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso cliente';
+  $('access-role-continue').textContent = accessMode === 'organizador' ? 'Continuar como organizador' : 'Continuar →';
+  $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso usuario';
   $('access-change-mode').hidden = !accessChoiceAllowed;
 }
 for (const button of accessRoleButtons) button.onclick = () => {
