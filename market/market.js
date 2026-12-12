@@ -1222,7 +1222,7 @@ function pricing() {
   const price = Math.round((Number(f.precio.value)||0)*100);
   if (!price) return;
   const fee = Math.round(price*demoServiceFeePercent/100);
-  const items = [['Recibes por entrada',price],['Cargo al comprador ('+demoServiceFeePercent+' %)',fee],['Total del comprador',price+fee]];
+  const items = [['Precio de la entrada',price],['Cargo al comprador ('+demoServiceFeePercent+' %)',fee],['Total del comprador',price+fee]];
   const breakdown = el('dl');
   for (const [label,amount] of items) breakdown.append(el('dt',label),el('dd',money(amount/100,f.moneda.value)));
   summary.append(el('small','Simulación de venta interna. El pago en línea todavía no está disponible.'),breakdown);

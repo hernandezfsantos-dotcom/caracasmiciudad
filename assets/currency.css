@@ -22,3 +22,6 @@ html[data-home-auth-embed=true] .mv-currency{display:none!important}
 .muevete-home #eventos .mv-currency-options button{display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;min-width:34px;min-height:36px;color:#171717}
 .muevete-home #eventos .mv-currency-options button[aria-pressed=true]{background:#F2C94C;color:#171717}
 @media(max-width:600px){.muevete-home #eventos .mv-catalog-heading{gap:8px;align-items:flex-start}.muevete-home #eventos .mv-catalog-heading .mv-currency{max-width:104px}}
+
+/* Usable currency selection on touchscreens. */
+@media(pointer:coarse){.mv-currency .mv-currency-options button,.muevete-home #eventos .mv-currency-options button{min-width:44px;min-height:44px;padding:3px 6px}}
