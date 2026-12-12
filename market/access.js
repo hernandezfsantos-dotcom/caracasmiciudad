@@ -109,8 +109,9 @@ function accessStep(step) {
   const start = ['start','email','phone'].includes(step), choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
-  $('access-context-visible').hidden = choose;
-  $('access-change-mode').hidden = !accessChoiceAllowed || ['phone','confirm','recover'].includes(step);
+  const canChangeMode = !choose && accessChoiceAllowed && !['phone','confirm','recover'].includes(step);
+  $('access-context-visible').hidden = !canChangeMode;
+  $('access-change-mode').hidden = !canChangeMode;
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-choices').hidden = step !== 'start';
