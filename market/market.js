@@ -807,6 +807,7 @@ for (const button of eventFilters) button.onclick = () => {
 const orgMenu=$('org-menu-toggle');
 orgMenu.addEventListener('click',()=>orgMenu.setAttribute('aria-expanded',String(orgMenu.getAttribute('aria-expanded')!=='true')));
 $('org-navigation').addEventListener('click',event=>{if(event.target.closest('a'))orgMenu.setAttribute('aria-expanded','false');});
+$('organizador').addEventListener('keydown',event=>{if(event.key==='Escape'&&orgMenu.getAttribute('aria-expanded')==='true'){orgMenu.setAttribute('aria-expanded','false');orgMenu.focus({preventScroll:true});}});
 $('org-logout').addEventListener('click',()=>$('logout').click());
 function renderOrganizerSummary(listings,bookings,user){
  $('org-name').textContent=person?.empresa||person?.nombre||'Tu organizador';
@@ -1377,6 +1378,8 @@ async function route() {
   if(!session&&['cuenta','organizador','publicar','admin','clave'].includes(view))return sign('#'+name+(id?'/'+id:''));
   if(view==='admin'&&!admin){location.hash='#cuenta';notify('Acceso restringido.');return}
   for(const page of ui)$(page).hidden=page!==view;
+  const workspaceLink=document.querySelector('header .org-header-workspace');
+  if(view==='organizador')workspaceLink?.setAttribute('aria-current','page');else workspaceLink?.removeAttribute('aria-current');
   if(view==='buscar')await search();
   else if(view==='actividad')await detail(id||'',version);
   else if(view==='cuenta')await dashboard(version);
@@ -1429,7 +1432,7 @@ db.auth.onAuthStateChange((event,current)=>{
   await refreshAccount();
   try{await metadata();defaults();}catch(e){feedback(e);}
   initialized=true;
-  window.addEventListener('hashchange',()=>route().catch(feedback));
+  window.addEventListener('hashchange',()=>{if(/^#(?:organizador|publicar)(?:\/|$)/.test(location.hash))window.scrollTo({top:0,behavior:'auto'});route().catch(feedback);});
   await route();
   if(authArrivalError)notify(authErrorMessage(authArrivalError));
   else if(sessionError)notify(sessionError);
