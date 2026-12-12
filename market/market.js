@@ -1,7 +1,7 @@
 import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261210-organizer';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-create-28';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js?v=20261211-bcv-1';
 import {markPrice} from './currency.js?v=20261211-bcv-1';
@@ -1065,6 +1065,67 @@ const poster = attachPoster(listing,selection=>{
   posterCover = selection;
   updatePhotoRequirement();
 });
+
+/* Live listing preview: no extra database writes, only local form values and existing media. */
+const listingPreview=$('listing-preview');
+let previewUrl='',previewKey=null,previewTitle='',previewDate='',previewVersion=0,previewTimer=0;
+function previewText(){
+  if(!listingPreview)return;
+  const f=listing.elements;
+  $('listing-preview-title').textContent=f.titulo.value.trim()||'Nombre de tu evento';
+  $('listing-preview-category').textContent=f.categoria.value||'Categoría';
+  let when='Fecha y hora';
+  if(f.fecha.value){try{when=new Intl.DateTimeFormat('es-VE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Caracas'}).format(new Date(f.fecha.value+':00-04:00'));}catch{}}
+  $('listing-preview-date').textContent=when;
+  $('listing-preview-place').textContent=[f.direccion.value.trim(),f.zona.value,f.municipio.value].filter(Boolean).join(' · ')||'Lugar del evento';
+  $('listing-preview-price').textContent=f.modalidad.value==='gratis'?'Gratis':Number(f.precio.value)>0?money(Number(f.precio.value),f.moneda.value):'Precio por definir';
+  $('listing-preview-capacity').textContent=Number(f.cupos.value)>0?f.cupos.value+' cupos':'Cupos por definir';
+  $('listing-preview-photo-count').textContent=[...f.fotos.files,...stagedPhotos].length?([...f.fotos.files,...stagedPhotos].length+' foto(s) seleccionada(s)'):(posterCover?'Afiche seleccionado':edit?.imagenes?.length?'Fotos actuales del evento':'JPG, PNG o WebP · hasta 5 MB por foto');
+}
+function clearPreviewImage(){
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+  const img=$('listing-preview-image');if(!img)return;
+  img.hidden=true;img.removeAttribute('src');$('listing-preview-empty').hidden=false;
+}
+function previewPhoto(){
+  if(!listingPreview)return;
+  const f=listing.elements, file=f.fotos.files[0]||stagedPhotos[0], existing=edit?.imagenes?.[0];
+  const key=posterCover||file||existing||null;
+  const title=f.titulo.value,dateValue=f.fecha.value;
+  if(key===previewKey&&(!posterCover||(title===previewTitle&&dateValue===previewDate)))return;
+  const changed=key!==previewKey;previewKey=key;previewTitle=title;previewDate=dateValue;
+  const version=++previewVersion;clearTimeout(previewTimer);
+  if(changed)clearPreviewImage();
+  if(!key)return;
+  previewTimer=setTimeout(async()=>{
+    try{
+      let src;
+      if(posterCover){
+        const blob=await poster.renderCover(posterCover,{title,start:dateValue?new Date(dateValue+':00-04:00'):null});
+        if(version!==previewVersion)return;
+        clearPreviewImage();previewUrl=URL.createObjectURL(blob);src=previewUrl;
+      }else if(file){
+        if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)return;
+        if(version!==previewVersion)return;
+        previewUrl=URL.createObjectURL(file);src=previewUrl;
+      }else{
+        const {signedUrl}=await get(db.storage.from('anuncios').createSignedUrl(existing,300));
+        if(version!==previewVersion)return;src=signedUrl;
+      }
+      if(!src||version!==previewVersion)return;
+      const img=$('listing-preview-image');img.onload=()=>{if(version===previewVersion){img.hidden=false;$('listing-preview-empty').hidden=true;}};
+      img.onerror=()=>{if(version===previewVersion)clearPreviewImage();};
+      img.src=src;
+    }catch{if(version===previewVersion)clearPreviewImage();}
+  },posterCover?180:0);
+}
+function refreshListingPreview(){previewText();previewPhoto();}
+if(listingPreview){
+  $('listing-upload-preview').addEventListener('click',()=>listing.elements.fotos.click());
+  listing.addEventListener('input',refreshListingPreview);
+  listing.addEventListener('change',refreshListingPreview);
+}
+
 const draftButton = $('listing-draft');
 function showListingDraftStatus(message) {
   const status = $('listing-draft-status');
@@ -1073,12 +1134,14 @@ function showListingDraftStatus(message) {
 }
 function listingStepTo(index) {
   listingStep = index;
+  listing.dataset.step=String(index+1);
   listingSteps.forEach((section,position)=>section.hidden = position !== index);
   $('listing-progress').value = index+1;
   $('listing-progress-label').textContent = (index+1)+' de 3 · '+stepNames[index];
   $('listing-back').hidden = index === 0;
   $('listing-next').hidden = index === listingSteps.length-1;
   $('listing-submit').hidden = !$('listing-next').hidden;
+  refreshListingPreview();
 }
 function validateListingStep(index) {
   const invalid = [...listingSteps[index].querySelectorAll('input,select,textarea')].find(field=>!field.validity.valid);
@@ -1087,8 +1150,8 @@ function validateListingStep(index) {
   if (!invalid && !badDate) return true;
   listingStepTo(index);
   if (invalid) {
-    invalid.focus();
-    invalid.reportValidity();
+    if(invalid===listing.elements.fotos&&listingPreview){$('listing-upload-preview').focus();notify('Añade una foto de portada antes de continuar.');}
+    else{invalid.focus();invalid.reportValidity();}
   }
   else {
     start.focus();
@@ -1107,6 +1170,7 @@ function updatePhotoRequirement() {
   $('remove-poster').hidden = !posterCover;
   $('poster-cover-message').textContent = posterCover ? 'El cartel se usará como portada.' :
     stagedPhotos.length ? 'Fotos recuperadas del borrador.' : '';
+  refreshListingPreview();
 }
 $('remove-poster').onclick = () => {
   posterCover = null;
@@ -1215,6 +1279,7 @@ async function publish(id,version) {
   listingStepTo(matchingDraft?.step ?? 0);
   pricing();
   promotionAssistant.reset(!!(edit?.imagenes?.length || stagedPhotos.length || posterCover));
+  refreshListingPreview();
 }
 submit(listing,async f=>{
   if (!session) return sign('#publicar');
