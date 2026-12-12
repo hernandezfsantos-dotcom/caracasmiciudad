@@ -734,9 +734,26 @@ function customerIdentity(){
  const avatar=$('cust-avatar-photo');avatar.hidden=true;avatar.removeAttribute('src');
  try{const source=new URL(metadata.avatar_url||metadata.picture||'');if(source.protocol==='https:'){avatar.onload=()=>{avatar.hidden=false;};avatar.onerror=()=>{avatar.hidden=true;};avatar.src=source.href;}}catch{}
 }
+function customerUpcoming(bookings,user){
+ return bookings.filter(r=>r.cliente_id===user&&['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now())).sort((a,b)=>(Date.parse(a.anuncio?.fecha_inicio)||Infinity)-(Date.parse(b.anuncio?.fecha_inicio)||Infinity));
+}
+let customerPhotoGeneration=0;
+async function hydrateCustomerReservations(bookings,user,version){
+ const generation=++customerPhotoGeneration;
+ const ids=[...new Set(customerUpcoming(bookings,user).slice(0,3).map(r=>r.anuncio?.id||r.anuncio_id).filter(Boolean))];
+ if(!ids.length)return;
+ try{
+  // Read only the existing catalogue records visible under the user's normal RLS rules.
+  const result=await db.from('anuncios').select('id,imagenes,zona,municipio').in('id',ids);
+  if(result.error||version!==routeVersion||session?.user.id!==user||generation!==customerPhotoGeneration)return;
+  const details=new Map((result.data||[]).map(a=>[a.id,a]));
+  if(!details.size)return;
+  renderCustomerOverview(bookings.map(r=>r.cliente_id===user&&details.has(r.anuncio?.id||r.anuncio_id)?{...r,anuncio:{...r.anuncio,...details.get(r.anuncio?.id||r.anuncio_id)}}:r),user);
+ }catch{/* Leave the existing reservation details visible if the image is unavailable. */}
+}
 function renderCustomerOverview(bookings,user){
  const own=bookings.filter(r=>r.cliente_id===user);
- const upcoming=own.filter(r=>['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now())).sort((a,b)=>(Date.parse(a.anuncio?.fecha_inicio)||Infinity)-(Date.parse(b.anuncio?.fecha_inicio)||Infinity));
+ const upcoming=customerUpcoming(bookings,user);
  $('cust-count-reservas').textContent=String(own.filter(r=>!['cancelada','rechazada'].includes(r.estado)).length);
  $('cust-count-pendientes').textContent=String(upcoming.filter(r=>r.estado==='pendiente').length);
  const root=$('cust-recent-list');root.replaceChildren();
@@ -782,6 +799,7 @@ async function dashboard(version) {
   const [bookings] = await Promise.all([get(db.rpc('minhas_reservas')),showFavorites]);
   if(version!==routeVersion||session?.user.id!==user)return;
   renderCustomerOverview(bookings,user);
+  void hydrateCustomerReservations(bookings,user,version);
   for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
