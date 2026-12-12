@@ -22,11 +22,11 @@
     lastHeight=0;loading.hidden=false;frame.hidden=false;
     frame.style.visibility='hidden';frame.style.height='1px';
     clearAccessTimer();
-    fallback.href=new URL(target,market).href;
+    fallback.href=new URL(target==='#cuenta'?'#acceso':target,market).href;
     const src=new URL(market);
     src.searchParams.set('embed','1');
     src.searchParams.set('intent',target==='#publicar'?'publicar':target==='#organizador'?'organizador':'cuenta');
-    src.searchParams.set('v','20261212-account-choice-15');
+    src.searchParams.set('v','20261212-account-choice-16');
     src.hash='#acceso';
     overlay.showModal();
     document.documentElement.style.overflow='hidden';

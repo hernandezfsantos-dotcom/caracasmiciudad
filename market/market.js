@@ -107,7 +107,6 @@ function renderAccessMode() {
   $('access-role-continue').textContent = 'Continuar como ' + accessMode;
   $('access-mode-summary').textContent = accessMode === 'organizador' ? 'Acceso organizador' : 'Acceso cliente';
   $('access-change-mode').hidden = !accessChoiceAllowed;
-  $('access-context-visible').hidden = !accessChoiceAllowed;
 }
 for (const button of accessRoleButtons) button.onclick = () => {
   if (!accessChoiceAllowed) return;
@@ -121,7 +120,7 @@ $('access-role-continue').onclick = () => {
   accessStep('start');
 };
 $('access-change-mode').onclick = () => {
-  if (accessChoiceAllowed) accessStep('role');
+  if (accessChoiceAllowed) { $('login').elements.password.value=''; accessStep('role'); }
 };
 function accessTitle() {
   return accessIntent === 'reserve' ? 'Entra para reservar'
@@ -137,7 +136,8 @@ function accessStep(step) {
   const start = ['start','email','phone'].includes(step), choose = step === 'role';
   renderAccessMode();
   $('access-role').hidden = !choose;
-  $('access-context-visible').hidden = !accessChoiceAllowed || step!=='start';
+  $('access-context-visible').hidden = choose;
+  $('access-change-mode').hidden = !accessChoiceAllowed || ['phone','confirm','recover'].includes(step);
   $('access-confirm').hidden = step !== 'confirm';
   $('access-start').hidden = !start;
   $('access-choices').hidden = step !== 'start';
@@ -167,6 +167,8 @@ function accessStep(step) {
     recover:'Te enviaremos un enlace para elegir una nueva contraseña.'
   })[step] || 'Inicia sesión o crea una cuenta gratis para continuar.';
   $('access-notice').textContent = '';
+  access.scrollTop=0;
+  if(embeddedAccess)requestAnimationFrame(()=>{if(access.open){window.scrollTo(0,0);homeAuthMessage('resize',{height:Math.ceil(Math.max(access.scrollHeight,access.getBoundingClientRect().height))});}});
   if (!access.open) return;
   const focus = {
     role:accessRoleButtons.find(button => button.dataset.accessMode === accessMode),
@@ -1371,7 +1373,8 @@ async function route() {
   const [name,id]=location.hash.slice(1).split('/');
   if (name!=='publicar' && !$('listing-profile-slot').hidden) moveProfileToListing(false);
   if (name==='acceso') {
-    if (session) { finishAccess(next);return; }
+    if (session && !accessChoiceAllowed) { finishAccess(next);return; }
+    if (session && accessChoiceAllowed) { showAccess();return; }
     if (!['buscar','actividad'].some(page=>!$(page).hidden)) {
       for (const page of ui) $(page).hidden = page!=='buscar';
       search().catch(feedback);
@@ -1419,7 +1422,7 @@ db.auth.onAuthStateChange((event,current)=>{
     history.replaceState(null,'',clean);
   }else if((recovering||inviteReturn)&&session){
     clearReturn();location.hash='#clave';
-  }else if(session){
+  }else if(session&&!embeddedAccess&&(initialAuthQuery.has('code')||initialAuthHash.has('access_token')||authReturnType)){
     const pending=readReturn();
     if(validReturn(pending))finishAccess(pending);
     else if(signupReturn||magicReturn||emailChangeReturn||authReturnType==='invite')finishAccess('#cuenta');
@@ -1431,7 +1434,7 @@ db.auth.onAuthStateChange((event,current)=>{
     accessMode=accessChoiceAllowed?'cliente':'organizador';
     if(session&&!accessChoiceAllowed){finishAccess(next);return;}
     showAccess();
-    const measure=()=>Math.ceil(access.getBoundingClientRect().height);
+    const measure=()=>Math.ceil(Math.max(access.scrollHeight,access.getBoundingClientRect().height));
     const report=()=>homeAuthMessage('resize',{height:measure()});
     homeAuthMessage('ready',{height:Math.max(100,measure())});
     if(typeof ResizeObserver==='function')new ResizeObserver(report).observe(access);

@@ -61,6 +61,15 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 #acceso #role-guest-access{display:block;width:100%;min-height:44px;margin:6px 0 0}
 #acceso #access-role .access-one-account{font-size:.82rem;line-height:1.45;text-align:center;margin:10px 0 0;color:#565656}
 @media(max-width:360px){#acceso #access-role .access-role-option{min-height:76px}}
+</style><style id="access-resilience-16">
+#acceso #access-context-visible{box-sizing:border-box;min-width:0;font-size:.83rem;margin-bottom:12px}
+#acceso #access-change-mode[hidden]{display:none!important}
+#acceso #access-role .access-role-option{min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:break-word}
+#acceso #access-role .access-role-copy{white-space:normal}
+#acceso #access-role-continue{white-space:normal}
+html[data-home-auth-embed="true"] #acceso{width:100%;max-width:100%;box-sizing:border-box;overflow:visible}
+html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{overflow-x:hidden}
+@media(max-width:360px){html[data-home-auth-embed="true"] #acceso{padding:16px 14px}#acceso .access-role-copy small{font-size:.8rem}#acceso .hoy-brand{padding-right:36px;font-size:23px}}
 </style></head>
 <body>
 <header><a class="brand" href="../">Muévete<span>.</span><em>hoy</em></a><nav id="mv-main-navigation" class="mv-market-navigation" aria-label="Navegación principal"><a data-nav-context="client" href="#buscar">Experiencias</a><a data-nav-context="client" href="#publicar">Publicar</a><a data-nav-context="organizer" href="../">Inicio</a><a data-nav-context="organizer" href="../#eventos">Eventos</a><a data-nav-context="organizer" href="../#categorias">Categorías</a><a data-nav-context="organizer" href="../#buscar-planes">Zonas</a><a class="org-header-workspace" href="#organizador">Organizadores</a><a data-nav-context="organizer" class="org-header-outline" href="../web/impulsa.html">Impulsa tu evento</a><a data-nav-context="organizer" class="org-header-outline" href="#publicar/nuevo">+ Publicar actividad</a><a data-nav-context="organizer" href="../market/?favoritos=1#cuenta" aria-label="Favoritos" title="Favoritos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="org-favorites-label">Favoritos</span></a><a class="org-header-account" href="#cuenta">Mi cuenta</a><a id="admin-link" hidden href="#admin">Administración</a></nav><div class="mv-currency" data-mv-selector role="group" aria-label="Moneda de visualización"><div class="mv-currency-options"><button type="button" data-mv-select="USD" aria-label="Ver precios en dólares estadounidenses" aria-pressed="true">$</button><button type="button" data-mv-select="VES" aria-label="Ver precios en bolívares" aria-pressed="false">Bs.</button></div><a href="https://www.bcv.org.ve/" target="_blank" rel="noopener noreferrer" data-mv-rate aria-live="polite">Consultando tasa BCV…</a></div></header>
@@ -89,7 +98,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 <button id="close-access" type="button" aria-label="Cerrar">×</button>
 <span class="hoy-brand" aria-hidden="true">Muévete<span class="hoy-dot">.</span><span class="hoy-red">hoy</span></span>
 <h1 id="access-title">¡Bienvenido!</h1>
-<p id="access-description"></p>
+<p id="access-description"></p><div id="access-context-visible" class="access-context" hidden><span id="access-mode-summary"></span><button type="button" id="access-change-mode" class="access-link">Cambiar</button></div>
 <div id="access-role" hidden>
 <div class="access-role-options" role="group" aria-label="Elige cómo quieres usar Muévete.hoy">
 <button type="button" class="access-role-option" data-access-mode="cliente" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v3m0 3v1m0 3v2M3 10a2 2 0 0 1 0 4m18-4a2 2 0 0 0 0 4"/></svg><span class="access-role-copy"><strong>Soy cliente</strong><small>Descubre actividades, reserva y compra entradas.</small></span><span class="access-role-indicator" aria-hidden="true"></span></button>
@@ -100,7 +109,7 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 </div>
 <div id="access-start" hidden>
 <div id="access-choices">
-<div id="access-context-visible" class="access-context" hidden><span id="access-mode-summary"></span><button type="button" id="access-change-mode" class="access-link">Cambiar</button></div>
+
 <form id="phone-access" class="access-form">
 <label for="access-phone">Número de teléfono</label>
 <div class="access-phone-field"><span>VE +58</span><input id="access-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="412 123 4567" maxlength="20" required></div>
@@ -350,6 +359,6 @@ html[data-home-auth-embed="true"] body{overflow-x:hidden}
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module" src="market.js?v=20261212-account-choice-15"></script>
+<script type="module" src="market.js?v=20261212-account-choice-16"></script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
