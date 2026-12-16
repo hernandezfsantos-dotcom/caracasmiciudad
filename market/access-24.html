@@ -87,14 +87,14 @@ html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{overflo
 <div id="access-start" hidden>
 <div id="access-choices">
 
-<form id="phone-access" class="access-form">
+<form id="phone-access" class="access-form" hidden>
 <label for="access-phone">Número de teléfono</label>
 <div class="access-phone-field"><span>VE +58</span><input id="access-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="412 123 4567" maxlength="20" required></div>
 <button type="submit" class="access-primary" value="whatsapp" id="phone-whatsapp" disabled>Recibir código por WhatsApp</button>
 <button type="submit" class="secondary" value="sms" id="phone-sms" disabled>Recibir código por SMS</button>
 <small id="phone-status" role="status">Comprobando la disponibilidad del acceso por teléfono…</small>
 </form>
-<p class="access-divider">o continúa con</p>
+<p class="access-divider" id="phone-divider" hidden>o continúa con</p>
 <div class="access-methods">
 <button id="google-login" type="button" class="secondary" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5c-1.8 1.2-4.2 1.9-6.9 1.9-5.8 0-10.7-3.9-12.4-9.2H4.8v5.1A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.6 27.1a12 12 0 0 1 0-6.2v-5.1H4.8a20 20 0 0 0 0 16.4l6.8-5.1Z"/><path fill="#EA4335" d="M24 12c3.1 0 5.9 1.1 8.1 3.2l6-6C34.1 5.5 29.5 4 24 4 15.6 4 8.3 8.8 4.8 15.8l6.8 5.1C13.3 15.9 18.2 12 24 12Z"/></svg>Continuar con Google</button>
 <small id="google-status">Comprobando la disponibilidad de Google…</small>
@@ -153,4 +153,4 @@ html[data-home-auth-embed="true"],html[data-home-auth-embed="true"] body{overflo
 <div class="access-methods"><button type="button" id="confirm-resend" class="secondary">Reenviar correo de confirmación</button><button type="button" id="confirm-login" class="access-primary">Iniciar sesión</button><button type="button" id="confirm-recover" class="secondary">Recuperar mi contraseña</button></div>
 </div>
 <p id="access-notice" role="status" aria-live="polite"></p>
-</dialog></main><script type="module">const boot=document.getElementById('access-boot');const timer=setTimeout(()=>{if(!boot.hidden)document.getElementById('access-boot-status').textContent='La conexión está tardando más de lo esperado. Puedes volver a intentar.';},8000);try{await import('./access-24.js?v=20261212-clean-access-24');boot.hidden=true;clearTimeout(timer);}catch(error){clearTimeout(timer);console.error(error);const access=document.getElementById('acceso');if(access.open)access.close();boot.hidden=false;document.getElementById('access-boot-status').textContent='No pudimos cargar el acceso. Comprueba tu conexión e inténtalo de nuevo.';if(window.parent!==window)window.parent.postMessage({channel:'muevete-home-auth',type:'ready',height:Math.max(180,boot.scrollHeight+24)},location.origin);}</script></body></html>
+</dialog></main><script type="module">const boot=document.getElementById('access-boot');const timer=setTimeout(()=>{if(!boot.hidden)document.getElementById('access-boot-status').textContent='La conexión está tardando más de lo esperado. Puedes volver a intentar.';},8000);try{await import('./access-24.js?v=20261216-discovery-2');boot.hidden=true;clearTimeout(timer);}catch(error){clearTimeout(timer);console.error(error);const access=document.getElementById('acceso');if(access.open)access.close();boot.hidden=false;document.getElementById('access-boot-status').textContent='No pudimos cargar el acceso. Comprueba tu conexión e inténtalo de nuevo.';if(window.parent!==window)window.parent.postMessage({channel:'muevete-home-auth',type:'ready',height:Math.max(180,boot.scrollHeight+24)},location.origin);}</script></body></html>

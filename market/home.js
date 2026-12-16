@@ -2,7 +2,7 @@ import {matchesCategory} from './categories.js?v=20261211-categories-8';
 import {cityAgendas} from './city-agendas.js';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js?v=20261216-discovery-1';
+import {eventCard} from './event-card.js?v=20261216-discovery-2';
 import {shareButton} from './share.js?v=1';
 import {copyPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';

@@ -265,6 +265,8 @@ async function enableGoogle() {
   const {external} = await settings.json();
   const phoneEnabled = external?.phone === true;
   phoneDeliveryReady = phoneEnabled;
+  $('phone-access').hidden=!phoneEnabled;
+  $('phone-divider').hidden=!phoneEnabled;
   // Enable phone controls only when the server exposes the phone provider.
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;

@@ -245,7 +245,7 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="buscar" hidden>
 <h1>Actividades en Caracas</h1>
-<form id="filters" hidden>
+<form id="filters">
 <label>Zona<select name="zona"></select></label>
 <label>Fecha<input name="dia" type="date"></label>
 <label>Categoría<select name="categoria"></select></label>
@@ -278,14 +278,14 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 <div id="access-start" hidden>
 <div id="access-choices">
 
-<form id="phone-access" class="access-form">
+<form id="phone-access" class="access-form" hidden>
 <label for="access-phone">Número de teléfono</label>
 <div class="access-phone-field"><span>VE +58</span><input id="access-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="412 123 4567" maxlength="20" required></div>
 <button type="submit" class="access-primary" value="whatsapp" id="phone-whatsapp" disabled>Recibir código por WhatsApp</button>
 <button type="submit" class="secondary" value="sms" id="phone-sms" disabled>Recibir código por SMS</button>
 <small id="phone-status" role="status">Comprobando la disponibilidad del acceso por teléfono…</small>
 </form>
-<p class="access-divider">o continúa con</p>
+<p class="access-divider" id="phone-divider" hidden>o continúa con</p>
 <div class="access-methods">
 <button id="google-login" type="button" class="secondary" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5c-1.8 1.2-4.2 1.9-6.9 1.9-5.8 0-10.7-3.9-12.4-9.2H4.8v5.1A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.6 27.1a12 12 0 0 1 0-6.2v-5.1H4.8a20 20 0 0 0 0 16.4l6.8-5.1Z"/><path fill="#EA4335" d="M24 12c3.1 0 5.9 1.1 8.1 3.2l6-6C34.1 5.5 29.5 4 24 4 15.6 4 8.3 8.8 4.8 15.8l6.8 5.1C13.3 15.9 18.2 12 24 12Z"/></svg>Continuar con Google</button>
 <small id="google-status">Comprobando la disponibilidad de Google…</small>
@@ -548,6 +548,6 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module">try{await import('./market.js?v=20261216-discovery-1');}catch(error){console.error(error);const notice=document.getElementById('notice');notice.textContent='No pudimos cargar esta página. Comprueba tu conexión.';const retry=document.createElement('a');retry.href='./access-24.html?intent=cuenta';retry.textContent=' Abrir acceso';notice.append(retry);notice.hidden=false;notice.style.display='block';}</script>
+<script type="module">try{await import('./market.js?v=20261216-discovery-2');}catch(error){console.error(error);const notice=document.getElementById('notice');notice.textContent='No pudimos cargar esta página. Comprueba tu conexión.';const retry=document.createElement('a');retry.href='./access-24.html?intent=cuenta';retry.textContent=' Abrir acceso';notice.append(retry);notice.hidden=false;notice.style.display='block';}</script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>

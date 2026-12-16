@@ -23,7 +23,7 @@ export function eventCard(event, href, available) {
   const body = node('div','agenda-body');
   const title = node('h3','',event.titulo);
   const free=event.precio!=null&&Number(event.precio)===0;
-  const label=free&&available!==0?'Ver detalles y reservar gratis':'Más información';
+  const label=free&&Number(available)>0?'Reservar gratis':'Más información';
   const link = node('a','agenda-action',label);
   link.href = href;
   link.setAttribute('aria-label',label+': '+event.titulo);

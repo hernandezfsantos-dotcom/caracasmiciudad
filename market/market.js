@@ -3,7 +3,7 @@ import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-reference-31';
 import {direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js?v=20261216-discovery-1';
+import {eventCard} from './event-card.js?v=20261216-discovery-2';
 import {shareButton} from './share.js?v=1';
 import {markPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
@@ -1451,6 +1451,8 @@ async function enableGoogle() {
   const {external} = await settings.json();
   const phoneEnabled = external?.phone === true;
   phoneDeliveryReady = phoneEnabled;
+  $('phone-access').hidden=!phoneEnabled;
+  $('phone-divider').hidden=!phoneEnabled;
   // Enable phone controls only when the server exposes the phone provider.
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
