@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Muévete.hoy",
+  "short_name": "Muévete.hoy",
+  "lang": "es-VE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#F2C94C",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "assets/muevete-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/sVyq4Ch9WswlN9NV11rT8sWNI.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
