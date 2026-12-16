@@ -22,9 +22,11 @@ export function eventCard(event, href, available) {
   if (event.categoria) cover.append(node('span','agenda-category',event.categoria));
   const body = node('div','agenda-body');
   const title = node('h3','',event.titulo);
-  const link = node('a','agenda-action','Ver detalles y reservar');
+  const free=event.precio!=null&&Number(event.precio)===0;
+  const label=free&&available!==0?'Ver detalles y reservar gratis':'Más información';
+  const link = node('a','agenda-action',label);
   link.href = href;
-  link.setAttribute('aria-label','Ver detalles y reservar: '+event.titulo);
+  link.setAttribute('aria-label',label+': '+event.titulo);
   body.append(node('p','agenda-date',date(event.fecha_inicio)),node('p','agenda-place',[event.direccion,event.zona,event.municipio && 'Municipio: '+event.municipio].filter(Boolean).join(' · ')),title);
   if (event.organizador) body.append(node('p','agenda-host',event.organizador));
   body.append(markPrice(node('strong','agenda-price',Number(event.precio)?money(event.precio,event.moneda):'Gratis'),event.precio,event.moneda));

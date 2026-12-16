@@ -2,12 +2,15 @@ import {matchesCategory} from './categories.js?v=20261211-categories-8';
 import {cityAgendas} from './city-agendas.js';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js?v=20261211-bcv-1';
+import {eventCard} from './event-card.js?v=20261216-discovery-1';
+import {shareButton} from './share.js?v=1';
 import {copyPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date} from './client.js';
 const form=document.getElementById('buscar-planes'),period=document.getElementById('periodo'),day=document.getElementById('dia');
 const favoriteToggle = document.getElementById('home-favorites');
+const nameSearch=document.getElementById('nombre-evento');
+let requestedPlan=new URLSearchParams(location.search).get('plan');
 const favoriteIds = readHomeFavorites();
 if (new URLSearchParams(location.search).get('favoritos') === '1') favoriteToggle.setAttribute('aria-pressed','true');
 
@@ -42,6 +45,12 @@ function openActivity(card, trigger, info) {
   const footer = crear('div', null, 'sheet-footer');
   const action = details.querySelector('.agenda-action,.free-plan-links a');
   if (action) footer.append(action);
+  const shared=new URL(location.pathname,location.origin);
+  shared.searchParams.set('ciudad',document.documentElement.dataset.mueveteCity||'caracas');
+  shared.searchParams.set('plan',card.dataset.planId);
+  shared.hash='eventos';
+  const shareUrl=card.dataset.planId.startsWith('anuncio:')?new URL('market/#actividad/'+card.dataset.planId.slice(8),location.href).href:shared.href;
+  const sharing=shareButton(heading.textContent,shareUrl);footer.append(sharing.button,sharing.status);
   viewerContent.replaceChildren(frame, footer);
   const cover = card.querySelector('figure,.agenda-cover');
   const showPhoto = () => {
@@ -180,7 +189,7 @@ const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
   for (const button of quickPeriods) button.setAttribute('aria-pressed', String(button.dataset.period === period.value));
   const all = document.getElementById('ver-todos-eventos');
-  const hasFilters = Boolean(document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
+  const hasFilters = Boolean(nameSearch.value.trim() || document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
   all?.setAttribute('aria-pressed', String(!hasFilters));
 };
 const startDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -235,7 +244,7 @@ document.getElementById("mv-view-all").addEventListener("click",()=>{showAllPlan
 function renderResults(plans, filtrado=false) {
   clearFeatured();
   if(!filtrado&&!showAllPlans&&plans.length>=5){
-    const featured=plans.splice(0,4);const featuredGrid=crear("div",null,"market-shelf-track");featuredGrid.tabIndex=0;featuredGrid.setAttribute("role","region");featuredGrid.setAttribute("aria-label","Eventos destacados");featuredGrid.style.setProperty("--columns",featured.length);featuredGrid.append(...featured.map(p=>p.card));featuredTrack.append(featuredGrid);featuredSection.hidden=false;
+    const featured=plans.slice(0,4);plans=plans.slice(4);const featuredGrid=crear("div",null,"market-shelf-track");featuredGrid.tabIndex=0;featuredGrid.setAttribute("role","region");featuredGrid.setAttribute("aria-label","Eventos destacados");featuredGrid.style.setProperty("--columns",featured.length);featuredGrid.append(...featured.map(p=>p.card));featuredTrack.append(featuredGrid);featuredSection.hidden=false;
   }
   if (!plans.length) { eventTrack.replaceChildren(); return; }
   const grid = crear('div', null, 'market-shelf-track');
@@ -266,7 +275,9 @@ async function buscar(desplazar=false){
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
-  const filtrado=!!(zona||categoria||period.value||soloGratis||soloFavoritos);
+  const query=limpio(nameSearch.value);
+  const matchesName=a=>!query||query.split(/\s+/).every(word=>limpio(a.titulo).includes(word));
+  const filtrado=!!(query||zona||categoria||period.value||soloGratis||soloFavoritos);
 
   const fechas=[];
   if(period.value==='hoy')fechas.push(startDate);
@@ -289,6 +300,7 @@ async function buscar(desplazar=false){
     const planes=[];
     for(const a of value(editoriales)){
       const id = 'editorial:' + (a.id ?? a.imagen);
+      if(!matchesName(a))continue;
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && !esEntradaLibre(a.etiqueta)) continue;
       if (!matchesCategory(categoria, a.categoria)) continue;
@@ -299,6 +311,7 @@ async function buscar(desplazar=false){
     }
     for(const a of value(anuncios)){
       const id = 'anuncio:' + a.id;
+      if(!matchesName(a))continue;
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && Number(a.precio) !== 0) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
@@ -307,6 +320,7 @@ async function buscar(desplazar=false){
     }
     for(const a of (externas.error ? [] : externas.data || [])){
       const id='externa:'+a.id;
+      if(!matchesName(a))continue;
       if(soloFavoritos&&!favoriteIds.has(id))continue;
       if(soloGratis&&a.modalidad!=='gratis')continue;
       if(!matchesCategory(categoria,a.categoria))continue;
@@ -347,8 +361,13 @@ async function buscar(desplazar=false){
       }catch{}
     }
     planes.sort((a,b)=>a.permanent===b.permanent?a.fecha.localeCompare(b.fecha):a.permanent?1:-1);
-    renderResults(planes,filtrado);
-    estado.textContent = planes.length ? (filtrado ? planes.length + (planes.length === 1 ? ' plan encontrado.' : ' planes encontrados.') : '') : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otra zona, fecha o categoría.';
+    renderResults(planes,filtrado||!!requestedPlan);
+    if(requestedPlan){
+      const chosen=planes.find(item=>item.id===requestedPlan);requestedPlan=null;
+      if(chosen){chosen.card.querySelector('.activity-toggle')?.click();}
+      else{estado.textContent='Este evento ya no está disponible en la agenda. Explora otros planes.';return;}
+    }
+    estado.textContent = planes.length ? (filtrado ? planes.length + (planes.length === 1 ? ' plan encontrado.' : ' planes encontrados.') : '') : soloFavoritos ? 'No hay favoritos que coincidan con estos filtros.' : 'No encontramos planes. Prueba con otro nombre, zona, fecha o categoría.';
 
     if(desplazar)(planes.length ? salida : estado).scrollIntoView({block:'start'});
   }catch{if(version===consulta)estado.textContent='No pudimos cargar los planes. Vuelve a intentarlo.';}
@@ -363,6 +382,7 @@ document.getElementById('ver-todos-eventos')?.addEventListener('click',()=>{
   favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); buscar(true);
 });
 form.addEventListener('change',()=>buscar());
+nameSearch.addEventListener('input',()=>{updateQuickFilters();});
 for (const button of quickPeriods) {
   button.addEventListener('click', () => {
     period.value = period.value === button.dataset.period ? '' : button.dataset.period;

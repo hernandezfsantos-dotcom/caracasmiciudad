@@ -3,7 +3,8 @@ import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-reference-31';
 import {direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js?v=20261211-bcv-1';
+import {eventCard} from './event-card.js?v=20261216-discovery-1';
+import {shareButton} from './share.js?v=1';
 import {markPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date,localTime} from './client.js';
@@ -51,6 +52,7 @@ let session, person, admin, categories = [], zones = [], edit, offset = 0, searc
 let next = '#cuenta', publicView = '#buscar', accessIntent = '';
 let accessMode = 'cliente', accessChoiceAllowed = true;
 let profileTarget = '';
+let reservationJustMade=false;
 const access = $('acceso');
 const accessEmail = $('login').elements.email;
 const accessForms = ['login', 'register', 'recover'];
@@ -315,6 +317,7 @@ function fichaEditorial(a) {
   cover.append(img,el('span',a.categoria,'agenda-category'));
   const body=el('div',null,'agenda-body'), details=el('details');
   details.append(el('summary','Más información'),el('p',a.descripcion),link('Consultar la fuente del evento',a.fuente));
+  const url=new URL('../',location.href);url.searchParams.set('ciudad','caracas');url.searchParams.set('plan','editorial:'+(a.id??a.imagen));url.hash='eventos';const sharing=shareButton(a.titulo,url.href);details.append(sharing.button,sharing.status);
   body.append(el('p',a.horario,'agenda-date'),el('p',direccionEditorial(a.lugar,zones),'agenda-place'),el('h3',a.titulo),el('strong',a.etiqueta,'agenda-price'),details);
   item.append(cover,body);
   return item;
@@ -393,6 +396,7 @@ async function detail(id,version) {
     el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
     el('p',date(a.fecha_inicio)+' · Hora de Caracas'),markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona'),el('p',n+' cupos disponibles'),
     el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),save);
+  const sharing=shareButton(a.titulo,new URL(location.pathname+'#actividad/'+id,location.origin).href);root.append(sharing.button,sharing.status);
   if (Number(a.precio)>0 || a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
   if (!session) {
     root.append(action('Entrar para reservar',()=>sign(activity(id),'reserve')));
@@ -406,8 +410,9 @@ async function detail(id,version) {
   submit(form,async({qty:count})=>{
     if (!session) return sign(activity(id),'reserve');
     if (!person) return editProfileFor(activity(id));
-    await get(db.rpc('pedir_reserva',{actividad:id,plazas:Number(count)}));
-    location.hash='#cuenta';notify('Consulta tu reserva en Mi espacio.');
+    const reservationId=await get(db.rpc('pedir_reserva',{actividad:id,plazas:Number(count)}));
+    if(!reservationId)throw new Error('No pudimos verificar la reserva. Consulta Mis reservas antes de intentarlo de nuevo.');
+    reservationJustMade=true;location.hash='#cuenta';notify('Consulta tu reserva gratuita en Mis reservas.');
   });
 }
 function editProfileFor(target) {
@@ -443,7 +448,7 @@ function booking(root,r,host) {
       ($('account-payment-'+r.id) || $('account-panel-pagos')).focus();
     }));
   }
-  if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)change('Cancelar','cancelada');
+  if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)actions.append(action('Cancelar reserva',async()=>{if(!window.confirm('¿Quieres cancelar esta reserva?'))return;await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:'cancelada'}));notify('Reserva cancelada.');await dashboard(routeVersion);}));
 }
 const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
 const customerTitles={reservas:'Mis reservas',entradas:'Mis entradas',historial:'Historial',pagos:'Mis pagos',favoritos:'Favoritos',perfil:'Mi perfil',alertas:'Notificaciones',seguridad:'Seguridad'};
@@ -817,6 +822,7 @@ async function dashboard(version) {
     if(initialAuthQuery.get('perfil')==='1'||initialAuthQuery.get('perfil')==='organizador')$('profile-details').open=true;
     if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
   }
+  else if (reservationJustMade) {reservationJustMade=false;selectAccountTab($('account-tab-reservas'));}
   else if (initialAuthQuery.get('notificaciones') === '1') customerTarget('alertas');
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   if(!$('cuenta').dataset.customerTab)selectAccountTab($('account-tab-resumen'));
