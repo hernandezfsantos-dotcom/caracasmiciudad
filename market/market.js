@@ -13,6 +13,8 @@ const initialAuthHash = new URLSearchParams(location.hash.slice(1));
 const initialAuthQuery = new URLSearchParams(location.search);
 const embeddedAccess = window.parent!==window && initialAuthQuery.get('embed')==='1';
 const officeReview = initialAuthQuery.get('office')==='1';
+const reviewId = x => typeof x==='string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x);
+let officeNoticeTimer;
 if(officeReview)document.documentElement.classList.add('office-review');
 function homeAuthMessage(type,payload={}) {
   if(embeddedAccess)window.parent.postMessage({channel:'muevete-home-auth',type,...payload},location.origin);
@@ -26,7 +28,7 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:admin|cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:admin(?:\/(?:pendentes|notificacoes|[a-f0-9-]{36}))?|cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -376,34 +378,55 @@ function renderActivityDetails(root,a,{photos,n,leading=[],trailing=[]}) {
     el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),...trailing);
 }
 const reviewFields='id,titulo,descripcion,organizador,categoria,municipio,zona,direccion,fecha_inicio,precio,moneda,imagenes,condiciones,estado,creado,cupos';
-async function showOfficeReview(version) {
+async function showOfficeNotices(version) {
+  const panel=$('moderation');
+  panel.classList.add('office-review-queue');
+  if (version!==routeVersion || !admin) return;
+  const refresh=async()=>{
+    if (version!==routeVersion || !admin) return;
+    if(document.visibilityState==='hidden')return;
+    try{
+      const listings=await get(db.from('anuncios').select('id,titulo,creado').eq('estado','pendiente').order('creado',{ascending:false}));
+      if (version!==routeVersion || !admin) return;
+      $('stats').textContent=listings.length===1?'1 anuncio pendiente':listings.length+' anuncios pendientes';
+      const notices=listings.filter(a=>reviewId(a.id)).map(a=>{
+        const item=el('article',null,'review-entry'),insideOffice=window.parent!==window;
+        const href=insideOffice?'https://my-ai-office-mnzn.onrender.com/anuncios-recebidos?anuncio='+encodeURIComponent(a.id):'#admin/'+encodeURIComponent(a.id);
+        const view=link('Ver anuncio',href);if(insideOffice)view.target='_top';
+        item.append(el('p','Anuncio pendiente de revisión'),el('h3',a.titulo),el('p',date(a.creado)),view);
+        return item;
+      });
+      panel.replaceChildren(action('Actualizar notificaciones',refresh),...(notices.length?notices:[el('p','No hay anuncios nuevos para revisar.')]));
+    }catch{if(version===routeVersion)panel.replaceChildren(el('p','No pudimos consultar los anuncios nuevos.'),action('Volver a intentar',refresh));}
+  };
+  await refresh();
+  if(version===routeVersion&&admin)officeNoticeTimer=setInterval(refresh,45000);
+}
+async function showOfficeReview(version,target='') {
   const panel=$('moderation');
   panel.classList.add('office-review-queue');
   panel.replaceChildren(el('p','Cargando anuncios enviados por organizadores…'));
-  const listings=await get(db.from('anuncios').select(reviewFields).eq('estado','pendiente').order('creado',{ascending:false}));
+  let pending=db.from('anuncios').select(reviewFields).eq('estado','pendiente');
+  if (target) pending=pending.eq('id',target);
+  const listings=await get(pending.order('creado',{ascending:false}));
   if(version!==routeVersion)return;
   $('stats').textContent=listings.length===1?'1 anuncio pendiente':listings.length+' anuncios pendientes';
-  panel.replaceChildren(action('Actualizar anuncios',()=>showOfficeReview(routeVersion)));
-  if(!listings.length)panel.append(el('p','No hay anuncios pendientes. Los envíos de los organizadores aparecerán aquí.'));
+  panel.replaceChildren(target?link('Ver todos los pendientes','#admin/pendentes','button secondary'):action('Actualizar anuncios',()=>showOfficeReview(routeVersion)));
+  if(!listings.length)panel.append(el('p',target?'Este anuncio ya no está pendiente de revisión.':'No hay anuncios pendientes. Los envíos de los organizadores aparecerán aquí.'));
   for(const a of listings){
     const row=el('article',null,'review-entry'),details=el('details'),summary=el('summary','Ver anuncio completo');
     row.append(el('h3',a.titulo),el('p',a.organizador||'Organizador de Muévete.hoy'));
     const body=el('div',null,'review-content'),controls=el('div',null,'review-actions');
     const status=el('p');status.setAttribute('role','status');
     let ready=false;
-    const confirmation=el('div',null,'review-confirmation');
-    confirmation.hidden=true;
-    const finalApprove=action('Confirmar publicación',async()=>{
+    const approve=action('Aprobar y publicar',async()=>{
       if(!ready||!details.open||!admin)return;
       const current=await get(db.from('anuncios').select(reviewFields).eq('id',a.id).eq('estado','pendiente').maybeSingle());
-      if(!current||JSON.stringify(current)!==JSON.stringify(a)){notify('El anuncio cambió. Revisa la versión actual antes de aprobar.');await showOfficeReview(routeVersion);return;}
+      if(!current||JSON.stringify(current)!==JSON.stringify(a)){notify('El anuncio cambió. Revisa la versión actual antes de aprobar.');await showOfficeReview(routeVersion,target);return;}
       await get(db.rpc('moderar_anuncio',{actividad:a.id,nuevo:'publicado',razon:''}));
-      notify('Anuncio aprobado y publicado.');await showOfficeReview(routeVersion);
+      notify('Anuncio aprobado y publicado.');await showOfficeReview(routeVersion,target);
     });
-    const approve=action('Aprobar',()=>{confirmation.hidden=false;finalApprove.focus();});
-    const cancel=action('Cancelar',()=>{confirmation.hidden=true;approve.focus();});
-    confirmation.append(el('p','¿Publicar este anuncio en la agenda real de Muévete.hoy?'),finalApprove,cancel);
-    controls.append(approve,confirmation);
+    controls.append(approve,el('p','Al pulsar este botón, el anuncio se publica en la agenda real.'));
     controls.hidden=true;
     details.append(summary,body,status,controls);row.append(details);panel.append(row);
     let begun=false;
@@ -425,7 +448,8 @@ async function showOfficeReview(version) {
         ready=true;controls.hidden=false;status.textContent='';
       }catch{begun=false;status.textContent='No pudimos cargar la vista completa o sus fotos. Actualiza los anuncios para volver a intentar.';}
     }
-    details.addEventListener('toggle',()=>{if(details.open)void open();else confirmation.hidden=true;});
+    details.addEventListener('toggle',()=>{if(details.open)void open();});
+    if(target&&a.id===target){details.open=true;void open();}
   }
 }
 async function detail(id,version) {
@@ -1421,9 +1445,12 @@ function editorAgenda(root, evento = {}) {
   });
   root.append(panel);
 }
-async function administration(version) {
+async function administration(version,id='') {
   if(!admin)throw Error('Acceso restringido.');
-  if(officeReview)return showOfficeReview(version);
+  if(id==='notificacoes'||id==='pendentes'||reviewId(id)||officeReview){
+    document.documentElement.classList.add('office-review');
+    return id==='notificacoes'?showOfficeNotices(version):showOfficeReview(version,reviewId(id)?id:'');
+  }
   void loadAdminCommercial(version);
   const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
   if(version!==routeVersion)return;
@@ -1616,6 +1643,7 @@ function defaults() {
   if(search.has('zona')){const zone=search.get('zona'),found=[...f.zona.options].find(x=>normalize(x.value)===normalize(zone));if(found)f.zona.value=found.value;else f.q.value=[f.q.value,zone].filter(Boolean).join(' ');}
 }
 async function route() {
+  clearInterval(officeNoticeTimer);
   const version=++routeVersion;
   const menuToggle=document.querySelector('header .mv-menu-toggle[aria-expanded="true"]');
   if(menuToggle)menuToggle.click();
@@ -1652,7 +1680,7 @@ async function route() {
   else if(view==='cuenta')await dashboard(version);
   else if(view==='organizador')await organizerDashboard(id,version);
   else if(view==='publicar')await publish(id,version);
-  else if(view==='admin')await administration(version);
+  else if(view==='admin')await administration(version,id||'');
 }
 let recovering=false;
 let initialized=false;
