@@ -12,6 +12,8 @@ import {db,value,money,date,localTime} from './client.js';
 const initialAuthHash = new URLSearchParams(location.hash.slice(1));
 const initialAuthQuery = new URLSearchParams(location.search);
 const embeddedAccess = window.parent!==window && initialAuthQuery.get('embed')==='1';
+const officeReview = initialAuthQuery.get('office')==='1';
+if(officeReview)document.documentElement.classList.add('office-review');
 function homeAuthMessage(type,payload={}) {
   if(embeddedAccess)window.parent.postMessage({channel:'muevete-home-auth',type,...payload},location.origin);
 }
@@ -24,7 +26,7 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:admin|cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -367,6 +369,65 @@ $('more').onclick = async () => {
   $('more').disabled = true;
   try { await search(false); } catch(e) { feedback(e); } finally { $('more').disabled = false; }
 };
+function renderActivityDetails(root,a,{photos,n,leading=[],trailing=[]}) {
+  root.replaceChildren(...leading,el('h1',a.titulo),photos,el('p',a.descripcion),
+    el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
+    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona'),el('p',n+' cupos disponibles'),
+    el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),...trailing);
+}
+const reviewFields='id,titulo,descripcion,organizador,categoria,municipio,zona,direccion,fecha_inicio,precio,moneda,imagenes,condiciones,estado,creado,cupos';
+async function showOfficeReview(version) {
+  const panel=$('moderation');
+  panel.classList.add('office-review-queue');
+  panel.replaceChildren(el('p','Cargando anuncios enviados por organizadores…'));
+  const listings=await get(db.from('anuncios').select(reviewFields).eq('estado','pendiente').order('creado',{ascending:false}));
+  if(version!==routeVersion)return;
+  $('stats').textContent=listings.length===1?'1 anuncio pendiente':listings.length+' anuncios pendientes';
+  panel.replaceChildren(action('Actualizar anuncios',()=>showOfficeReview(routeVersion)));
+  if(!listings.length)panel.append(el('p','No hay anuncios pendientes. Los envíos de los organizadores aparecerán aquí.'));
+  for(const a of listings){
+    const row=el('article',null,'review-entry'),details=el('details'),summary=el('summary','Ver anuncio completo');
+    row.append(el('h3',a.titulo),el('p',a.organizador||'Organizador de Muévete.hoy'));
+    const body=el('div',null,'review-content'),controls=el('div',null,'review-actions');
+    const status=el('p');status.setAttribute('role','status');
+    let ready=false;
+    const confirmation=el('div',null,'review-confirmation');
+    confirmation.hidden=true;
+    const finalApprove=action('Confirmar publicación',async()=>{
+      if(!ready||!details.open||!admin)return;
+      const current=await get(db.from('anuncios').select(reviewFields).eq('id',a.id).eq('estado','pendiente').maybeSingle());
+      if(!current||JSON.stringify(current)!==JSON.stringify(a)){notify('El anuncio cambió. Revisa la versión actual antes de aprobar.');await showOfficeReview(routeVersion);return;}
+      await get(db.rpc('moderar_anuncio',{actividad:a.id,nuevo:'publicado',razon:''}));
+      notify('Anuncio aprobado y publicado.');await showOfficeReview(routeVersion);
+    });
+    const approve=action('Aprobar',()=>{confirmation.hidden=false;finalApprove.focus();});
+    const cancel=action('Cancelar',()=>{confirmation.hidden=true;approve.focus();});
+    confirmation.append(el('p','¿Publicar este anuncio en la agenda real de Muévete.hoy?'),finalApprove,cancel);
+    controls.append(approve,confirmation);
+    controls.hidden=true;
+    details.append(summary,body,status,controls);row.append(details);panel.append(row);
+    let begun=false;
+    async function open(){
+      if(begun||!details.open)return;
+      begun=true;status.textContent='Cargando fotos y datos del anuncio…';
+      try{
+        const photos=el('div',null,'photos');
+        const availability=await get(db.rpc('cupos_disponibles',{ids:[a.id]}));
+        for(const path of (a.imagenes||[])){
+          const {signedUrl}=await get(db.storage.from('anuncios').createSignedUrl(path,300));
+          if(!signedUrl)throw Error('No pudimos obtener una foto.');
+          const image=el('img');image.alt='Foto del anuncio';
+          const loaded=new Promise((ok,fail)=>{image.onload=ok;image.onerror=fail;});
+          image.src=signedUrl;photos.append(image);await loaded;
+        }
+        if(!photos.children.length)throw Error('Este anuncio no tiene foto.');
+        renderActivityDetails(body,a,{photos,n:availability[0]?.libres??a.cupos??0});
+        ready=true;controls.hidden=false;status.textContent='';
+      }catch{begun=false;status.textContent='No pudimos cargar la vista completa o sus fotos. Actualiza los anuncios para volver a intentar.';}
+    }
+    details.addEventListener('toggle',()=>{if(details.open)void open();else confirmation.hidden=true;});
+  }
+}
 async function detail(id,version) {
   const root = $('actividad');
   root.replaceChildren(el('p','Cargando actividad…'));
@@ -392,10 +453,7 @@ async function detail(id,version) {
     } else await get(db.from('favoritos').insert({usuario_id:session.user.id,anuncio_id:id}));
     await detail(id,routeVersion);
   });
-  root.replaceChildren(link('Volver a experiencias','#buscar',''),el('h1',a.titulo),photos,el('p',a.descripcion),
-    el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
-    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona'),el('p',n+' cupos disponibles'),
-    el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),save);
+  renderActivityDetails(root,a,{photos,n,leading:[link('Volver a experiencias','#buscar','')],trailing:[save]});
   const sharing=shareButton(a.titulo,new URL(location.pathname+'#actividad/'+id,location.origin).href);root.append(sharing.button,sharing.status);
   if (Number(a.precio)>0 || a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
   if (!session) {
@@ -1365,6 +1423,7 @@ function editorAgenda(root, evento = {}) {
 }
 async function administration(version) {
   if(!admin)throw Error('Acceso restringido.');
+  if(officeReview)return showOfficeReview(version);
   void loadAdminCommercial(version);
   const [data,listings]=await Promise.all([get(db.rpc('panel_administrativo')),get(db.from('anuncios').select('*').order('creado',{ascending:false}))]);
   if(version!==routeVersion)return;
