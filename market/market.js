@@ -28,7 +28,7 @@ const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.g
 const authErrorMessage = code => ['otp_expired','flow_state_expired','flow_state_not_found'].includes(code)
   ? 'Este enlace ha caducado o ya fue utilizado. Solicita un nuevo correo desde el acceso a tu cuenta.'
   : 'No se pudo completar el acceso. Inténtalo de nuevo o solicita un nuevo enlace.';
-const validReturn = value => typeof value === 'string' && /^#(?:admin(?:\/(?:pendentes|notificacoes|[a-f0-9-]{36}))?|cuenta|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
+const validReturn = value => typeof value === 'string' && /^#(?:admin(?:\/(?:pendentes|notificacoes|[a-f0-9-]{36}))?|cuenta(?:\/(?:resumen|reservas|entradas|historial|pagos|favoritos|perfil|alertas|seguridad))?|organizador(?:\/(?:resumen|eventos|reservas|ingresos|estadisticas|promociones|planes|publicidad|solicitudes))?|publicar(?:\/(?:nuevo|[a-f0-9-]{36}))?|actividad\/[a-f0-9-]{36})$/i.test(value);
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
@@ -889,7 +889,7 @@ function renderCustomerOverview(bookings,user){
  }
 }
 
-async function dashboard(version) {
+async function dashboard(version, requestedView) {
   if(!session)return sign('#cuenta');
   const user=session.user.id;
   customerIdentity();
@@ -905,6 +905,7 @@ async function dashboard(version) {
     if(initialAuthQuery.get('perfil')==='organizador'&&(!person||person.tipo==='cliente')){profile.elements.tipo.value='particular';profile.elements.tipo.onchange();}
   }
   else if (reservationJustMade) {reservationJustMade=false;selectAccountTab($('account-tab-reservas'));}
+  else if (requestedView && Object.hasOwn(customerTitles,requestedView)) customerTarget(requestedView);
   else if (initialAuthQuery.get('notificaciones') === '1') customerTarget('alertas');
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   if(!$('cuenta').dataset.customerTab)selectAccountTab($('account-tab-resumen'));
@@ -1677,7 +1678,7 @@ async function route() {
   if(view==='organizador')workspaceLink?.setAttribute('aria-current','page');else workspaceLink?.removeAttribute('aria-current');
   if(view==='buscar')await search();
   else if(view==='actividad')await detail(id||'',version);
-  else if(view==='cuenta')await dashboard(version);
+  else if(view==='cuenta')await dashboard(version,id);
   else if(view==='organizador')await organizerDashboard(id,version);
   else if(view==='publicar')await publish(id,version);
   else if(view==='admin')await administration(version,id||'');
