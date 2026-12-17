@@ -1152,10 +1152,17 @@ let listingStep = 0;
 let stagedPhotos = [];
 let posterCover = null;
 let openedDraft = null;
+const fluxEnabled=document.querySelector('meta[name="muevete-image-flux"]')?.content==='enabled';
+const generateBackground=fluxEnabled?async category=>{
+ const {data,error}=await db.functions.invoke('muevete-image',{body:{category}});
+ if(error){let message='La ilustración no está disponible. Puedes usar una plantilla.';try{message=(await error.context?.json())?.error||message;}catch{}throw Error(message);}
+ if(!data?.image)throw Error('No se pudo crear la ilustración.');
+ return new File([Uint8Array.from(atob(data.image),c=>c.charCodeAt(0))],'ilustracion-ia.jpg',{type:'image/jpeg'});
+}:null;
 const poster = attachPoster(listing,selection=>{
   posterCover = selection;
   updatePhotoRequirement();
-});
+},generateBackground);
 
 /* Live listing preview: no extra database writes, only local form values and existing media. */
 const listingPreview=$('listing-preview');
@@ -1368,7 +1375,7 @@ async function publish(id,version) {
     const response = await fetch(signedUrl);
     if (!response.ok) throw Error('Foto no disponible.');
     return response.blob();
-  }, posterCover?.theme);
+  }, posterCover?.theme,posterCover?.generated);
   updatePhotoRequirement();
   const savedStep=Number.isInteger(matchingDraft?.step)&&matchingDraft.step>=0&&matchingDraft.step<listingSteps.length?matchingDraft.step:0;
   listingStepTo(savedStep>0&&(!listing.elements.fecha.value||!listing.elements.direccion.value)?0:savedStep);

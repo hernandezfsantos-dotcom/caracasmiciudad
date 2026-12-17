@@ -48,12 +48,12 @@ export async function prepareUploadedCover(photo) {
   } finally { image.close(); }
 }
 
-export function attachPoster(form, apply) {
+export function attachPoster(form, apply, generateBackground) {
   const $ = id => document.getElementById(id);
   const dialog = $('poster-dialog'), canvas = $('poster-canvas'), input = $('poster-photo');
   const status = $('poster-status'), use = $('poster-apply'), download = $('poster-download');
   const formats = [...dialog.querySelectorAll('[data-poster-format]')];
-  let bitmap, sourcePhoto, theme, format = 'cover', version = 0;
+  let bitmap, sourcePhoto, generated = false, theme, format = 'cover', version = 0;
   const themes = [...dialog.querySelectorAll('[data-poster-theme]')];
   const palettes = {festival:['#332052','#a9325a','#ffcb05'],noche:['#102036','#245f79','#60dfcd'],taller:['#3b231d','#a0482a','#ffce82']};
   function selectTheme(value) {
@@ -61,7 +61,7 @@ export function attachPoster(form, apply) {
     for (const option of themes) option.setAttribute('aria-pressed',String(option.dataset.posterTheme === theme));
   }
   let fallbackSource, lastFormPhoto;
-  function draw(canvas,bitmap,format,{title,start},style) {
+  function draw(canvas,bitmap,format,{title,start},style,ai = false) {
     canvas.width = format === 'cover' ? cardCover.width : 1080;
     canvas.height = format === 'cover' ? cardCover.height : format === 'square' ? 1080 : 1920;
     const context = canvas.getContext('2d');
@@ -118,19 +118,21 @@ export function attachPoster(form, apply) {
     context.fillRect(64,height-92,8,36);
     context.fillStyle = 'white';
     context.fillText('Muévete.hoy',86,height-60,width-150);
+    if(ai){ context.font='24px sans-serif'; context.fillText('Ilustración generada con IA',86,56,width-150); }
   }
   function paint() {
     if (!bitmap && !theme) return;
     const date = form.elements.fecha.value;
     const start = date ? new Date(date+':00-04:00') : null;
-    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start},theme);
+    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start},theme,generated);
     canvas.hidden = false;
     use.disabled = download.disabled = false;
     status.textContent = form.elements.fecha.value ? '' : 'La fecha se añadirá al cartel cuando completes el formulario.';
   }
-  async function load(source) {
+  async function load(source, ai = false) {
     const turn = ++version;
     use.disabled = download.disabled = true;
+    generated = false;
     bitmap?.close();
     bitmap = null;
     sourcePhoto = null;
@@ -153,12 +155,13 @@ export function attachPoster(form, apply) {
       bitmap?.close();
       bitmap = image;
       sourcePhoto = photo;
+      generated = ai;
       paint();
-    } catch {
+    } catch (error) {
       if (turn !== version) return;
       bitmap?.close();
       bitmap = null;
-      status.textContent = 'No pudimos abrir la foto. Selecciona una imagen JPG, PNG o WebP.';
+      status.textContent = ai ? error.message || 'No se pudo crear la ilustración.' : 'No pudimos abrir la foto. Selecciona una imagen JPG, PNG o WebP.';
     }
   }
   $('open-poster').onclick = () => {
@@ -168,9 +171,19 @@ export function attachPoster(form, apply) {
       lastFormPhoto = photo;
       void load(photo);
     } else if (bitmap || theme) paint();
-    else if (fallbackSource) void load(fallbackSource());
+    else if (fallbackSource) void load(fallbackSource(),generated);
 
   };
+  const ai = $('poster-ai');
+  if(generateBackground){
+    ai.disabled=false;
+    ai.onclick=async()=>{
+      ai.disabled=true;
+      const task=load(generateBackground(form.elements.categoria.value),true);
+      status.textContent='Creando una ilustración…';
+      try{await task;}finally{ai.disabled=false;}
+    };
+  }
   $('poster-close').onclick = () => dialog.close();
   input.onchange = () => {
     const [photo] = input.files;
@@ -199,7 +212,7 @@ export function attachPoster(form, apply) {
   }
   use.onclick = () => {
     if (!sourcePhoto && !theme) return;
-    apply(theme ? {theme} : {photo:sourcePhoto});
+    apply(theme ? {theme} : {photo:sourcePhoto,generated});
     dialog.close();
   };
   download.onclick = () => finish(file => {
@@ -209,7 +222,8 @@ export function attachPoster(form, apply) {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  function reset(existing,existingTheme) {
+  function reset(existing,existingTheme,existingGenerated=false) {
+    generated=existingGenerated;
     version++;
     fallbackSource = existing;
     lastFormPhoto = null;
@@ -224,12 +238,12 @@ export function attachPoster(form, apply) {
     status.textContent = 'Sube una foto o elige una plantilla sin foto.';
     selectTheme(existingTheme);
   }
-  async function renderCover({photo,theme:style},details) {
+  async function renderCover({photo,theme:style,generated:ai},details) {
     const image = photo ? await createImageBitmap(photo) : null;
     if (!image && !Object.hasOwn(palettes,style)) throw Error('Selecciona una portada válida.');
     try {
       const target = document.createElement('canvas');
-      draw(target,image,'cover',details,style);
+      draw(target,image,'cover',details,style,ai);
       return await jpegFile(target,'portada-muevete.jpg');
     } finally { image?.close(); }
   }
