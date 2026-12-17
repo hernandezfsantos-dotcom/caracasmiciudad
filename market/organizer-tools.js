@@ -53,16 +53,43 @@ export function attachPoster(form, apply) {
   const dialog = $('poster-dialog'), canvas = $('poster-canvas'), input = $('poster-photo');
   const status = $('poster-status'), use = $('poster-apply'), download = $('poster-download');
   const formats = [...dialog.querySelectorAll('[data-poster-format]')];
-  let bitmap, sourcePhoto, format = 'cover', version = 0;
+  let bitmap, sourcePhoto, theme, format = 'cover', version = 0;
+  const themes = [...dialog.querySelectorAll('[data-poster-theme]')];
+  const palettes = {festival:['#332052','#a9325a','#ffcb05'],noche:['#102036','#245f79','#60dfcd'],taller:['#3b231d','#a0482a','#ffce82']};
+  function selectTheme(value) {
+    theme = Object.hasOwn(palettes,value) ? value : null;
+    for (const option of themes) option.setAttribute('aria-pressed',String(option.dataset.posterTheme === theme));
+  }
   let fallbackSource, lastFormPhoto;
-  function draw(canvas,bitmap,format,{title,start}) {
+  function draw(canvas,bitmap,format,{title,start},style) {
     canvas.width = format === 'cover' ? cardCover.width : 1080;
     canvas.height = format === 'cover' ? cardCover.height : format === 'square' ? 1080 : 1920;
     const context = canvas.getContext('2d');
     const {width, height} = canvas;
-    const scale = Math.max(width / bitmap.width, height / bitmap.height);
-    const w = bitmap.width * scale, h = bitmap.height * scale;
-    context.drawImage(bitmap, (width-w)/2, (height-h)/2, w, h);
+    if (bitmap) {
+      const scale = Math.max(width / bitmap.width, height / bitmap.height);
+      const w = bitmap.width * scale, h = bitmap.height * scale;
+      context.drawImage(bitmap, (width-w)/2, (height-h)/2, w, h);
+    } else {
+      const [dark,light,accent] = palettes[style];
+      const background = context.createLinearGradient(0,0,width,height*.75);
+      background.addColorStop(0,dark);
+      background.addColorStop(1,light);
+      context.fillStyle = background;
+      context.fillRect(0,0,width,height);
+      context.globalAlpha = .25;
+      context.fillStyle = accent;
+      context.beginPath();
+      context.arc(width*.78,height*.25,width*.24,0,Math.PI*2);
+      context.fill();
+      context.globalAlpha = 1;
+      context.strokeStyle = accent;
+      context.lineWidth = 6;
+      context.beginPath();
+      context.moveTo(68,86);
+      context.lineTo(width*.35,86);
+      context.stroke();
+    }
     const gradient = context.createLinearGradient(0,height*.4,0,height);
     gradient.addColorStop(0,'transparent');
     gradient.addColorStop(1,'#111');
@@ -93,10 +120,10 @@ export function attachPoster(form, apply) {
     context.fillText('Muévete.hoy',86,height-60,width-150);
   }
   function paint() {
-    if (!bitmap) return;
+    if (!bitmap && !theme) return;
     const date = form.elements.fecha.value;
     const start = date ? new Date(date+':00-04:00') : null;
-    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start});
+    draw(canvas,bitmap,format,{title:form.elements.titulo.value,start},theme);
     canvas.hidden = false;
     use.disabled = download.disabled = false;
     status.textContent = form.elements.fecha.value ? '' : 'La fecha se añadirá al cartel cuando completes el formulario.';
@@ -107,13 +134,14 @@ export function attachPoster(form, apply) {
     bitmap?.close();
     bitmap = null;
     sourcePhoto = null;
+    selectTheme(null);
     canvas.hidden = true;
     status.textContent = 'Preparando el cartel…';
     try {
       const photo = await source;
       if (turn !== version) return;
       if (!photo) {
-        status.textContent = 'Selecciona una foto para crear el cartel.';
+        status.textContent = 'Sube una foto o elige una plantilla sin foto.';
         return;
       }
       if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 5242880) {
@@ -139,7 +167,7 @@ export function attachPoster(form, apply) {
     if (photo && photo !== lastFormPhoto) {
       lastFormPhoto = photo;
       void load(photo);
-    } else if (bitmap) paint();
+    } else if (bitmap || theme) paint();
     else if (fallbackSource) void load(fallbackSource());
 
   };
@@ -150,6 +178,14 @@ export function attachPoster(form, apply) {
     input.value = '';
     void load(photo);
   };
+  for (const option of themes) option.onclick = () => {
+    version++;
+    bitmap?.close();
+    bitmap = null;
+    sourcePhoto = null;
+    selectTheme(option.dataset.posterTheme);
+    paint();
+  };
   for (const button of formats) button.onclick = () => {
     format = button.dataset.posterFormat;
     for (const option of formats) option.setAttribute('aria-pressed',String(option === button));
@@ -159,11 +195,11 @@ export function attachPoster(form, apply) {
     use.disabled = download.disabled = true;
     try { await callback(await jpegFile(canvas,'cartel-muevete.jpg')); }
     catch (error) { status.textContent = error.message; }
-    finally { use.disabled = download.disabled = !bitmap; }
+    finally { use.disabled = download.disabled = !bitmap && !theme; }
   }
   use.onclick = () => {
-    if (!sourcePhoto) return;
-    apply({photo:sourcePhoto});
+    if (!sourcePhoto && !theme) return;
+    apply(theme ? {theme} : {photo:sourcePhoto});
     dialog.close();
   };
   download.onclick = () => finish(file => {
@@ -173,7 +209,7 @@ export function attachPoster(form, apply) {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  function reset(existing) {
+  function reset(existing,existingTheme) {
     version++;
     fallbackSource = existing;
     lastFormPhoto = null;
@@ -185,15 +221,17 @@ export function attachPoster(form, apply) {
     input.value = '';
     use.disabled = download.disabled = true;
     canvas.hidden = true;
-    status.textContent = 'Selecciona una foto para crear el cartel.';
+    status.textContent = 'Sube una foto o elige una plantilla sin foto.';
+    selectTheme(existingTheme);
   }
-  async function renderCover({photo},details) {
-    const image = await createImageBitmap(photo);
+  async function renderCover({photo,theme:style},details) {
+    const image = photo ? await createImageBitmap(photo) : null;
+    if (!image && !Object.hasOwn(palettes,style)) throw Error('Selecciona una portada válida.');
     try {
       const target = document.createElement('canvas');
-      draw(target,image,'cover',details);
+      draw(target,image,'cover',details,style);
       return await jpegFile(target,'portada-muevete.jpg');
-    } finally { image.close(); }
+    } finally { image?.close(); }
   }
   return {reset,renderCover};
 }

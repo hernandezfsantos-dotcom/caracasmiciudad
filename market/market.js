@@ -1,7 +1,7 @@
 import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
-import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261217-free-1';
+import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261217-form-cartaz-1';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261217-form-cartaz-1';
 import {attachTicket,attachValidator} from './tickets.js?v=1';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js?v=20261216-discovery-2';
@@ -1244,7 +1244,7 @@ function validateListingStep(index) {
   if (!invalid && !badDate) return true;
   listingStepTo(index);
   if (invalid) {
-    if(invalid===listing.elements.fotos&&listingPreview){$('listing-upload-preview').focus();notify('Añade una foto de portada antes de continuar.');}
+    if(invalid===listing.elements.fotos&&listingPreview){$('listing-upload-preview').focus();notify('Añade una foto o crea un afiche para la portada.');}
     else{invalid.focus();invalid.reportValidity();}
   }
   else {
@@ -1272,7 +1272,7 @@ $('remove-poster').onclick = () => {
   $('open-poster').focus();
 };
 listing.elements.fotos.addEventListener('change',()=>{
-  if (listing.elements.fotos.files.length) stagedPhotos = [];
+  if (listing.elements.fotos.files.length) { stagedPhotos = []; posterCover = null; }
   updatePhotoRequirement();
 });
 const sameDraft = (current, opened) => !!(current && opened && (
@@ -1368,7 +1368,7 @@ async function publish(id,version) {
     const response = await fetch(signedUrl);
     if (!response.ok) throw Error('Foto no disponible.');
     return response.blob();
-  });
+  }, posterCover?.theme);
   updatePhotoRequirement();
   const savedStep=Number.isInteger(matchingDraft?.step)&&matchingDraft.step>=0&&matchingDraft.step<listingSteps.length?matchingDraft.step:0;
   listingStepTo(savedStep>0&&(!listing.elements.fecha.value||!listing.elements.direccion.value)?0:savedStep);

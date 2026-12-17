@@ -23,7 +23,7 @@ function words(d){return [...new Set([d.categoria,d.zona,d.municipio,d.gratis===
 function promotion(d,url=''){let date='';try{date=dateText(d.fecha_inicio||d.fecha&&d.fecha+':00-04:00')}catch{};return [clean(d.titulo),clean(d.descripcion),date&&'Fecha: '+date,[d.direccion,d.zona,d.municipio].filter(Boolean).join(', '),d.gratis||d.precio!==''&&d.precio!=null&&Number(d.precio)===0?'Entrada gratuita':Number(d.precio)>0?'Precio: '+d.precio+' '+d.moneda:'',url&&'Más información: '+url].filter(Boolean).join('\n\n')}
 async function copy(text){if(!navigator.clipboard)throw Error('Selecciona el texto y cópialo manualmente.');await navigator.clipboard.writeText(text)}
 export function attachAssistant(form,db){
- const p=node('section',null,'imp-panel listing-help-panel');const heading=node('h3');heading.innerHTML='<span aria-hidden="true" style="color:#9c7100;font-size:1.3em">✦</span> Mejora tu anuncio';p.append(heading);
+ const p=node('section',null,'imp-panel listing-help-panel');const heading=node('h3');heading.innerHTML='<span aria-hidden="true" style="color:#9c7100;font-size:1.3em">✦</span> Elige el texto de tu anuncio';p.append(heading);
  const score=node('h3'),bar=node('progress'),list=node('ul'),status=node('p');bar.max=100;bar.setAttribute('aria-label','Calidad del anuncio');status.setAttribute('role','status');
  const info=node('p','La puntuación evalúa la información disponible. No garantiza ventas ni posiciones en Google. Las recomendaciones son opcionales.');
  const actions=node('div',null,'imp-actions'),review=node('div');review.hidden=true;

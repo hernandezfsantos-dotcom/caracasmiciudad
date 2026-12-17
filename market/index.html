@@ -492,7 +492,7 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
     </div>
     <div class="agenda-body"><h3 id="listing-preview-title">Nombre de tu evento</h3><span class="agenda-category" id="listing-preview-category">Categoría</span><p class="agenda-date" id="listing-preview-date">Fecha y hora</p><p class="agenda-place" id="listing-preview-place">Lugar del evento</p><div class="listing-preview-meta"><strong class="agenda-price" id="listing-preview-price">Gratis</strong><small id="listing-preview-capacity">Cupos por definir</small></div></div>
   </article>
-  <div class="listing-photo-actions"><button type="button" class="secondary" id="open-poster"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-5 4 4 4-5 4 5"/></svg> Crear afiche</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar afiche de portada</button><small id="listing-preview-photo-count" aria-live="polite">JPG, PNG o WebP · hasta 5 MB por foto</small><small id="poster-cover-message" class="cover-message" role="status"></small><small id="listing-ai-cover-note" class="listing-ai-pending">La generación de imágenes con IA requiere un plan de pago. Usa tu foto o crea un afiche gratis.</small></div>
+  <div class="listing-photo-actions"><button type="button" class="secondary" id="open-poster"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-5 4 4 4-5 4 5"/></svg> Crear afiche con o sin foto</button><button type="button" class="secondary" id="remove-poster" hidden>Quitar afiche de portada</button><small id="listing-preview-photo-count" aria-live="polite">JPG, PNG o WebP · hasta 5 MB por foto</small><small id="poster-cover-message" class="cover-message" role="status"></small><small id="listing-ai-cover-note" class="listing-ai-pending">Usa una foto o elige una plantilla gratuita sin foto. La generación de imágenes con IA todavía no está conectada.</small></div>
 </aside>
 <div id="listing-improve" class="full"></div>
 <fieldset hidden><legend>Ubicación y contacto</legend>
@@ -523,7 +523,7 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 <input id="poster-photo" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
 <button class="secondary" type="button" id="poster-ai" aria-describedby="poster-ai-status" disabled>Generar fondo con IA</button>
 </div>
-<p id="poster-ai-status"><small>La generación con IA todavía no está disponible.</small></p>
+<p id="poster-ai-status"><small>¿No tienes foto? Elige un diseño gratuito sin IA.</small></p><div class="poster-options" role="group" aria-label="Plantillas sin foto"><button type="button" class="secondary" data-poster-theme="festival" aria-pressed="false">Festival</button><button type="button" class="secondary" data-poster-theme="noche" aria-pressed="false">Noche</button><button type="button" class="secondary" data-poster-theme="taller" aria-pressed="false">Taller</button></div>
 <div class="poster-options poster-formats" role="group" aria-label="Vista previa y formatos de descarga">
 <button type="button" class="secondary" data-poster-format="cover" aria-pressed="true">Portada</button>
 <button type="button" class="secondary" data-poster-format="square" aria-pressed="false">Cuadrado</button>
@@ -531,7 +531,7 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 </div>
 <p class="poster-format-help"><small>La portada se ajusta al formato de los eventos. Cuadrado e Historia son formatos para descargar.</small></p>
 <canvas id="poster-canvas" hidden aria-label="Vista previa del afiche"></canvas>
-<p id="poster-status" role="status">Selecciona una foto para crear el afiche.</p>
+<p id="poster-status" role="status">Sube una foto o elige una plantilla sin foto.</p>
 <div class="poster-options">
 <button type="button" class="primary-yellow" id="poster-apply" disabled>Usar en mi anuncio</button>
 <button type="button" class="secondary" id="poster-download" disabled>Descargar imagen</button>
@@ -548,6 +548,6 @@ body:has(#cuenta:not([hidden]))>main,body[data-organizer-workspace="true"]>main{
 </details><details><summary>Historial de moderación</summary><div id="audit"></div></details></section>
 </main>
 <footer><a href="../">Muévete.hoy</a></footer>
-<script type="module">try{await import('./market.js?v=20261217-free-1');}catch(error){console.error(error);const notice=document.getElementById('notice');notice.textContent='No pudimos cargar esta página. Comprueba tu conexión.';const retry=document.createElement('a');retry.href='./access-24.html?intent=cuenta';retry.textContent=' Abrir acceso';notice.append(retry);notice.hidden=false;notice.style.display='block';}</script>
+<script type="module">try{await import('./market.js?v=20261217-form-cartaz-1');}catch(error){console.error(error);const notice=document.getElementById('notice');notice.textContent='No pudimos cargar esta página. Comprueba tu conexión.';const retry=document.createElement('a');retry.href='./access-24.html?intent=cuenta';retry.textContent=' Abrir acceso';notice.append(retry);notice.hidden=false;notice.style.display='block';}</script>
 <script src="../assets/responsive-menu.js?v=20261208-1"></script></body>
 </html>
