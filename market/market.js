@@ -1,7 +1,8 @@
 import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
 import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261211-portada-16-10';
-import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261212-reference-31';
+import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261217-free-1';
+import {attachTicket,attachValidator} from './tickets.js?v=1';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js?v=20261216-discovery-2';
 import {shareButton} from './share.js?v=1';
@@ -32,7 +33,7 @@ const validReturn = value => typeof value === 'string' && /^#(?:admin(?:\/(?:pen
 const $ = id => document.getElementById(id);
 const ui = ['buscar','actividad','clave','cuenta','organizador','publicar','admin'];
 const filters = $('filters'), listing = $('listing'), profile = $('profile');
-const promotionAssistant=attachAssistant(listing);
+const promotionAssistant=attachAssistant(listing,db);
 const messages = {
   invalid_credentials:'Revisa el correo y la contraseña.',
   user_already_exists:'Si ya tienes una cuenta, inicia sesión o recupera tu contraseña.',
@@ -494,7 +495,7 @@ async function detail(id,version) {
     if (!person) return editProfileFor(activity(id));
     const reservationId=await get(db.rpc('pedir_reserva',{actividad:id,plazas:Number(count)}));
     if(!reservationId)throw new Error('No pudimos verificar la reserva. Consulta Mis reservas antes de intentarlo de nuevo.');
-    reservationJustMade=true;location.hash='#cuenta';notify('Consulta tu reserva gratuita en Mis reservas.');
+    reservationJustMade=true;location.hash='#cuenta';notify('Reserva gratuita confirmada. Abre tu entrada QR en Mis reservas.');
   });
 }
 function editProfileFor(target) {
@@ -512,17 +513,17 @@ function booking(root,r,host) {
   if(r.total!==null)box.append(el('p',(Number(r.total)===0?'Gratis':money(r.total,r.moneda))+' · '+(r.pagada?'Pago recibido':Number(r.total)===0?'Sin cobro':'Pago por coordinar')));
   if(host && r.contacto) box.append(el('p','Correo del cliente: '+r.contacto));
   if(!host&&a?.whatsapp&&r.estado==='confirmada')box.append(el('p',a.instrucciones),link('Contactar por WhatsApp','https://wa.me/'+a.whatsapp.replace('+','')));
-  if (!host && r.estado === 'confirmada' && (!a?.fecha_inicio || Date.parse(a.fecha_inicio) > Date.now())) {
+  if (!host && r.estado === 'confirmada' && r.total != null && Number(r.total)===0) {
     const details = el('details',null,'booking-details');
     details.append(el('summary','Entrada'));
     if (r.id) details.append(el('small','Referencia de reserva: '+r.id));
-    details.append(el('p','El código QR todavía no está disponible para esta reserva.'));
+    attachTicket(details,db,r.id);
     box.append(details);
   }
   const actions=el('div',null,'buttons');box.append(actions);
   function change(name,status) {actions.append(action(name,async()=>{await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:status}));notify('Reserva actualizada.');await (host ? organizerDashboard('reservas',routeVersion) : dashboard(routeVersion))}));}
   if(host&&r.estado==='pendiente'){if(r.total!=null && Number(r.total)===0)change('Confirmar','confirmada');change('Rechazar','rechazada')}
-  if(host&&r.estado==='confirmada'&&(r.pagada||(r.total!=null&&Number(r.total)===0)))change('Marcar completada','completada');
+  if(host&&r.estado==='confirmada'&&r.pagada&&Number(r.total)>0)change('Marcar completada','completada');
   if(host&&r.pagada&&Number(r.total)>0)box.append(el('p','Comisión de Muévete.hoy: '+money(Number(r.total)*.15,r.moneda)));
   if (!host && Number(r.total) > 0) {
     actions.append(action('Ver pago', () => {
@@ -927,7 +928,7 @@ async function dashboard(version, requestedView) {
   for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
-      const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)>Date.now());
+      const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)+(r.estado==='confirmada'&&r.total!=null&&Number(r.total)===0?12*3600000:0)>Date.now());
       booking($(current?'upcoming':'history'),r,false);
       if (Number(r.total) > 0) {
         const status = r.pagada ? 'Pago registrado' :
@@ -1088,6 +1089,7 @@ async function organizerDashboard(view,version) {
   $('incoming').replaceChildren();
   for (const reservation of incoming) booking($('incoming'),reservation,true);
   empty($('incoming'),'Todavía no recibiste reservas.');
+  attachValidator($('incoming'),db);
   renderPerformance($('imp-performance'),listings,incoming,user);
   renderOrganizerIncome($('imp-performance'),incoming,user);
   renderPerformance($('org-statistics'),listings,incoming,user);
