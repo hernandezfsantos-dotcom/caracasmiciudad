@@ -7,9 +7,17 @@ const cors = {
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
 const fields:Record<string,number>={titulo:95,descripcion:1200,categoria:100,municipio:100,zona:100,fecha:100,modalidad:50,precio:40};
 const modes:Record<string,string>={titulo:"Un título claro (máximo 95 caracteres).",descripcion:"Una descripción atractiva y fiel (máximo 1200 caracteres).",keywords:"Entre 3 y 6 palabras clave separadas por comas.",social:"Un texto breve para redes sociales (máximo 700 caracteres)."};
+const gateMatches=(expected:string|undefined,provided:string|null)=>{
+ if(!expected||expected.length<43||!provided||provided.length!==expected.length)return false;
+ let difference=0;
+ for(let i=0;i<expected.length;i++)difference|=expected.charCodeAt(i)^provided.charCodeAt(i);
+ return difference===0;
+};
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  if(req.method!=="POST")return reply({error:"Método no permitido."},405);
+ if(!gateMatches(Deno.env.get("GEMINI_PILOT_GATE_SECRET"),req.headers.get("x-mv-pilot-gate")))
+  return reply({error:"Gemini solo está disponible en el piloto de Venezuela. Puedes usar las sugerencias básicas."},403);
  const authorization=req.headers.get("authorization");
  const url=Deno.env.get("SUPABASE_URL"), anon=Deno.env.get("SUPABASE_ANON_KEY"), key=Deno.env.get("GEMINI_API_KEY");
  if(!authorization?.startsWith("Bearer ")||!url||!anon)return reply({error:"Inicia sesión."},401);
