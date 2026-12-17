@@ -1,0 +1,68 @@
+/* Muévete.hoy installed app shell. All visual changes are scoped to installed display mode. */
+.mv-app .mv-app-nav[hidden],.mv-app .mv-app-bell[hidden],.mv-app .mv-app-guest-save[hidden]{display:none!important}
+.mv-app-nav,.mv-app-bell,.mv-app-guest-save{display:none}
+html.mv-app{--mv-app-bar:calc(68px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--mv-app-bar)}
+html.mv-app body.mv-app-public{padding-bottom:var(--mv-app-bar)!important;box-sizing:border-box}
+html.mv-app body.mv-app-public .mv-app-nav:not([hidden]){
+ display:flex;position:fixed;inset:auto 0 0;z-index:90;background:#fff;border-top:1px solid #e8e5df;
+ padding:5px max(5px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));
+ justify-content:center;align-items:stretch;gap:0;box-shadow:0 -4px 20px #1717170b;box-sizing:border-box
+}
+html.mv-app .mv-app-nav a{flex:1 1 0;max-width:155px;min-width:0;min-height:56px;padding:4px 1px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:0;background:transparent;color:#62615d;text-decoration:none;font-size:clamp(10px,2.7vw,12px);font-weight:600;line-height:1.15;text-align:center;white-space:nowrap;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.mv-app .mv-app-nav .mv-app-symbol{width:44px;height:29px;display:grid;place-items:center;border-radius:12px}
+html.mv-app .mv-app-nav svg,html.mv-app .mv-app-bell svg{width:22px;height:22px;display:block;flex:none}
+html.mv-app .mv-app-nav a[aria-current=page]{color:#171717;font-weight:750}
+html.mv-app .mv-app-nav a[aria-current=page] .mv-app-symbol{background:#F2C94C;color:#171717}
+html.mv-app :is(.mv-app-nav a,.mv-app-bell,.mv-app-guest-save):focus-visible{outline:2px solid #8a6400;outline-offset:-2px;border-radius:8px}
+html.mv-app .mv-app-bell:not([hidden]){display:inline-flex!important;justify-content:center;align-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid #eee9df;border-radius:14px;background:#fff;color:#171717;text-decoration:none;box-sizing:border-box}
+html.mv-app .muevete-home .home-header{position:sticky;top:0;z-index:25;background:#fff;box-shadow:0 2px 9px #17171709}
+html.mv-app .muevete-home .home-header>div{display:flex!important;justify-content:space-between;align-items:center;min-height:60px;padding:7px clamp(14px,4vw,36px);gap:10px}
+html.mv-app .muevete-home .home-header .home-logo .hoy-brand{font-size:clamp(1.35rem,5.5vw,2rem);line-height:1.1;white-space:nowrap}
+html.mv-app .muevete-home .home-header .home-nav,
+html.mv-app .muevete-home .home-header .home-header-actions>a:not(.mv-app-bell),
+html.mv-app .muevete-home .home-header .home-header-actions #home-favorites,
+html.mv-app .muevete-home .home-header .home-header-actions .mv-menu-toggle{display:none!important}
+html.mv-app .muevete-home .home-header .home-header-actions{display:flex!important;margin-left:auto}
+html.mv-app .muevete-home .city-switcher{background:#fff;border-bottom:1px solid #efede8}
+html.mv-app .muevete-home .city-switcher-inner{min-height:46px;padding:4px clamp(14px,4vw,36px);gap:8px;justify-content:space-between}
+html.mv-app .muevete-home .city-switcher select{min-height:40px;width:auto;max-width:55%;border:1px solid #e4dfd4;background:#faf9f5;font-weight:700}
+html.mv-app .muevete-home .hoy-intro{padding:10px clamp(12px,3vw,30px)!important;width:100%;max-width:1120px;margin-inline:auto;box-sizing:border-box}
+html.mv-app .muevete-home .hoy-intro .hoy-hero{min-height:clamp(180px,30vw,248px);max-width:100%;border-radius:18px;padding:18px 20px;align-items:flex-start;justify-content:center}
+html.mv-app .muevete-home .hoy-hero .hoy-heading.hero-question{font-size:clamp(1.45rem,5.1vw,2.65rem);max-width:23ch;text-wrap:pretty;line-height:1.12}
+html.mv-app .muevete-home .hoy-hero .hero-category-line{font-size:clamp(1.2rem,4.6vw,2.1rem);margin-top:5px}
+html.mv-app .muevete-home .hoy-hero .city-hero-cta{margin-top:10px;min-height:44px;font-size:.88rem;padding:8px 15px}
+html.mv-app .muevete-home main.hoy-main{width:100%;max-width:1120px;padding-inline:clamp(12px,3vw,30px);box-sizing:border-box;margin-inline:auto}
+html.mv-app .muevete-home #week #buscar-planes{margin:0 0 12px!important;background:white;box-shadow:none;padding:8px;gap:7px;border-radius:14px}
+html.mv-app .muevete-home #week #buscar-planes input[type=search]{font-size:16px}
+html.mv-app .muevete-home .home-discover-heading{margin-top:14px;scroll-margin-top:76px}
+html.mv-app .muevete-home #buscar-planes{scroll-margin-top:76px}
+html.mv-app .muevete-home .category-row{margin-top:4px}
+html.mv-app .muevete-home .mv-featured-layout{grid-template-columns:minmax(0,1fr)}
+html.mv-app .muevete-home .mv-discovery-benefits,
+html.mv-app .muevete-home main.hoy-main>#host,
+html.mv-app .muevete-home .muevete-closing{display:none!important}
+html.mv-app[data-app-screen="discover"] .muevete-home .hoy-intro,
+html.mv-app[data-app-screen="favorites"] .muevete-home .hoy-intro{display:none!important}
+html.mv-app[data-app-screen="discover"] .muevete-home main.hoy-main,
+html.mv-app[data-app-screen="favorites"] .muevete-home main.hoy-main{padding-top:12px}
+html.mv-app[data-app-screen="favorites"] .muevete-home #buscar-planes,
+html.mv-app[data-app-screen="favorites"] .muevete-home .category-row,
+html.mv-app[data-app-screen="favorites"] .muevete-home .discover-actions,
+html.mv-app[data-app-screen="favorites"] .muevete-home #mv-featured{display:none!important}
+html.mv-app .muevete-home .mv-app-guest-save:not([hidden]){display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:#735600;font-size:.84rem;font-weight:650;text-decoration:underline}
+html.mv-app .muevete-home footer{padding-top:18px;padding-bottom:18px}
+html.mv-app body.mv-app-public:not(.muevete-home)>header{border-bottom:1px solid #ebe8e3}
+html.mv-app body.mv-app-public:not(.muevete-home):not(:has(#cuenta:not([hidden])))>header>.mv-market-navigation,
+html.mv-app body.mv-app-public:not(.muevete-home):not(:has(#cuenta:not([hidden])))>header>.mv-menu-toggle{display:none!important}
+html.mv-app body.mv-app-public:not(.muevete-home):not(:has(#cuenta:not([hidden])))>header{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+html.mv-app body.mv-app-public:not(.muevete-home)>header .brand{min-width:0}
+html.mv-app body.mv-app-public:not(.muevete-home):has(#cuenta:not([hidden]))>header>.mv-app-bell{display:none!important}
+html.mv-app body.mv-app-public:not(.muevete-home)>main{padding-bottom:12px}
+@media(min-width:700px){html.mv-app .muevete-home .home-header>div,html.mv-app .muevete-home .city-switcher-inner{max-width:1120px;margin-inline:auto}}
+@media(max-width:600px){
+ html.mv-app .muevete-home #week #buscar-planes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.mv-app .muevete-home #week #buscar-planes>.search-location,html.mv-app .muevete-home #week #buscar-planes>.home-event-search,html.mv-app .muevete-home #week #buscar-planes>button[type=submit]{grid-column:1/-1}
+ html.mv-app .muevete-home #week #buscar-planes :is(input,select){min-height:44px}
+}
+@media (max-width:350px){html.mv-app .muevete-home #week #buscar-planes{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html.mv-app{scroll-behavior:auto!important}}
