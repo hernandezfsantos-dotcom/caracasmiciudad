@@ -1540,8 +1540,8 @@ async function enableGoogle() {
   const {external} = await settings.json();
   const phoneEnabled = external?.phone === true;
   phoneDeliveryReady = phoneEnabled;
-  $('phone-access').hidden=!phoneEnabled;
-  $('phone-divider').hidden=!phoneEnabled;
+  $('phone-access').hidden=false;
+  $('phone-divider').hidden=false;
   // Enable phone controls only when the server exposes the phone provider.
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
@@ -1551,7 +1551,7 @@ async function enableGoogle() {
   $('google-status').hidden = !!external?.google;
   $('google-status').textContent = 'El acceso con Google estará disponible próximamente.';
 }
-enableGoogle().catch(()=>{$('phone-status').textContent='No pudimos comprobar el acceso por teléfono. Continúa con tu correo.';$('access-phone').disabled=true;$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
+enableGoogle().catch(()=>{$('phone-access').hidden=false;$('phone-divider').hidden=false;$('phone-status').hidden=false;$('phone-status').textContent='No pudimos comprobar el acceso por teléfono. Continúa con tu correo.';$('access-phone').disabled=true;$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
 $('google-login').onclick = async () => {
   const button = $('google-login');
   button.disabled = true;
