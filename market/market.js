@@ -1,14 +1,15 @@
 import {CATEGORY_NAMES,matchesCategory,categoryValues,canonicalCategory} from './categories.js?v=20261211-categories-8';
-import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
+import {readHomeFavorites,writeHomeFavorite,syncGuestListingFavorites} from './home-favorites.js?v=20261223-2';
 import {attachPoster,prepareUploadedCover,readDraft,saveDraft,deleteDraft} from './organizer-tools.js?v=20261217-form-cartaz-1';
 import {attachAssistant,attachKit,renderPerformance} from './impulsa.js?v=20261217-form-cartaz-1';
 import {attachTicket,attachValidator} from './tickets.js?v=1';
 import {direccionEditorial} from './ubicacion.js';
 import {eventCard} from './event-card.js?v=20261216-discovery-2';
-import {shareButton} from './share.js?v=1';
+import {shareButton} from './share.js?v=20261223-2';
 import {markPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date,localTime} from './client.js';
+import {providerOptions,requireSession,profileValues} from './access-flow.js?v=20261223-1';
 
 const initialAuthHash = new URLSearchParams(location.hash.slice(1));
 const initialAuthQuery = new URLSearchParams(location.search);
@@ -23,6 +24,7 @@ function homeAuthMessage(type,payload={}) {
 const authReturnType = initialAuthHash.get('type');
 const signupReturn = authReturnType === 'signup';
 const inviteReturn = authReturnType === 'invite';
+const recoveryReturn = authReturnType === 'recovery';
 const emailChangeReturn = authReturnType === 'email_change';
 const magicReturn = authReturnType === 'magiclink' || authReturnType === 'magic_link';
 const authArrivalError = initialAuthHash.get('error_code') || initialAuthQuery.get('error_code') || initialAuthHash.get('error') || initialAuthQuery.get('error');
@@ -58,6 +60,8 @@ let next = '#cuenta', publicView = '#buscar', accessIntent = '';
 let accessMode = 'cliente', accessChoiceAllowed = true;
 let profileTarget = '';
 let reservationJustMade=false;
+let noticesRequest=0;
+let notificationRefreshTimer;
 const access = $('acceso');
 const accessEmail = $('login').elements.email;
 const accessForms = ['login', 'register', 'recover'];
@@ -322,7 +326,7 @@ function fichaEditorial(a) {
   cover.append(img,el('span',a.categoria,'agenda-category'));
   const body=el('div',null,'agenda-body'), details=el('details');
   details.append(el('summary','Más información'),el('p',a.descripcion),link('Consultar la fuente del evento',a.fuente));
-  const url=new URL('../',location.href);url.searchParams.set('ciudad','caracas');url.searchParams.set('plan','editorial:'+(a.id??a.imagen));url.hash='eventos';const sharing=shareButton(a.titulo,url.href);details.append(sharing.button,sharing.status);
+  const url=new URL('../',location.href);url.searchParams.set('ciudad','caracas');url.searchParams.set('plan','editorial:'+(a.id??a.imagen));url.hash='eventos';const sharing=shareButton(a.titulo,url.href);details.append(sharing.button,sharing.whatsapp,sharing.status);
   body.append(el('p',a.horario,'agenda-date'),el('p',direccionEditorial(a.lugar,zones),'agenda-place'),el('h3',a.titulo),el('strong',a.etiqueta,'agenda-price'),details);
   item.append(cover,body);
   return item;
@@ -372,11 +376,19 @@ $('more').onclick = async () => {
   $('more').disabled = true;
   try { await search(false); } catch(e) { feedback(e); } finally { $('more').disabled = false; }
 };
-function renderActivityDetails(root,a,{photos,n,leading=[],trailing=[]}) {
+function renderActivityDetails(root,a,{photos,n,leading=[],trailing=[],customerDetails=false}) {
+  const hasPrice=a.precio!==null&&a.precio!==''&&Number.isFinite(Number(a.precio));
+  const price=customerDetails&&!hasPrice?el('strong','Precio por confirmar'):markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona');
+  const label=!customerDetails?(Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'):
+    !hasPrice?'Actividad informativa. Consulta las condiciones con quien organiza.':
+    Number(a.precio)>0?'Actividad de pago. Muévete.hoy no cobra ni procesa pagos en línea.':
+    !a.fecha_inicio||!a.cupos?'Actividad gratuita informativa. No requiere reserva en Muévete.hoy.':
+    Date.parse(a.fecha_inicio)<=Date.now()?'Esta actividad ya no acepta reservas.':'Actividad gratuita con reserva en Muévete.hoy.';
+  const capacity=!customerDetails||(hasPrice&&Number(a.precio)===0&&a.cupos&&Date.parse(a.fecha_inicio)>Date.now())?[el('p',n+' cupos disponibles')]:[];
   root.replaceChildren(...leading,el('h1',a.titulo),photos,el('p',a.descripcion),
     el('p','Organiza '+(a.organizador||'el anunciante')),el('p',[a.municipio,a.zona,a.direccion].filter(Boolean).join(' · ')),
-    el('p',date(a.fecha_inicio)+' · Hora de Caracas'),markPrice(el('strong',quote(a)+' por persona'),a.precio,a.moneda,' por persona'),el('p',n+' cupos disponibles'),
-    el('p',a.condiciones),el('p',Number(a.precio)>0?'El pago en línea todavía no está disponible.':'Actividad gratuita con reserva.'),...trailing);
+    el('p',date(a.fecha_inicio)+(a.fecha_inicio?' · Hora de Caracas':'')),price,...capacity,
+    el('p',a.condiciones),el('p',label),...trailing);
 }
 const reviewFields='id,titulo,descripcion,organizador,categoria,municipio,zona,direccion,fecha_inicio,precio,moneda,imagenes,condiciones,estado,creado,cupos';
 async function showOfficeNotices(version) {
@@ -460,6 +472,8 @@ async function detail(id,version) {
   const a = await get(db.from('anuncios').select('*').eq('id',id).maybeSingle());
   if (version !== routeVersion) return;
   if (!a || a.estado!=='publicado') return root.replaceChildren(el('p','Actividad no disponible.'),link('Volver a experiencias','#buscar'));
+  if(session&&person)await syncGuestListingFavorites(db,session.user.id).catch(()=>{});
+  if(version!==routeVersion)return;
   const [available,favorite] = await Promise.all([
     get(db.rpc('cupos_disponibles',{ids:[a.id]})),
     session && person ? get(db.from('favoritos').select('anuncio_id').eq('usuario_id',session.user.id).eq('anuncio_id',a.id).maybeSingle()) : null
@@ -470,7 +484,7 @@ async function detail(id,version) {
   const localFavoriteId = 'anuncio:'+id;
   const localFavorite = readHomeFavorites().has(localFavoriteId);
   const save = action(favorite || localFavorite?'Quitar de favoritos':'Guardar en favoritos',async()=>{
-    if (!session) return sign(activity(id),'favorite');
+    if(!session){writeHomeFavorite(localFavoriteId,!localFavorite);return detail(id,routeVersion);}
     if (!person) return editProfileFor(activity(id));
     if (favorite || localFavorite) {
       if (favorite) await get(db.from('favoritos').delete().eq('usuario_id',session.user.id).eq('anuncio_id',id));
@@ -478,9 +492,10 @@ async function detail(id,version) {
     } else await get(db.from('favoritos').insert({usuario_id:session.user.id,anuncio_id:id}));
     await detail(id,routeVersion);
   });
-  renderActivityDetails(root,a,{photos,n,leading:[link('Volver a experiencias','#buscar','')],trailing:[save]});
-  const sharing=shareButton(a.titulo,new URL(location.pathname+'#actividad/'+id,location.origin).href);root.append(sharing.button,sharing.status);
-  if (Number(a.precio)>0 || a.anunciante_id===session?.user.id || !n || Date.parse(a.fecha_inicio)<=Date.now()) return;
+  renderActivityDetails(root,a,{photos,n,leading:[link('Volver a experiencias','#buscar','')],trailing:[save],customerDetails:true});
+  const sharing=shareButton(a.titulo,new URL(location.pathname+'#actividad/'+id,location.origin).href);root.append(sharing.button,sharing.whatsapp,sharing.status);
+  if (a.precio==null||a.precio===''||Number(a.precio)!==0||a.anunciante_id===session?.user.id||!a.cupos||!(Date.parse(a.fecha_inicio)>Date.now())) return;
+  if (!n) { root.append(el('p','No quedan cupos para este horario.')); return; }
   if (!session) {
     root.append(action('Entrar para reservar',()=>sign(activity(id),'reserve')));
     return;
@@ -494,8 +509,11 @@ async function detail(id,version) {
     if (!session) return sign(activity(id),'reserve');
     if (!person) return editProfileFor(activity(id));
     const reservationId=await get(db.rpc('pedir_reserva',{actividad:id,plazas:Number(count)}));
-    if(!reservationId)throw new Error('No pudimos verificar la reserva. Consulta Mis reservas antes de intentarlo de nuevo.');
-    reservationJustMade=true;location.hash='#cuenta';notify('Reserva gratuita confirmada. Abre tu entrada QR en Mis reservas.');
+    if(typeof reservationId!=='string'||!reviewId(reservationId))throw new Error('No pudimos verificar la reserva. Consulta Mis reservas antes de intentarlo de nuevo.');
+    const saved=await get(db.from('reservas').select('id,estado,cantidad').eq('id',reservationId).eq('cliente_id',session.user.id).maybeSingle());
+    if(!saved||!['confirmada','pendiente'].includes(saved.estado))throw new Error('No pudimos verificar el estado. Revisa Mis reservas antes de volver a intentar.');
+    reservationJustMade=true;location.hash='#cuenta';
+    notify(saved.estado==='confirmada'?'Reserva gratuita confirmada para '+saved.cantidad+' participante(s). Consulta tu entrada en Mis reservas.':'Tu reserva ya existe y está pendiente de confirmación.');
   });
 }
 function editProfileFor(target) {
@@ -515,8 +533,9 @@ function booking(root,r,host) {
   if(!host&&a?.whatsapp&&r.estado==='confirmada')box.append(el('p',a.instrucciones),link('Contactar por WhatsApp','https://wa.me/'+a.whatsapp.replace('+','')));
   if (!host && r.estado === 'confirmada' && r.total != null && Number(r.total)===0) {
     const details = el('details',null,'booking-details');
-    details.append(el('summary','Entrada'));
+    details.append(el('summary','Comprobante y entrada QR'));
     if (r.id) details.append(el('small','Referencia de reserva: '+r.id));
+    details.append(el('p',(a?.titulo||'Actividad')+' · '+date(a?.fecha_inicio)+' (hora de Venezuela) · '+r.cantidad+' participante(s) · Gratis'));
     attachTicket(details,db,r.id);
     box.append(details);
   }
@@ -531,7 +550,22 @@ function booking(root,r,host) {
       ($('account-payment-'+r.id) || $('account-panel-pagos')).focus();
     }));
   }
-  if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada)actions.append(action('Cancelar reserva',async()=>{if(!window.confirm('¿Quieres cancelar esta reserva?'))return;await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:'cancelada'}));notify('Reserva cancelada.');await dashboard(routeVersion);}));
+  if(!host&&['confirmada','pendiente'].includes(r.estado)&&!r.pagada){
+    const limit=Math.min(Date.parse(a?.fecha_inicio),a?.cancelacion_hasta?Date.parse(a.cancelacion_hasta):Infinity);
+    if(a?.cancelacion_permitida===false||(a?.cancelacion_permitida==null&&a?.condiciones?.trim())){
+      box.append(el('p','Consulta al organizador las condiciones de cancelación.'));
+    }else if(!Number.isFinite(limit)||Date.now()>=limit){
+      box.append(el('p','La cancelación desde Muévete.hoy no está disponible para esta reserva.'));
+    }else{
+      box.append(el('small','Puedes cancelar hasta '+date(new Date(limit).toISOString())+' (hora de Venezuela).'));
+      actions.append(action('Cancelar reserva',async()=>{
+        if(!window.confirm('¿Quieres cancelar esta reserva? La entrada quedará invalidada.'))return;
+        await get(db.rpc('gestionar_reserva',{reserva:r.id,accion:'cancelada'}));
+        notify('Reserva cancelada. Tu código de acceso ya no es válido.');
+        await dashboard(routeVersion);
+      }));
+    }
+  }
 }
 const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
 const customerTitles={reservas:'Mis reservas',entradas:'Mis entradas',historial:'Historial',pagos:'Mis pagos',favoritos:'Favoritos',perfil:'Mi perfil',alertas:'Notificaciones',seguridad:'Seguridad'};
@@ -911,9 +945,11 @@ async function dashboard(version, requestedView) {
   else if (initialAuthQuery.get('favoritos') === '1') selectAccountTab($('account-tab-favoritos'));
   if(!$('cuenta').dataset.customerTab)selectAccountTab($('account-tab-resumen'));
   const favorites = db.from('favoritos').select('anuncio_id,anuncio:anuncios(id,titulo,zona,municipio,precio,moneda,fecha_inicio,estado,imagenes)').eq('usuario_id',user).order('creado',{ascending:false});
-  const localIds = readHomeFavorites();
   $('favorites').replaceChildren(el('p','Cargando favoritos…'));
   const showFavorites = (async()=>{
+    await syncGuestListingFavorites(db,user).catch(()=>{});
+    if(version!==routeVersion||session?.user.id!==user)return;
+    const localIds=readHomeFavorites();
     const result = await favorites;
     await renderFavorites(user,version,result.data || [],localIds);
     if (result.error && version === routeVersion && session?.user.id === user) {
@@ -928,7 +964,7 @@ async function dashboard(version, requestedView) {
   for(const key of ['upcoming','history','account-payments'])$(key).replaceChildren();
   for(const r of bookings){
     if(r.cliente_id===user){
-      const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||Date.parse(r.anuncio.fecha_inicio)+(r.estado==='confirmada'&&r.total!=null&&Number(r.total)===0?12*3600000:0)>Date.now());
+      const current=['pendiente','confirmada'].includes(r.estado)&&(!r.anuncio?.fecha_inicio||((r.estado==='confirmada'&&r.total!=null&&Number(r.total)===0)?(Date.parse(r.anuncio.fecha_fin)||Date.parse(r.anuncio.fecha_inicio)+12*3600000):Date.parse(r.anuncio.fecha_inicio))>Date.now());
       booking($(current?'upcoming':'history'),r,false);
       if (Number(r.total) > 0) {
         const status = r.pagada ? 'Pago registrado' :
@@ -948,21 +984,48 @@ async function dashboard(version, requestedView) {
   updateCustomerEntries();
 
   empty($('account-payments'),'Todavía no tienes pagos registrados.');
-  const avisos=$('notificaciones');
-  const mensajes=await get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50));
-  if(version!==routeVersion||session?.user.id!==user)return;
-  $('cust-alert-dot').hidden=!mensajes.some(aviso=>!aviso.leida);
-  avisos.replaceChildren();
-  for(const aviso of mensajes){
-    const bloque=row(avisos,aviso.mensaje,date(aviso.creada));
-    if(!aviso.leida)bloque.append(action('Marcar como leída',async()=>{
-      await get(db.from('notificaciones').update({leida:true}).eq('id',aviso.id).select('id').single());
-      await dashboard(routeVersion);
-    }));
-  }
-  empty(avisos,'Todavía no tienes notificaciones.');
-
+  clearTimeout(notificationRefreshTimer);
+  await refreshCustomerNotices(user,version);
 }
+async function refreshCustomerNotices(user,version) {
+  const sequence=++noticesRequest;
+  const avisos=$('notificaciones'), button=$('cust-alert-dot').parentElement;
+  const isCurrent=()=>sequence===noticesRequest&&version===routeVersion&&session?.user.id===user&&!$('cuenta').hidden;
+  if(!isCurrent())return;
+  try {
+    const [mensajes,count]=await Promise.all([
+      get(db.from('notificaciones').select('id,mensaje,creada,leida').eq('usuario_id',user).order('id',{ascending:false}).limit(50)),
+      db.from('notificaciones').select('id',{count:'exact',head:true}).eq('usuario_id',user).eq('leida',false)
+    ]);
+    if(!isCurrent())return;
+    if(count.error)throw count.error;
+    const unread=count.count||0;
+    $('cust-alert-dot').hidden=!unread;
+    button.setAttribute('aria-label',unread?'Notificaciones: '+unread+' sin leer':'Notificaciones');
+    avisos.replaceChildren();
+    for(const aviso of mensajes){
+      const bloque=row(avisos,aviso.mensaje,date(aviso.creada));
+      if(!aviso.leida)bloque.append(action('Marcar como leída',async()=>{
+        if(session?.user.id!==user)return;
+        await get(db.from('notificaciones').update({leida:true}).eq('id',aviso.id).eq('usuario_id',user).select('id').single());
+        clearTimeout(notificationRefreshTimer);
+        await refreshCustomerNotices(user,version);
+      }));
+    }
+    empty(avisos,'Todavía no tienes notificaciones.');
+  } catch {
+    if(isCurrent()) {avisos.replaceChildren(el('p','No pudimos actualizar las notificaciones. Inténtalo otra vez.'),action('Volver a intentar',()=>refreshCustomerNotices(user,version)));}
+  } finally {
+    if(isCurrent()) {
+      clearTimeout(notificationRefreshTimer);
+      if(!document.hidden)notificationRefreshTimer=setTimeout(()=>void refreshCustomerNotices(user,version),90000);
+    }
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(notificationRefreshTimer);
+  if(!document.hidden&&session?.user.id&&!$('cuenta').hidden)void refreshCustomerNotices(session.user.id,routeVersion);
+});
 const organizerViews = ['resumen','eventos','reservas','ingresos','estadisticas','promociones','planes','publicidad','solicitudes'];
 const eventFilters = [...$('event-filters').querySelectorAll('button')];
 let organizerEvents = [];
@@ -1137,8 +1200,10 @@ submit(profile,async (f,button)=>{
   const savingForListing = !$('listing-profile-slot').hidden;
   const target=profileTarget || (savingForListing || button?.id==='profile-publish'?'#publicar':initialAuthQuery.get('perfil')==='organizador'?'#organizador':'#cuenta');
   if(target.startsWith('#publicar') && f.tipo==='cliente') throw Error('Selecciona Organizador particular o empresa para publicar.');
-  await get(db.from('perfiles').upsert({id:session.user.id,nombre:f.nombre.trim(),tipo:f.tipo,empresa:f.tipo==='empresa'?f.empresa.trim():null,telefono:f.telefono.trim(),zona:f.zona.trim()}));
-  await refreshAccount();
+  const values=profileValues(f,session?.user.id);
+  const saved=await get(db.from('perfiles').upsert(values).select('id,nombre,tipo,empresa,telefono,zona').single());
+  if(session?.user.id!==values.id)return;
+  person=saved;
   profileTarget='';next='#cuenta';notify('Perfil actualizado.');
   if (savingForListing && location.hash.startsWith('#publicar') && person && person.tipo!=='cliente') {
     moveProfileToListing(false);
@@ -1537,8 +1602,8 @@ submit($('phone-verify'),async f=>{
 async function enableGoogle() {
   const settings = await fetch(db.supabaseUrl+'/auth/v1/settings',{headers:{apikey:db.supabaseKey}});
   if (!settings.ok) throw Error();
-  const {external} = await settings.json();
-  const phoneEnabled = external?.phone === true;
+  const providers = providerOptions(await settings.json());
+  const phoneEnabled = providers.phone;
   phoneDeliveryReady = phoneEnabled;
   $('phone-access').hidden=false;
   $('phone-divider').hidden=false;
@@ -1546,9 +1611,9 @@ async function enableGoogle() {
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('phone-status').hidden = phoneEnabled && phoneDeliveryReady;
-  $('phone-status').textContent = 'El acceso por teléfono aún no está disponible. Puedes entrar con Google o correo.';
-  $('google-login').disabled = !external?.google;
-  $('google-status').hidden = !!external?.google;
+  $('phone-status').textContent = 'El acceso por teléfono (+58) aún no está disponible. Puedes entrar con Google o correo.';
+  $('google-login').disabled = !providers.google;
+  $('google-status').hidden = !!providers.google;
   $('google-status').textContent = 'El acceso con Google estará disponible próximamente.';
 }
 enableGoogle().catch(()=>{$('phone-access').hidden=false;$('phone-divider').hidden=false;$('phone-status').hidden=false;$('phone-status').textContent='No pudimos comprobar el acceso por teléfono. Continúa con tu correo.';$('access-phone').disabled=true;$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
@@ -1602,16 +1667,18 @@ submit($('login'),async f=>{
   let data;
   try {data=await get(db.auth.signInWithPassword({email:f.email.trim(),password:f.password}));}
   catch(error){if(error?.code==='email_not_confirmed')$('login-resend').hidden=false;throw error;}
-  session=data.session;await refreshAccount();
+  session=requireSession(data);await refreshAccount();
   $('login').reset();finishAccess(next);notify('Sesión iniciada.');
 });
 submit($('register'),async f=>{
   accessEmail.value=f.email.trim();
   rememberReturn();
-  const data=await get(db.auth.signUp({email:f.email,password:f.password,options:{data:{nombre:f.nombre},emailRedirectTo:callback()}}));
+  const nombre=f.nombre.trim();
+  if(!nombre)throw Error('Escribe tu nombre para crear tu cuenta.');
+  const data=await get(db.auth.signUp({email:accessEmail.value,password:f.password,options:{data:{nombre},emailRedirectTo:callback()}}));
   $('register').elements.password.value = '';
   if(data.session){
-    session=data.session;
+    session=requireSession(data);
     await refreshAccount();
     finishAccess(next);
     notify('¡Bienvenido a Muévete.hoy! Tu cuenta ha sido creada correctamente.');
@@ -1689,8 +1756,11 @@ let recovering=false;
 let initialized=false;
 db.auth.onAuthStateChange((event,current)=>{
   if(event==='PASSWORD_RECOVERY'){recovering=true;session=current;if(initialized)location.hash='#clave';}
-  if(event==='TOKEN_REFRESHED' && current)session=current;
-  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;$('org-admin-link').hidden=true;$('cust-admin-link').hidden=true;setCustomerMenu(false);setOrganizerHeader(false);if(initialized)route().catch(feedback)}
+  if((event==='TOKEN_REFRESHED'||event==='USER_UPDATED') && current?.user.id===session?.user.id){
+    session=current;
+    if(!$('cuenta').hidden)$('account-email').textContent=current.user.email||'No disponible';
+  }
+  if(event==='SIGNED_OUT'&&session){$('cust-name').textContent='Mi espacio';$('cust-avatar-photo').hidden=true;$('cust-avatar-photo').removeAttribute('src');for(const id of ['cust-count-reservas','cust-count-favoritos','cust-count-pendientes'])$(id).textContent='—';$('cust-recent-list').replaceChildren();$('cust-alert-dot').hidden=true;$('account-email').textContent='';profile.reset();$('account-email-change').reset();$('password').reset();for(const id of ['favorites','reservations','notificaciones','account-payments'])$(id)?.replaceChildren();setDemo(false);session=null;person=null;admin=false;recovering=false;$('admin-link').hidden=true;$('org-admin-link').hidden=true;$('cust-admin-link').hidden=true;setCustomerMenu(false);setOrganizerHeader(false);if(initialized)route().catch(feedback)}
 });
 (async()=>{
   let sessionError='';
@@ -1705,8 +1775,8 @@ db.auth.onAuthStateChange((event,current)=>{
     for(const key of ['error','error_code','error_description'])clean.searchParams.delete(key);
     clean.hash=session?'#cuenta':'#acceso';
     history.replaceState(null,'',clean);
-  }else if((recovering||inviteReturn)&&session){
-    clearReturn();location.hash='#clave';
+  }else if((recovering||recoveryReturn||inviteReturn)&&session){
+    clearReturn();recovering=recovering||recoveryReturn;location.hash='#clave';
   }else if(session&&!embeddedAccess&&(initialAuthQuery.has('code')||initialAuthHash.has('access_token')||authReturnType)){
     const pending=readReturn();
     if(validReturn(pending))finishAccess(pending);

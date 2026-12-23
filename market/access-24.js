@@ -1,5 +1,6 @@
 // Authentication-only entry point: independent of catalogue and organizer UI.
 import {db,value} from './client.js';
+import {providerOptions,requireSession} from './access-flow.js?v=20261223-1';
 const $=id=>document.getElementById(id);
 const initialAuthQuery=new URLSearchParams(location.search);
 const embeddedAccess=window.parent!==window&&initialAuthQuery.get('embed')==='1';
@@ -29,7 +30,7 @@ const messages = {
 };
 
 const notify=t=>{$('access-notice').textContent=t};
-const feedback=e=>notify(messages[e?.code]||'No se pudo completar la operación. Inténtalo de nuevo.');
+const feedback=e=>notify(messages[e?.code]||(e instanceof Error && !e.code && !e.status?e.message:'No se pudo completar la operación. Inténtalo de nuevo.'));
 const get=async result=>value(await result);
 function submit(form,fn) {
   let submitting = false;
@@ -65,6 +66,7 @@ for (const button of accessRoleButtons) button.onclick = () => {
 $('access-role-continue').onclick = () => {
   if (!accessChoiceAllowed) return;
   next = accessMode === 'organizador' ? '#organizador' : '#cuenta';
+  if(session?.user?.id){finishAccess(next);return;}
   accessStep('start');
 };
 $('access-change-mode').onclick = () => {
@@ -262,8 +264,8 @@ submit($('phone-verify'),async f=>{
 async function enableGoogle() {
   const settings = await fetch(db.supabaseUrl+'/auth/v1/settings',{headers:{apikey:db.supabaseKey}});
   if (!settings.ok) throw Error();
-  const {external} = await settings.json();
-  const phoneEnabled = external?.phone === true;
+  const providers = providerOptions(await settings.json());
+  const phoneEnabled = providers.phone;
   phoneDeliveryReady = phoneEnabled;
   $('phone-access').hidden=!phoneEnabled;
   $('phone-divider').hidden=!phoneEnabled;
@@ -271,9 +273,9 @@ async function enableGoogle() {
   $('phone-whatsapp').disabled = $('phone-sms').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('access-phone').disabled = !phoneEnabled || !phoneDeliveryReady;
   $('phone-status').hidden = phoneEnabled && phoneDeliveryReady;
-  $('phone-status').textContent = 'El acceso por teléfono aún no está disponible. Puedes entrar con Google o correo.';
-  $('google-login').disabled = !external?.google;
-  $('google-status').hidden = !!external?.google;
+  $('phone-status').textContent = 'El acceso por teléfono (+58) aún no está disponible. Puedes entrar con Google o correo.';
+  $('google-login').disabled = !providers.google;
+  $('google-status').hidden = !!providers.google;
   $('google-status').textContent = 'El acceso con Google estará disponible próximamente.';
 }
 enableGoogle().catch(()=>{$('phone-status').textContent='No pudimos comprobar el acceso por teléfono. Continúa con tu correo.';$('access-phone').disabled=true;$('google-login').disabled=true;$('google-status').hidden=false;$('google-status').textContent = 'No pudimos comprobar Google. Puedes continuar con tu correo o recargar la página.';});
@@ -307,16 +309,18 @@ submit($('login'),async f=>{
   let data;
   try {data=await get(db.auth.signInWithPassword({email:f.email.trim(),password:f.password}));}
   catch(error){if(error?.code==='email_not_confirmed')$('login-resend').hidden=false;throw error;}
-  session=data.session;await refreshAccount();
+  session=requireSession(data);await refreshAccount();
   $('login').reset();finishAccess(next);notify('Sesión iniciada.');
 });
 submit($('register'),async f=>{
   accessEmail.value=f.email.trim();
   rememberReturn();
-  const data=await get(db.auth.signUp({email:f.email,password:f.password,options:{data:{nombre:f.nombre},emailRedirectTo:callback()}}));
+  const nombre=f.nombre.trim();
+  if(!nombre)throw Error('Escribe tu nombre para crear tu cuenta.');
+  const data=await get(db.auth.signUp({email:accessEmail.value,password:f.password,options:{data:{nombre},emailRedirectTo:callback()}}));
   $('register').elements.password.value = '';
   if(data.session){
-    session=data.session;
+    session=requireSession(data);
     await refreshAccount();
     finishAccess(next);
     notify('¡Bienvenido a Muévete.hoy! Tu cuenta ha sido creada correctamente.');
@@ -338,4 +342,11 @@ homeAuthMessage('ready',{height:Math.max(100,measure())});
 if(typeof ResizeObserver==='function')new ResizeObserver(report).observe(access);
 window.addEventListener('resize',report);
 window.addEventListener('keydown',event=>{if(embeddedAccess&&event.key==='Escape'){event.preventDefault();dismissAccess();}});
-db.auth.getSession().then(result=>{if(result.error){notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.');return;}session=result.data.session;}).catch(()=>notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.'));
+let accessInteracted=false;
+for(const event of ['pointerdown','keydown','input'])access.addEventListener(event,()=>{accessInteracted=true;},{once:true,capture:true});
+db.auth.getSession().then(result=>{
+  if(result.error){notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.');return;}
+  if(!result.data.session?.user?.id || !access.open)return;
+  session=result.data.session;
+  if(!accessInteracted)finishAccess(next);
+}).catch(()=>notify('No pudimos comprobar tu sesión. Puedes iniciar sesión de nuevo.'));

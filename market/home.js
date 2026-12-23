@@ -1,9 +1,9 @@
 import {matchesCategory} from './categories.js?v=20261211-categories-8';
 import {cityAgendas} from './city-agendas.js';
-import {readHomeFavorites,writeHomeFavorite} from './home-favorites.js';
+import {readHomeFavorites,writeHomeFavorite,listingFavoriteId,syncGuestListingFavorites} from './home-favorites.js?v=20261223-2';
 import {ubicacionEditorial,direccionEditorial} from './ubicacion.js';
-import {eventCard} from './event-card.js?v=20261216-discovery-2';
-import {shareButton} from './share.js?v=1';
+import {eventCard} from './event-card.js?v=20261223-discovery';
+import {shareButton} from './share.js?v=20261223-2';
 import {copyPrice} from './currency.js?v=20261211-bcv-1';
 import {esEntradaLibre} from './entrada.js';
 import {db,value,money,date} from './client.js';
@@ -50,7 +50,7 @@ function openActivity(card, trigger, info) {
   shared.searchParams.set('plan',card.dataset.planId);
   shared.hash='eventos';
   const shareUrl=card.dataset.planId.startsWith('anuncio:')?new URL('market/#actividad/'+card.dataset.planId.slice(8),location.href).href:shared.href;
-  const sharing=shareButton(heading.textContent,shareUrl);footer.append(sharing.button,sharing.status);
+  const sharing=shareButton(heading.textContent,shareUrl);footer.append(sharing.button,sharing.whatsapp,sharing.status);
   viewerContent.replaceChildren(frame, footer);
   const cover = card.querySelector('figure,.agenda-cover');
   const showPhoto = () => {
@@ -73,8 +73,10 @@ function openActivity(card, trigger, info) {
   viewer.scrollTop = 0;
 }
 
+let favoriteUser=null, favoriteLoad=Promise.resolve();
+const accountFavoriteIds=new Set();
 function refreshHomeFavorites() {
-  const saved = readHomeFavorites();
+  const saved = new Set([...readHomeFavorites(),...accountFavoriteIds]);
   if (saved.size === favoriteIds.size && [...saved].every(id => favoriteIds.has(id))) return;
   favoriteIds.clear();
   for (const id of saved) favoriteIds.add(id);
@@ -87,7 +89,24 @@ function refreshHomeFavorites() {
   }
   if (favoriteToggle.getAttribute('aria-pressed') === 'true') void buscar();
 }
-window.addEventListener('pageshow',refreshHomeFavorites);
+function loadAccountFavorites(user){
+  if(!user)return;
+  favoriteLoad=(async()=>{
+    await syncGuestListingFavorites(db,user).catch(()=>{});
+    const {data,error}=await db.from('favoritos').select('anuncio_id').eq('usuario_id',user);
+    if(error||favoriteUser!==user)return;
+    accountFavoriteIds.clear();
+    for(const row of data)accountFavoriteIds.add('anuncio:'+row.anuncio_id);
+    refreshHomeFavorites();
+  })().catch(()=>{});
+}
+db.auth.onAuthStateChange((_event,session)=>{
+  const user=session?.user.id||null;
+  if(user===favoriteUser)return;
+  favoriteUser=user;accountFavoriteIds.clear();refreshHomeFavorites();
+  if(user)setTimeout(()=>{if(favoriteUser===user)loadAccountFavorites(user);},0);
+});
+window.addEventListener('pageshow',()=>{refreshHomeFavorites();loadAccountFavorites(favoriteUser);});
 window.addEventListener('storage',refreshHomeFavorites);
 
 function homeCard(card, id, description = '') {
@@ -101,14 +120,26 @@ function homeCard(card, id, description = '') {
     button.setAttribute('aria-pressed', String(saved));
     button.setAttribute('aria-label', (saved ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + title.textContent);
   };
-  button.addEventListener('click', () => {
-    const saved = !favoriteIds.has(id);
+  button.addEventListener('click', async () => {
+    if(button.disabled)return;
+    button.disabled=true;
+    const announcement=listingFavoriteId(id),user=favoriteUser;
+    if(announcement&&user)await favoriteLoad;
+    const saved=!favoriteIds.has(id);
     try {
-      writeHomeFavorite(id,saved);
+      if(announcement&&user){
+        if(favoriteUser!==user)return;
+        const table=db.from('favoritos');
+        const {error}=await (saved?table.upsert({usuario_id:user,anuncio_id:announcement},{onConflict:'usuario_id,anuncio_id',ignoreDuplicates:true}):table.delete().eq('usuario_id',user).eq('anuncio_id',announcement));
+        if(error)throw error;
+        if(favoriteUser!==user)return;
+        if(saved)accountFavoriteIds.add(id);else accountFavoriteIds.delete(id);
+        if(readHomeFavorites().has(id))writeHomeFavorite(id,false);
+      }else writeHomeFavorite(id,saved);
     } catch {
-      document.getElementById('resultado').textContent = 'No se pudo guardar el favorito en este navegador.';
+      document.getElementById('resultado').textContent = 'No pudimos actualizar el favorito. Inténtalo otra vez.';
       return;
-    }
+    } finally {button.disabled=false;}
     if (saved) favoriteIds.add(id);
     else favoriteIds.delete(id);
     update();
@@ -185,11 +216,14 @@ function homeCard(card, id, description = '') {
 const categorySelect = document.getElementById('tipo');
 const categoryShortcuts = document.querySelectorAll('.quick-categories button');
 const freeFilter = document.getElementById('planes-gratis-filtro');
+const payFilter=document.createElement('button');
+payFilter.id='planes-pago-filtro';payFilter.type='button';payFilter.textContent='De pago';payFilter.setAttribute('aria-pressed','false');freeFilter.after(payFilter);
+const paidLabel=text=>!esEntradaLibre(text)&&/\b(?:de pago|entrada paga|usd|ves|bol[ií]vares)\b|\$\s*\d|\bbs\.?\s*\d/i.test(text||'');
 const quickPeriods = document.querySelectorAll('[data-period]');
 const updateQuickFilters = () => {
   for (const button of quickPeriods) button.setAttribute('aria-pressed', String(button.dataset.period === period.value));
   const all = document.getElementById('ver-todos-eventos');
-  const hasFilters = Boolean(nameSearch.value.trim() || document.getElementById('zona').value || categorySelect.value || period.value || freeFilter.getAttribute('aria-pressed') === 'true' || favoriteToggle.getAttribute('aria-pressed') === 'true');
+  const hasFilters = Boolean(nameSearch.value.trim() || document.getElementById('zona').value || categorySelect.value || period.value || (freeFilter.getAttribute('aria-pressed') === 'true' || payFilter.getAttribute('aria-pressed') === 'true') || favoriteToggle.getAttribute('aria-pressed') === 'true');
   all?.setAttribute('aria-pressed', String(!hasFilters));
 };
 const startDate=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Caracas',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -224,8 +258,7 @@ const localAgenda = cityAgendas.get(document.documentElement.dataset.mueveteCity
 function editorialLocationMatches(selected, activity, zones) {
   if (!selected) return true;
   if (activity.municipio) {
-    return selected === limpio(activity.municipio) ||
-      (activity.zona && selected === limpio(activity.municipio + ' · ' + activity.zona));
+    return [activity.municipio,activity.zona,activity.municipio+' · '+activity.zona].some(zone=>limpio(zone)===selected);
   }
   const place = ubicacionEditorial(activity.lugar,zones);
   return [limpio(place.municipio),limpio(place.nombre)].includes(selected);
@@ -274,10 +307,12 @@ async function buscar(desplazar=false){
   for (const button of categoryShortcuts) button.setAttribute('aria-pressed', String(button.dataset.category === categoria));
   updateQuickFilters();
   const soloGratis = freeFilter.getAttribute('aria-pressed') === 'true';
+  const soloPago = payFilter.getAttribute('aria-pressed') === 'true';
+  if(period.value==='fecha'&&(!day.value||day.value<startDate)){estado.textContent='Escoge una fecha desde hoy para ver los planes.';return;}
   const soloFavoritos = favoriteToggle.getAttribute('aria-pressed') === 'true';
   const query=limpio(nameSearch.value);
   const matchesName=a=>!query||query.split(/\s+/).every(word=>limpio(a.titulo).includes(word));
-  const filtrado=!!(query||zona||categoria||period.value||soloGratis||soloFavoritos);
+  const filtrado=!!(query||zona||categoria||period.value||soloGratis||soloPago||soloFavoritos);
 
   const fechas=[];
   if(period.value==='hoy')fechas.push(startDate);
@@ -303,6 +338,7 @@ async function buscar(desplazar=false){
       if(!matchesName(a))continue;
       if (soloFavoritos && !favoriteIds.has(id)) continue;
       if (soloGratis && !esEntradaLibre(a.etiqueta)) continue;
+      if (soloPago && !paidLabel(a.etiqueta)) continue;
       if (!matchesCategory(categoria, a.categoria)) continue;
       if (!editorialLocationMatches(zona,a,zonasActivas)) continue;
       const dias=a.dias.filter(d=>d>=startDate && (!fechas.length||fechas.includes(d))).sort();
@@ -313,7 +349,8 @@ async function buscar(desplazar=false){
       const id = 'anuncio:' + a.id;
       if(!matchesName(a))continue;
       if (soloFavoritos && !favoriteIds.has(id)) continue;
-      if (soloGratis && Number(a.precio) !== 0) continue;
+      const amount=a.precio==null||a.precio===''?null:Number(a.precio);
+      if (soloGratis&&amount!==0 || soloPago&&(!Number.isFinite(amount)||amount<=0)) continue;
       const fecha=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Caracas'}).format(new Date(a.fecha_inicio));
       if(!matchesCategory(categoria, a.categoria) || (zona && ![limpio(a.municipio),limpio(a.zona)].includes(zona)) || fechas.length&&!fechas.includes(fecha))continue;
       planes.push({id,category:a.categoria,free:a.precio!=null&&Number(a.precio)===0,fecha,card:homeCard(eventCard(a,'market/#actividad/'+a.id), id, a.descripcion)});
@@ -322,7 +359,7 @@ async function buscar(desplazar=false){
       const id='externa:'+a.id;
       if(!matchesName(a))continue;
       if(soloFavoritos&&!favoriteIds.has(id))continue;
-      if(soloGratis&&a.modalidad!=='gratis')continue;
+      if((soloGratis&&a.modalidad!=='gratis')||(soloPago&&!paidLabel(a.etiqueta)))continue;
       if(!matchesCategory(categoria,a.categoria))continue;
       const lugar=ubicacionEditorial(a.lugar,zonasActivas);
       if(zona&&![limpio(lugar.municipio),limpio(lugar.nombre)].includes(zona))continue;
@@ -331,9 +368,9 @@ async function buscar(desplazar=false){
         if(new URL(a.fuente).protocol!=='https:'||new URL(a.imagen).protocol!=='https:')continue;
         const fecha=editorialDate(a.desde,a.hasta);
         const cusica=/c[úu]sica fest/i.test(a.titulo);
-        const card=ficha({...a,titulo:cusica?'Cúsica Fest 2026':a.titulo,horario:fecha+(a.horario?' · '+a.horario:''),etiqueta:a.modalidad==='externa'?'De pago':a.etiqueta});
+        const card=ficha({...a,titulo:cusica?'Cúsica Fest 2026':a.titulo,horario:fecha+(a.horario?' · '+a.horario:''),etiqueta:a.etiqueta||'Condiciones por confirmar'});
         const link=card.querySelector('.free-plan-links a');
-        if(link){link.textContent=a.modalidad==='externa'?'Comprar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
+        if(link){link.textContent=a.modalidad==='externa'?'Consultar en sitio oficial':'Consultar al organizador';link.target='_blank';link.rel='noopener noreferrer';}
         const caption=card.querySelector('.image-attribution');if(caption)caption.textContent='Imagen autorizada';
         if(caption&&a.descripcion.includes('\n\nIlustración editorial original (no fotografía del evento).')){
           caption.textContent='Ilustración editorial original · No es una fotografía del evento';
@@ -356,11 +393,11 @@ async function buscar(desplazar=false){
             }
           }
         }
-        const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Venta externa. Muévete.hoy no gestiona esta compra.':'Actividad informativa. Consulta las condiciones con el organizador.'));
+        const details=card.querySelector('details');if(details)details.append(crear('p',a.modalidad==='externa'?'Reserva o compra externa, según el organizador. Muévete.hoy no gestiona esta actividad.':'Actividad informativa. Consulta las condiciones con el organizador.'));
         planes.push({id,category:a.categoria,free:a.modalidad==='gratis',fecha:a.desde,end:a.hasta,card:homeCard(card,id)});
       }catch{}
     }
-    planes.sort((a,b)=>a.permanent===b.permanent?a.fecha.localeCompare(b.fecha):a.permanent?1:-1);
+    planes.sort((a,b)=>Number(Boolean(a.permanent))-Number(Boolean(b.permanent))||String(a.fecha||'').localeCompare(String(b.fecha||'')));
     renderResults(planes,filtrado||!!requestedPlan);
     if(requestedPlan){
       const chosen=planes.find(item=>item.id===requestedPlan);requestedPlan=null;
@@ -376,21 +413,23 @@ favoriteToggle.addEventListener('click', () => {
   favoriteToggle.setAttribute('aria-pressed', String(favoriteToggle.getAttribute('aria-pressed') !== 'true'));
   buscar(true);
 });
-form.onsubmit=e=>{e.preventDefault();buscar(true)};
+form.onsubmit=e=>{e.preventDefault();clearTimeout(searchDelay);buscar(true)};
 document.getElementById('ver-todos-eventos')?.addEventListener('click',()=>{
   form.reset(); document.getElementById('dia-label').hidden=true; day.required=false; day.value=startDate;
-  favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); buscar(true);
+  favoriteToggle.setAttribute('aria-pressed','false'); freeFilter.setAttribute('aria-pressed','false'); payFilter.setAttribute('aria-pressed','false'); buscar(true);
 });
-form.addEventListener('change',()=>buscar());
-nameSearch.addEventListener('input',()=>{updateQuickFilters();});
+form.addEventListener('change',e=>{if(e.target!==nameSearch){clearTimeout(searchDelay);buscar();}});
+let searchDelay;
+nameSearch.addEventListener('input',()=>{updateQuickFilters();clearTimeout(searchDelay);searchDelay=setTimeout(()=>buscar(),220);});
 for (const button of quickPeriods) {
   button.addEventListener('click', () => {
     period.value = period.value === button.dataset.period ? '' : button.dataset.period;
     period.dispatchEvent(new Event('change', {bubbles:true}));
   });
 }
-freeFilter.addEventListener('click', () => {
-  freeFilter.setAttribute('aria-pressed', String(freeFilter.getAttribute('aria-pressed') !== 'true'));
+for(const [button,other] of [[freeFilter,payFilter],[payFilter,freeFilter]])button.addEventListener('click',()=>{
+  const checked=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(checked));other.setAttribute('aria-pressed','false');
   buscar();
 });
 for (const button of categoryShortcuts) {

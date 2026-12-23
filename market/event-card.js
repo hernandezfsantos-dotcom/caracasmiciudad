@@ -29,7 +29,10 @@ export function eventCard(event, href, available) {
   link.setAttribute('aria-label',label+': '+event.titulo);
   body.append(node('p','agenda-date',date(event.fecha_inicio)),node('p','agenda-place',[event.direccion,event.zona,event.municipio && 'Municipio: '+event.municipio].filter(Boolean).join(' · ')),title);
   if (event.organizador) body.append(node('p','agenda-host',event.organizador));
-  body.append(markPrice(node('strong','agenda-price',Number(event.precio)?money(event.precio,event.moneda):'Gratis'),event.precio,event.moneda));
+  const amount=event.precio==null||event.precio===''?null:Number(event.precio);
+  const known=Number.isFinite(amount)&&amount>=0;
+  const price=node('strong','agenda-price',!known?'Precio por confirmar':amount===0?'Gratis':money(amount,event.moneda));
+  body.append(known?markPrice(price,amount,event.moneda):price);
   if (available != null) body.append(node('small','',available+' cupos disponibles'));
   body.append(link);
   card.append(cover,body);
